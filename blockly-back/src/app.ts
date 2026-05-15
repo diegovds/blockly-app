@@ -1,0 +1,78 @@
+import fastifyCors from '@fastify/cors'
+import fastifyJwt from '@fastify/jwt'
+import fastifyMultipart from '@fastify/multipart'
+import fastifyStatic from '@fastify/static'
+import fastifySwagger from '@fastify/swagger'
+import fastifySwaggerUi from '@fastify/swagger-ui'
+import fastify from 'fastify'
+import fastifyBcrypt from 'fastify-bcrypt'
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  ZodTypeProvider,
+} from 'fastify-type-provider-zod'
+import { env } from './config/env.js'
+import { routes } from './routes/index.js'
+import { AppError } from './utils/app-error.js'
+import { ensureUploadsDir, getUploadsDir } from './utils/upload.js'
+
+const app = fastify().withTypeProvider<ZodTypeProvider>()
+
+app.setSerializerCompiler(serializerCompiler)
+app.setValidatorCompiler(validatorCompiler)
+
+app.setErrorHandler((error, _request, reply) => {
+  if (error instanceof AppError) {
+    return reply.status(error.statusCode).send({ message: error.message })
+  }
+  if (error.validation) {
+    return reply.status(400).send({ message: error.message })
+  }
+  reply.status(500).send({ message: 'Internal Server Error' })
+})
+
+app.register(fastifyCors, {
+  origin: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+})
+
+app.register(fastifyBcrypt, { saltWorkFactor: 10 })
+app.register(fastifyJwt, { secret: env.JWT_SECRET_KEY })
+
+app.register(fastifyMultipart, {
+  limits: { fileSize: 5 * 1024 * 1024 },
+})
+
+ensureUploadsDir()
+app.register(fastifyStatic, {
+  root: getUploadsDir(),
+  prefix: '/uploads/',
+})
+
+app.register(fastifySwagger, {
+  openapi: {
+    info: {
+      title: 'Blockly Maze API',
+      version: '2.0.0',
+      description: 'API da plataforma My Blockly Maze',
+    },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+        },
+      },
+    },
+    security: [{ bearerAuth: [] }],
+  },
+  transform: jsonSchemaTransform,
+})
+
+app.register(fastifySwaggerUi, { routePrefix: '/docs' })
+app.register(routes)
+
+export { app }
