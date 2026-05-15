@@ -1,13 +1,10 @@
 import { eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { users, mazes } from '../../db/schema/index.js'
-import type { CreateUserInput, UpdateUserInput } from './users.schema.js'
+import { users } from '../../db/schema/index.js'
+import type { CreateUserInput } from './users.schema.js'
 
 export async function findUserById(id: string) {
-  const result = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, id))
+  const result = await db.select().from(users).where(eq(users.id, id))
   return result[0] ?? null
 }
 
@@ -33,7 +30,10 @@ export async function createUser(data: CreateUserInput & { password: string }) {
   return result[0]
 }
 
-export async function updateUser(id: string, data: Partial<typeof users.$inferInsert>) {
+export async function updateUser(
+  id: string,
+  data: Partial<typeof users.$inferInsert>,
+) {
   const result = await db
     .update(users)
     .set({ ...data, updatedAt: new Date() })

@@ -36,22 +36,29 @@ export async function getById(id: string) {
   return withUrl(maze)
 }
 
-export async function create(userId: string, data: {
-  name: string
-  image: string
-  levels: unknown
-}) {
+export async function create(
+  userId: string,
+  data: {
+    name: string
+    image: string
+    levels: unknown
+  },
+) {
   const code = await generateUniqueCode()
   const maze = await repository.create({ ...data, userId, code })
   return withUrl(maze)
 }
 
-export async function update(id: string, userId: string, data: {
-  name?: string
-  newImage?: string
-  levels?: unknown
-  executions?: number
-}) {
+export async function update(
+  id: string,
+  userId: string,
+  data: {
+    name?: string
+    newImage?: string
+    levels?: unknown
+    executions?: number
+  },
+) {
   const existing = await repository.findById(id)
   if (!existing) throw new AppError(404, 'Labirinto não encontrado')
   if (existing.userId !== userId) throw new AppError(403, 'Sem permissão')

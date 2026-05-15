@@ -14,67 +14,87 @@ import {
 export async function usersRoutes(instance: FastifyInstance) {
   const app = instance.withTypeProvider<ZodTypeProvider>()
 
-  app.post('/users', {
-    schema: {
-      tags: ['Users'],
-      security: [],
-      summary: 'Criar conta',
-      body: createUserSchema,
-      response: {
-        201: userResponseSchema,
-        409: z.object({ message: z.string() }),
+  app.post(
+    '/users',
+    {
+      schema: {
+        tags: ['Users'],
+        security: [],
+        summary: 'Criar conta',
+        body: createUserSchema,
+        response: {
+          201: userResponseSchema,
+          409: z.object({ message: z.string() }),
+        },
       },
     },
-  }, controller.createUser)
+    controller.createUser,
+  )
 
-  app.post('/users/login', {
-    schema: {
-      tags: ['Users'],
-      security: [],
-      summary: 'Login',
-      body: loginSchema,
-      response: {
-        200: tokenResponseSchema,
-        401: z.object({ message: z.string() }),
+  app.post(
+    '/users/login',
+    {
+      schema: {
+        tags: ['Users'],
+        security: [],
+        summary: 'Login',
+        body: loginSchema,
+        response: {
+          200: tokenResponseSchema,
+          401: z.object({ message: z.string() }),
+        },
       },
     },
-  }, controller.login)
+    controller.login,
+  )
 
-  app.get('/users', {
-    onRequest: [authenticate],
-    schema: {
-      tags: ['Users'],
-      summary: 'Perfil do usuário com seus labirintos',
-      response: {
-        200: userResponseSchema,
-        404: z.object({ message: z.string() }),
+  app.get(
+    '/users',
+    {
+      onRequest: [authenticate],
+      schema: {
+        tags: ['Users'],
+        summary: 'Perfil do usuário com seus labirintos',
+        response: {
+          200: userResponseSchema,
+          404: z.object({ message: z.string() }),
+        },
       },
     },
-  }, controller.getProfile)
+    controller.getProfile,
+  )
 
-  app.patch('/users', {
-    onRequest: [authenticate],
-    schema: {
-      tags: ['Users'],
-      summary: 'Atualizar perfil',
-      body: updateUserSchema,
-      response: {
-        200: userResponseSchema,
-        404: z.object({ message: z.string() }),
-        409: z.object({ message: z.string() }),
+  app.patch(
+    '/users',
+    {
+      onRequest: [authenticate],
+      schema: {
+        tags: ['Users'],
+        summary: 'Atualizar perfil',
+        body: updateUserSchema,
+        response: {
+          200: userResponseSchema,
+          404: z.object({ message: z.string() }),
+          409: z.object({ message: z.string() }),
+        },
       },
     },
-  }, controller.updateUser)
+    controller.updateUser,
+  )
 
-  app.delete('/users', {
-    onRequest: [authenticate],
-    schema: {
-      tags: ['Users'],
-      summary: 'Deletar conta',
-      response: {
-        204: z.null().describe('Conta deletada'),
-        404: z.object({ message: z.string() }),
+  app.delete(
+    '/users',
+    {
+      onRequest: [authenticate],
+      schema: {
+        tags: ['Users'],
+        summary: 'Deletar conta',
+        response: {
+          204: z.null().describe('Conta deletada'),
+          404: z.object({ message: z.string() }),
+        },
       },
     },
-  }, controller.deleteUser)
+    controller.deleteUser,
+  )
 }

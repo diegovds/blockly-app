@@ -34,16 +34,23 @@ export async function create(data: {
   userId: string
   code: string
 }) {
-  const result = await db.insert(mazes).values({ ...data, executions: 0 }).returning()
+  const result = await db
+    .insert(mazes)
+    .values({ ...data, executions: 0 })
+    .returning()
   return result[0]
 }
 
-export async function update(id: string, userId: string, data: {
-  name?: string
-  image?: string
-  levels?: unknown
-  executions?: number
-}) {
+export async function update(
+  id: string,
+  userId: string,
+  data: {
+    name?: string
+    image?: string
+    levels?: unknown
+    executions?: number
+  },
+) {
   const result = await db
     .update(mazes)
     .set({ ...data, updatedAt: new Date() })

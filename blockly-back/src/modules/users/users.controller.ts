@@ -1,5 +1,9 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import type { CreateUserInput, LoginInput, UpdateUserInput } from './users.schema.js'
+import type {
+  CreateUserInput,
+  LoginInput,
+  UpdateUserInput,
+} from './users.schema.js'
 import * as service from './users.service.js'
 
 export async function login(
