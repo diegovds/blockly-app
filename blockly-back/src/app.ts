@@ -4,7 +4,7 @@ import fastifyMultipart from '@fastify/multipart'
 import fastifyStatic from '@fastify/static'
 import fastifySwagger from '@fastify/swagger'
 import fastifySwaggerUi from '@fastify/swagger-ui'
-import fastify, { type FastifyError } from 'fastify'
+import fastify from 'fastify'
 import fastifyBcrypt from 'fastify-bcrypt'
 import {
   jsonSchemaTransform,
@@ -22,11 +22,11 @@ const app = fastify().withTypeProvider<ZodTypeProvider>()
 app.setSerializerCompiler(serializerCompiler)
 app.setValidatorCompiler(validatorCompiler)
 
-app.setErrorHandler((error: FastifyError, _request, reply) => {
+app.setErrorHandler((error, _request, reply) => {
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({ message: error.message })
   }
-  if (error.validation) {
+  if (error instanceof Error && 'validation' in error) {
     return reply.status(400).send({ message: error.message })
   }
   reply.status(500).send({ message: 'Internal Server Error' })
