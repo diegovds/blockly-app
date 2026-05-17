@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import { BrandLogo } from '@/components/ui/logo-mark'
 import { Session } from '@/types'
 import NavSearch from './NavSearch'
@@ -10,57 +11,119 @@ type Props = { session: Session | null }
 
 export default function Navbar({ session }: Props) {
   const pathname = usePathname()
+  const [open, setOpen] = useState(false)
   const active = getActive(pathname)
+
   const items = session
     ? [
-        { key: 'home', href: '/', label: 'Inicio' },
+        { key: 'home', href: '/', label: 'Início' },
         { key: 'create', href: '/mazes/create', label: 'Criar jogo' },
         { key: 'dash', href: '/dashboard', label: 'Meus jogos' },
         { key: 'about', href: '/about', label: 'Sobre' },
       ]
     : [
-        { key: 'home', href: '/', label: 'Inicio' },
+        { key: 'home', href: '/', label: 'Início' },
         { key: 'login', href: '/login', label: 'Entrar' },
         { key: 'signup', href: '/register', label: 'Cadastrar' },
         { key: 'about', href: '/about', label: 'Sobre' },
       ]
 
   return (
-    <header className="sticky top-0 z-40 h-[72px] bg-ink text-white">
-      <div className="flex h-full items-center gap-7 px-9">
-        <BrandLogo dark className="shrink-0 text-[20px]" />
+    <>
+      <header className="sticky top-0 z-40 h-[72px] bg-ink text-white">
+        <div className="flex h-full items-center gap-3 px-4 md:gap-7 md:px-9">
+          <BrandLogo dark className="shrink-0 text-[18px] md:text-[20px]" />
 
-        <div className="ml-4 hidden max-w-[460px] flex-1 md:block">
-          <NavSearch />
-        </div>
+          {/* Search — hidden on mobile */}
+          <div className="ml-4 hidden max-w-[460px] flex-1 lg:block">
+            <NavSearch />
+          </div>
 
-        <nav className="ml-auto flex items-center gap-1">
-          {items.map((item) => {
-            const isActive = active === item.key
-
-            return (
+          {/* Desktop nav */}
+          <nav className="ml-auto hidden items-center gap-1 md:flex">
+            {items.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-                  isActive
+                  active === item.key
                     ? 'bg-blockly-events/10 text-blockly-events'
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {item.label}
               </Link>
-            )
-          })}
-        </nav>
+            ))}
+          </nav>
 
-        {session && (
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion font-display text-xs font-bold text-white">
-            {session.user.name.slice(0, 2).toUpperCase()}
+          {/* Desktop avatar */}
+          {session && (
+            <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion font-display text-xs font-bold text-white md:grid">
+              {session.user.name.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+
+          {/* Mobile: avatar + hamburger */}
+          <div className="ml-auto flex items-center gap-2 md:hidden">
+            {session && (
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion font-display text-xs font-bold text-white">
+                {session.user.name.slice(0, 2).toUpperCase()}
+              </div>
+            )}
+            <button
+              aria-label="Menu"
+              onClick={() => setOpen((o) => !o)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 hover:text-white"
+            >
+              {open ? (
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <line x1="3" y1="3" x2="15" y2="15" /><line x1="15" y1="3" x2="3" y2="15" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <line x1="2" y1="5" x2="16" y2="5" /><line x1="2" y1="9" x2="16" y2="9" /><line x1="2" y1="13" x2="16" y2="13" />
+                </svg>
+              )}
+            </button>
           </div>
-        )}
-      </div>
-    </header>
+        </div>
+      </header>
+
+      {/* Mobile dropdown */}
+      {open && (
+        <div className="fixed left-0 right-0 top-[72px] z-40 border-b border-white/10 bg-ink px-4 py-3 md:hidden">
+          {/* Search in mobile menu */}
+          <div className="mb-3">
+            <NavSearch />
+          </div>
+          <nav className="flex flex-col gap-0.5">
+            {items.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className={`rounded-lg px-4 py-3 text-sm font-medium transition ${
+                  active === item.key
+                    ? 'bg-blockly-events/10 text-blockly-events'
+                    : 'text-white/75 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {session && (
+              <Link
+                href="/logout"
+                onClick={() => setOpen(false)}
+                className="mt-1 rounded-lg px-4 py-3 text-sm font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+              >
+                Sair
+              </Link>
+            )}
+          </nav>
+        </div>
+      )}
+    </>
   )
 }
 

@@ -92,11 +92,12 @@ interface Props {
 export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLevelIndex, backUrl }: Props) {
   const [levelIdx, setLevelIdx] = useState(startLevelIndex)
   const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'fail' | 'complete'>('idle')
-  const [editorReady, setEditorReady] = useState(false)   // Blockly + workspace init done
+  const [editorReady, setEditorReady] = useState(false)
   const [interpreterReady, setInterpreterReady] = useState(false)
   const [interpreterError, setInterpreterError] = useState(false)
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
+  const [isMobile, setIsMobile] = useState(false)
 
   // DOM refs
   const bgRef = useRef<HTMLCanvasElement>(null)
@@ -142,6 +143,14 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       return pathAt(startPos.x + dx, startPos.y + dy)
     }) ?? 1
   }, [level, rows, cols, startPos])
+
+  // Mobile detection
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 1024)
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
 
   // Pre-compute tile shapes deterministically
   useEffect(() => {
@@ -518,6 +527,28 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
   const busy = status === 'running'
   const canRun = editorReady && interpreterReady && !interpreterError && !busy
+
+  // Block mobile
+  if (isMobile) {
+    return (
+      <main className="flex min-h-[calc(100vh-72px)] items-center justify-center bg-background px-6">
+        <div className="max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-ink text-white">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <h1 className="font-display text-xl font-semibold text-ink">Abra no computador</h1>
+          <p className="mt-2 text-sm leading-6 text-ink-3">
+            O jogo usa um editor de blocos e canvas interativo que precisam de uma tela maior para funcionar corretamente.
+          </p>
+          <Link href={backUrl} className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2">
+            ← Voltar
+          </Link>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <>
