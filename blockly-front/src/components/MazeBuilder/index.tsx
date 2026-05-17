@@ -1,7 +1,11 @@
-import * as C from "./styles";
+'use client'
 
-import { ActionsNotification } from "@/types/ActionsNotification";
-import { CloseModalFunction } from "@/types/CloseModalFunction";
+import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { BiImageAdd } from 'react-icons/bi'
+import { FaRegCopy } from 'react-icons/fa'
+import { Button } from '@/components/ui/button'
 import {
   dataURLToBlob,
   dimensions,
@@ -15,689 +19,247 @@ import {
   shapes,
   squareSize,
   tilesSrc,
-} from "@/utils/mazeBuilderUtilities";
-import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { AnimatePresence } from "framer-motion";
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import { BiImageAdd } from "react-icons/bi";
-import { FaRegCopy } from "react-icons/fa";
-import { Tooltip } from "react-tooltip";
-import MazeBuilderModal from "../MazeBuilderModal";
-import Instructions from "../MazeBuilderModal/Instructions";
-import LevelsError from "../MazeBuilderModal/LevelsError";
-import RemoveLevel from "../MazeBuilderModal/RemoveLevel";
-import Skeleton from "../Skeleton";
+} from '@/utils/mazeBuilderUtilities'
+import InstructionsModal from './InstructionsModal'
+import RemoveLevelModal from './RemoveLevelModal'
+import LevelsErrorModal from './LevelsErrorModal'
 
 type Props = {
-  insertMaze: (
-    gameName: string,
-    imageFile: File,
-    thumbnailFile: File,
-    levels: any[]
-  ) => void;
-  actionNotification: (type: ActionsNotification) => void;
-  saving: boolean;
-  error: boolean;
-};
+  insertMaze: (name: string, image: File, levels: unknown[]) => void
+  saving: boolean
+  error: boolean
+}
 
-type fileError = "notFound" | "format" | undefined;
-type gameNameError = "notFound" | "startSpace" | undefined;
-type modalError = {
-  status: boolean;
-  LevelsError: number[];
-};
+type FileError = 'notFound' | 'format' | undefined
+type NameError = 'notFound' | 'startSpace' | undefined
 
-const MazeBuilder = ({
-  insertMaze,
-  actionNotification,
-  saving,
-  error,
-}: Props) => {
-  const [animationParent] = useAutoAnimate({ duration: 300 });
+export default function MazeBuilder({ insertMaze, saving, error }: Props) {
+  const [animParent] = useAutoAnimate({ duration: 300 })
+  const [levels, setLevels] = useState<number[][][]>([])
+  const [currentLevel, setCurrentLevel] = useState(0)
+  const [bgImage, setBgImage] = useState({ name: '', url: '' })
+  const [gameName, setGameName] = useState('')
+  const [nameError, setNameError] = useState<NameError>()
+  const [fileError, setFileError] = useState<FileError>()
+  const [showInstructions, setShowInstructions] = useState(false)
+  const [showRemoveLevel, setShowRemoveLevel] = useState(false)
+  const [levelsError, setLevelsError] = useState<{ open: boolean; indexes: number[] }>({ open: false, indexes: [] })
 
-  const [levels, setLevels] = useState<any[]>([]);
-  const [currentLevel, setCurrentLevel] = useState(0);
-  const [bgImage, setBgImage] = useState({ imageName: "", imageUrl: "" });
-  const [gameName, setGameName] = useState<string | undefined>(undefined);
-  const [gameNameError, setGameNameError] = useState<gameNameError>(undefined);
-  const [bgImageError, setBgImageError] = useState<fileError>(undefined);
-  const [openModalInstructions, setOpenModalInstructions] =
-    useState<boolean>(false);
-  const [openModalRemoveLevel, setOpenModalRemoveLevel] =
-    useState<boolean>(false);
-  const [openModalLevelsError, setOpenModalLevelsError] = useState<modalError>({
-    status: false,
-    LevelsError: [],
-  });
+  const markerImg = useRef<HTMLImageElement>(null)
+  const pegmanImg = useRef<HTMLImageElement>(null)
+  const tilesImg = useRef<HTMLImageElement>(null)
+  const bgCanvas = useRef<HTMLCanvasElement>(null)
+  const mainCanvas = useRef<HTMLCanvasElement>(null)
 
-  const markerImg = useRef<HTMLImageElement>(null);
-  const pegmanImg = useRef<HTMLImageElement>(null);
-  const tilesImg = useRef<HTMLImageElement>(null);
-  const bgCanvas = useRef<HTMLCanvasElement>(null);
-  const mainCanvas = useRef<HTMLCanvasElement>(null);
+  const bgCtx = () => bgCanvas.current?.getContext('2d')
+  const mainCtx = () => mainCanvas.current?.getContext('2d')
 
-  const bgContext = bgCanvas?.current?.getContext("2d");
-  const mainContext = mainCanvas?.current?.getContext("2d");
+  const drawTiles = useCallback((which: 'main' | 'bg') => {
+    const ctx = which === 'main' ? mainCtx() : bgCtx()
+    const matrix = levels[which === 'main' ? currentLevel : 0]
+    if (!ctx || !matrix || !tilesImg.current || !pegmanImg.current || !markerImg.current) return
 
-  const BuilderAnimate = {
-    hidden: { opacity: 1, scale: 0.75 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const VisibleItemVariant = {
-    visible: {
-      x: 0,
-      opacity: 1,
-    },
-  };
-
-  const drawTiles = useCallback(
-    (whichCanvas: "main" | "bg") => {
-      const normalize = (x: number, y: number) => {
-        let matrix = levels[whichCanvas === "main" ? currentLevel : 0];
-
-        if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) {
-          return "0";
-        }
-        return matrix[y][x] === 0 ? "0" : "1";
-      };
-
-      let canvas = whichCanvas === "main" ? mainContext : bgContext;
-
-      let matrix = levels[whichCanvas === "main" ? currentLevel : 0];
-
-      if (
-        canvas &&
-        tilesImg.current &&
-        pegmanImg.current &&
-        markerImg.current
-      ) {
-        for (let x = 0; x < levelWidth; x++) {
-          for (let y = 0; y < levelHeight; y++) {
-            let tileShape =
-              normalize(x, y) +
-              normalize(x, y - 1) + // North.
-              normalize(x - 1, y) + // West.
-              normalize(x, y + 1) + // South.
-              normalize(x + 1, y); // East.
-
-            if (tileShape === "10000") tileShape = "11111"; // Draw cross if there's no adjacent path;
-
-            if (!shapes[tileShape as keyof typeof shapes]) {
-              if (tileShape === "00000" && Math.random() > 0.3) {
-                tileShape = "null0";
-              } else {
-                tileShape = "null" + Math.floor(1 + Math.random() * 4);
-              }
-            }
-
-            let left = shapes[tileShape as keyof typeof shapes][0];
-            let top = shapes[tileShape as keyof typeof shapes][1];
-
-            canvas.drawImage(
-              tilesImg.current,
-              left * squareSize,
-              top * squareSize,
-              squareSize,
-              squareSize,
-              x * squareSize,
-              y * squareSize,
-              squareSize,
-              squareSize
-            );
-
-            if (matrix[y][x] === 2) {
-              canvas.drawImage(
-                pegmanImg.current,
-                0,
-                0,
-                50,
-                50,
-                x * squareSize + 1.5,
-                y * squareSize - 8,
-                50,
-                50
-              );
-            }
-            if (matrix[y][x] == 3) {
-              canvas.drawImage(
-                markerImg.current,
-                0,
-                0,
-                20,
-                34,
-                x * squareSize + 15,
-                y * squareSize - 8,
-                20,
-                34
-              );
-            }
-          }
-        }
-      }
-    },
-    [levels, currentLevel, mainContext, bgContext]
-  );
-
-  useEffect(() => {
-    if (levels.length !== 0) {
-      drawTiles("main");
+    const normalize = (x: number, y: number) => {
+      if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
+      return matrix[y][x] === 0 ? '0' : '1'
     }
-  }, [levels, drawTiles]);
+
+    for (let x = 0; x < levelWidth; x++) {
+      for (let y = 0; y < levelHeight; y++) {
+        let shape = normalize(x, y) + normalize(x, y - 1) + normalize(x - 1, y) + normalize(x, y + 1) + normalize(x + 1, y)
+        if (shape === '10000') shape = '11111'
+        if (!shapes[shape as keyof typeof shapes]) {
+          shape = shape === '00000' && Math.random() > 0.3 ? 'null0' : `null${Math.floor(1 + Math.random() * 4)}`
+        }
+        const [left, top] = shapes[shape as keyof typeof shapes]
+        ctx.drawImage(tilesImg.current, left * squareSize, top * squareSize, squareSize, squareSize, x * squareSize, y * squareSize, squareSize, squareSize)
+        if (matrix[y][x] === 2) ctx.drawImage(pegmanImg.current, 0, 0, 50, 50, x * squareSize + 1.5, y * squareSize - 8, 50, 50)
+        if (matrix[y][x] === 3) ctx.drawImage(markerImg.current, 0, 0, 20, 34, x * squareSize + 15, y * squareSize - 8, 20, 34)
+      }
+    }
+  }, [levels, currentLevel])
 
   const drawGrid = useCallback(() => {
-    let i = 0;
+    const ctx = mainCtx()
+    if (!ctx) return
+    ctx.translate(0.5, 0.5)
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#f00'
+    ctx.beginPath()
+    for (let i = squareSize; i <= dimensions.width; i += squareSize) { ctx.moveTo(i, 0); ctx.lineTo(i, dimensions.height) }
+    for (let i = squareSize; i <= dimensions.height; i += squareSize) { ctx.moveTo(0, i); ctx.lineTo(dimensions.width, i) }
+    ctx.stroke()
+    ctx.translate(-0.5, -0.5)
+  }, [])
 
-    if (mainContext) {
-      mainContext.translate(0.5, 0.5);
-      mainContext.lineWidth = 1;
-      mainContext.strokeStyle = "#f00";
-      mainContext.beginPath();
-      for (i = squareSize; i <= dimensions.width; i += squareSize) {
-        mainContext.moveTo(i, 0);
-        mainContext.lineTo(i, dimensions.height);
-      }
-      for (i = squareSize; i <= dimensions.height; i += squareSize) {
-        mainContext.moveTo(0, i);
-        mainContext.lineTo(dimensions.width, i);
-      }
-      mainContext.stroke();
+  const refreshMain = useCallback(() => {
+    mainCtx()?.clearRect(0, 0, dimensions.width, dimensions.height)
+    drawGrid()
+  }, [drawGrid])
 
-      mainContext.translate(-0.5, -0.5);
-    }
-  }, [mainContext]);
+  useEffect(() => { if (levels.length) drawTiles('main') }, [levels, drawTiles])
 
   useEffect(() => {
-    const image = new Image();
-    image.src = bgImage.imageUrl;
-    image.onload = () => {
-      bgContext?.drawImage(image, 0, 0, dimensions.width, dimensions.height);
-    };
-    if (bgContext) {
-      bgContext.imageSmoothingEnabled = false;
+    const bg = bgCtx()
+    const main = mainCtx()
+    if (bg) bg.imageSmoothingEnabled = false
+    if (main) main.imageSmoothingEnabled = false
+
+    if (bgImage.url) {
+      const img = new Image()
+      img.src = bgImage.url
+      img.onload = () => bg?.drawImage(img, 0, 0, dimensions.width, dimensions.height)
+      drawGrid()
     }
+    if (error) drawTiles('main')
+  }, [error, bgImage, drawGrid, drawTiles])
 
-    if (mainContext) {
-      mainContext.imageSmoothingEnabled = false;
-    }
+  const makeMatrix = () => Array.from({ length: levelHeight }, () => Array(levelWidth).fill(0))
 
-    if (bgImage.imageUrl.length > 0) {
-      drawGrid();
-    }
+  const addLevel = (type: 'new' | 'copy') => {
+    if (levels.length >= 10) return
+    const newLevels = type === 'new' ? [...levels, makeMatrix()] : [...levels, JSON.parse(JSON.stringify(levels[levels.length - 1]))]
+    setLevels(newLevels)
+    setCurrentLevel(newLevels.length - 1)
+    refreshMain()
+  }
 
-    if (error) {
-      drawTiles("main");
-    }
-  }, [error, bgContext, mainContext, bgImage, drawGrid, drawTiles]);
-
-  const refreshMainCanvas = useCallback(() => {
-    if (mainContext) {
-      mainContext.clearRect(0, 0, dimensions.width, dimensions.height);
-      drawGrid();
-    }
-  }, [drawGrid, mainContext]);
-
-  const initLevels = () => {
-    setCurrentLevel(0);
-    let newLevels = [...levels];
-    let matrix = [];
-    let row = [];
-    for (let i = 0; i < levelWidth; i++) {
-      row.push(0);
-    }
-    for (let j = 0; j < levelHeight; j++) {
-      matrix.push(row.concat());
-    }
-    newLevels.push(matrix);
-    setLevels(newLevels);
-  };
-
-  const resetLevels = () => {
-    setCurrentLevel(0);
-    let resetLevels = [...levels];
-    let matrix = [];
-    let row = [];
-
-    for (let i = resetLevels.length - 1; i > 0; i--) {
-      resetLevels.pop();
-    }
-
-    for (let i = 0; i < levelWidth; i++) {
-      row.push(0);
-    }
-    for (let j = 0; j < levelHeight; j++) {
-      matrix.push(row.concat());
-    }
-    resetLevels.push(matrix);
-
-    resetLevels.splice(0, 1);
-
-    setLevels(resetLevels);
-  };
-
-  const clickAddLevel = (type: "new" | "copy") => {
-    if (levels.length >= 10) {
-      actionNotification("maxLevel");
-    } else {
-      let newLevels = [...levels];
-
-      if (type === "new") {
-        let matrix = [];
-        let row = [];
-        for (let i = 0; i < levelWidth; i++) {
-          row.push(0);
-        }
-        for (let j = 0; j < levelHeight; j++) {
-          matrix.push(row.concat());
-        }
-        newLevels.push(matrix);
-      }
-
-      if (type === "copy") {
-        newLevels.push(
-          JSON.parse(
-            JSON.stringify(newLevels[newLevels.length - 1])
-          ) /** deep copy */
-        );
-      }
-
-      setLevels(newLevels);
-      setCurrentLevel(newLevels.length - 1);
-      refreshMainCanvas();
-    }
-  };
-
-  const clickRemoveLevel = () => {
-    if (levels.length > 1) {
-      let removeLevel = [...levels];
-
-      removeLevel.pop();
-      setLevels(removeLevel);
-      setCurrentLevel(removeLevel.length - 1);
-      refreshMainCanvas();
-    } else {
-      actionNotification("firstLevel");
-    }
-  };
+  const removeLevel = () => {
+    if (levels.length <= 1) return
+    const next = levels.slice(0, -1)
+    setLevels(next)
+    setCurrentLevel(next.length - 1)
+    refreshMain()
+  }
 
   useEffect(() => {
-    const clickChangeTile = (event: MouseEvent) => {
-      if (
-        mainCanvas.current &&
-        mainCanvas.current === event.target &&
-        levels.length > 0
-      ) {
-        mainCanvas.current.oncontextmenu = () => {
-          return false;
-        };
-
-        let newLevels = [...levels];
-        let matrix = levels[currentLevel];
-
-        let rect = mainCanvas.current.getBoundingClientRect();
-        let x = Math.floor((event.clientX - rect.left) / 50);
-        let y = Math.floor((event.clientY - rect.top) / 50);
-
-        let right = 2;
-        if (event.button === right) {
-          matrix[y][x] -= 1;
-          if (matrix[y][x] < 0) matrix[y][x] = 3;
-        } else {
-          matrix[y][x] += 1;
-          if (matrix[y][x] > 3) matrix[y][x] = 0;
-        }
-
-        newLevels[currentLevel] = matrix;
-        setLevels(newLevels);
-        refreshMainCanvas();
-      }
-    };
-
-    window.addEventListener("mouseup", clickChangeTile);
-    return () => {
-      window.removeEventListener("mouseup", clickChangeTile);
-    };
-  }, [currentLevel, levels, refreshMainCanvas]);
+    const handler = (e: MouseEvent) => {
+      if (!mainCanvas.current || mainCanvas.current !== e.target || !levels.length) return
+      mainCanvas.current.oncontextmenu = () => false
+      const newLevels = [...levels]
+      const matrix = [...levels[currentLevel].map((r) => [...r])]
+      const rect = mainCanvas.current.getBoundingClientRect()
+      const x = Math.floor((e.clientX - rect.left) / 50)
+      const y = Math.floor((e.clientY - rect.top) / 50)
+      if (e.button === 2) { matrix[y][x] = matrix[y][x] - 1; if (matrix[y][x] < 0) matrix[y][x] = 3 }
+      else { matrix[y][x] = matrix[y][x] + 1; if (matrix[y][x] > 3) matrix[y][x] = 0 }
+      newLevels[currentLevel] = matrix
+      setLevels(newLevels)
+      refreshMain()
+    }
+    window.addEventListener('mouseup', handler)
+    return () => window.removeEventListener('mouseup', handler)
+  }, [currentLevel, levels, refreshMain])
 
   const initCanvas = (e: ChangeEvent<HTMLInputElement>) => {
-    setBgImageError(undefined);
-    if (e.target.files?.length && e.target.files.length > 0) {
-      if (imageFileVerification(e.target.files[0].type)) {
-        setBgImage({
-          imageName: e.target.files[0].name,
-          imageUrl: URL.createObjectURL(e.target.files[0]),
-        });
-
-        if (levels.length === 0) {
-          initLevels();
-        } else {
-          resetLevels();
-          refreshMainCanvas();
-        }
-      } else {
-        setBgImageError("format");
-      }
-    }
-  };
+    setFileError(undefined)
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!imageFileVerification(file.type)) { setFileError('format'); return }
+    setBgImage({ name: file.name, url: URL.createObjectURL(file) })
+    if (levels.length === 0) { setLevels([makeMatrix()]); setCurrentLevel(0) }
+    else { setLevels([makeMatrix()]); setCurrentLevel(0); refreshMain() }
+  }
 
   const clickSave = () => {
-    let levelsError = levelCheck([...levels]);
+    const errors = levelCheck([...levels])
+    let ok = true
 
-    let levelsErrorStatus = false;
-    let gameNameStatus = false;
-    let bgImageStatus = false;
+    if (errors.length > 0) { setLevelsError({ open: true, indexes: errors }); ok = false }
+    if (!gameName || gameName[0] === ' ') { setNameError(gameName?.[0] === ' ' ? 'startSpace' : 'notFound'); ok = false }
+    if (!bgImage.url) { setFileError('notFound'); ok = false }
+    if (!ok) return
 
-    if (levelsError.length === 0) {
-      levelsErrorStatus = true;
-    } else {
-      setOpenModalLevelsError({ status: true, LevelsError: levelsError });
-    }
+    const bg = bgCanvas.current
+    if (!bg) return
+    const dataUrl = bg.toDataURL()
+    const blob = dataURLToBlob(dataUrl)
+    const imageFile = new File([blob], bgImage.name)
+    insertMaze(gameName, imageFile, levels)
+  }
 
-    if (gameName && gameName[0] !== " ") {
-      gameNameStatus = true;
-    } else if (gameName && gameName[0] === " ") {
-      setGameNameError("startSpace");
-    } else {
-      setGameNameError("notFound");
-    }
-
-    if (bgImage.imageUrl.length > 0) {
-      bgImageStatus = true;
-    } else {
-      setBgImageError("notFound");
-    }
-
-    if (gameName && levelsErrorStatus && gameNameStatus && bgImageStatus) {
-      let imageFile: File | undefined = undefined;
-      let thumbnailFile: File | undefined = undefined;
-
-      if (bgCanvas.current) {
-        let dataUrl = bgCanvas.current.toDataURL();
-
-        let blob = dataURLToBlob(dataUrl);
-
-        let file = new File([blob], bgImage.imageName);
-
-        imageFile = file;
-
-        setCurrentLevel(0);
-        refreshMainCanvas();
-        drawTiles("bg");
-
-        dataUrl = bgCanvas.current.toDataURL();
-
-        blob = dataURLToBlob(dataUrl);
-
-        file = new File([blob], bgImage.imageName);
-
-        thumbnailFile = file;
-      }
-
-      if (imageFile && thumbnailFile) {
-        insertMaze(gameName, imageFile, thumbnailFile, levels);
-      } else {
-        actionNotification("imageManipulation");
-      }
-    }
-  };
-
-  useEffect(() => {
-    setOpenModalLevelsError({
-      status: false,
-      LevelsError: levelCheck([...levels]),
-    });
-  }, [levels]);
-
-  const closeModal: CloseModalFunction = (
-    status,
-    removeLevel,
-    goToErrorLevel
-  ) => {
-    if (openModalInstructions) {
-      setOpenModalInstructions(status);
-    }
-    if (openModalRemoveLevel) {
-      setOpenModalRemoveLevel(false);
-
-      if (removeLevel === true) {
-        clickRemoveLevel();
-      }
-    }
-    if (openModalLevelsError.status === true) {
-      setOpenModalLevelsError({
-        status: false,
-        LevelsError: [...openModalLevelsError.LevelsError],
-      });
-
-      if (goToErrorLevel && goToErrorLevel - 1 !== currentLevel) {
-        setCurrentLevel(goToErrorLevel - 1);
-        refreshMainCanvas();
-      }
-    }
-  };
+  useEffect(() => { setLevelsError({ open: false, indexes: levelCheck([...levels]) }) }, [levels])
 
   return (
     <>
-      <C.Container variants={BuilderAnimate} initial="hidden" animate="visible">
-        <C.Toolbar
-          variants={{
-            hidden: { x: 20, opacity: 0 },
-            ...VisibleItemVariant,
-          }}
-        >
-          <C.Levels
-            $visibility={mainCanvas.current && levels.length > 0 ? true : false}
-            ref={animationParent}
-          >
-            <label>{levels.length === 1 ? "Nível" : "Níveis"}:</label>
-            {levels.map((level, index) => (
+      <motion.div className="flex flex-col gap-4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+        {/* Toolbar */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap" ref={animParent}>
+            <span className="text-sm font-medium">{levels.length === 1 ? 'Nível' : 'Níveis'}:</span>
+            {levels.map((_, i) => (
               <button
+                key={i}
                 disabled={saving}
-                key={index}
-                className={levelsBackgroundColor(
-                  currentLevel,
-                  index,
-                  saving,
-                  openModalLevelsError.LevelsError
-                )}
-                onClick={() => {
-                  if (currentLevel !== index) {
-                    setCurrentLevel(index);
-                    refreshMainCanvas();
-                  }
-                }}
+                className={levelsBackgroundColor(currentLevel, i, saving, levelsError.indexes)}
+                onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
               >
-                {index + 1}
+                {i + 1}
               </button>
             ))}
-            <button
-              className="btn"
-              disabled={saving}
-              data-tooltip-id="my-tooltip"
-              data-tooltip-content="Adiciona novo nível em branco"
-              onClick={() => clickAddLevel("new")}
-            >
-              +
-            </button>
-            <button
-              className="btn"
-              disabled={saving}
-              data-tooltip-id="my-tooltip"
-              data-tooltip-content="Adiciona novo nível com cópia do último nível"
-              onClick={() => clickAddLevel("copy")}
-            >
-              <FaRegCopy />
-            </button>
-            <button
-              className="btn"
-              disabled={saving}
-              data-tooltip-id="my-tooltip"
-              data-tooltip-content="Remove o último nível"
-              onClick={() =>
-                levels.length === 1
-                  ? actionNotification("firstLevel")
-                  : setOpenModalRemoveLevel(true)
-              }
-            >
-              -
-            </button>
-          </C.Levels>
-          <C.Actions>
-            <button
-              className="btn"
-              disabled={saving}
-              onClick={() => {
-                setOpenModalInstructions(true);
-              }}
-            >
-              Ajuda
-            </button>
-            <button
-              className="btn"
-              disabled={saving}
-              onClick={() => clickSave()}
-            >
-              {!saving ? "Salvar" : "Aguarde"}
-            </button>
-          </C.Actions>
-        </C.Toolbar>
-        <C.Editor
-          variants={{
-            hidden: { x: -20, opacity: 0 },
-            ...VisibleItemVariant,
-          }}
-        >
-          <C.CanvasWrapper
-            $pointer={bgImage.imageUrl.length > 0 ? true : false}
-            $saving={saving}
-          >
-            <C.BgCanvas
-              ref={bgCanvas}
-              width={dimensions.width}
-              height={dimensions.height}
-              $bgImage={bgImage.imageUrl.length === 0 ? false : true}
-            ></C.BgCanvas>
-            <C.MainCanvas
-              ref={mainCanvas}
-              width={dimensions.width}
-              height={dimensions.height}
-            ></C.MainCanvas>
-            {bgImage.imageUrl.length === 0 && (
-              <Skeleton skeletonWidth="700px" />
-            )}
-          </C.CanvasWrapper>
-          <C.Toolbox>
-            <C.InputData>
-              <div>
-                <label htmlFor="nameGame">Nome do jogo:</label>
-                <input
-                  disabled={saving}
-                  type="text"
-                  id="nameGame"
-                  name="nameGame"
-                  maxLength={24}
-                  placeholder="Digite o nome do jogo"
-                  onChange={(e) => {
-                    setGameName(e.target.value);
-                    setGameNameError(undefined);
-                  }}
-                />
-              </div>
-              <div>
-                {gameNameError === "notFound" && (
-                  <p className="inputError">Nome do jogo não informado</p>
-                )}
-                {gameNameError === "startSpace" && (
-                  <p className="inputError">
-                    O nome do jogo não pode iniciar com espaço
-                  </p>
-                )}
-              </div>
-            </C.InputData>
-            <C.InputData>
-              <div>
-                {!saving ? (
-                  <label htmlFor="bgFile" className="btn">
-                    <BiImageAdd />
-                    Adicionar imagem de fundo
-                  </label>
-                ) : (
-                  <button className="btn" disabled>
-                    <BiImageAdd />
-                    Adicionar imagem de fundo
-                  </button>
-                )}
-                <input
-                  disabled={saving}
-                  type="file"
-                  id="bgFile"
-                  name="bgFile"
-                  accept="image/*"
-                  onChange={initCanvas}
-                />
-              </div>
-              <div>
-                {bgImageError === "notFound" && (
-                  <p className="inputError">Imagem não adicionada</p>
-                )}
-                {bgImageError === "format" && (
-                  <p className="inputError">Formato de arquivo não aceito</p>
-                )}
-              </div>
-            </C.InputData>
-          </C.Toolbox>
-        </C.Editor>
-      </C.Container>
-      <AnimatePresence initial={false} mode="wait" onExitComplete={() => null}>
-        {(openModalRemoveLevel ||
-          openModalInstructions ||
-          openModalLevelsError.status) && (
-          <MazeBuilderModal closeModal={closeModal}>
-            {openModalRemoveLevel ? (
-              <RemoveLevel closeModal={closeModal} />
-            ) : openModalInstructions ? (
-              <Instructions closeModal={closeModal} />
-            ) : (
-              <LevelsError
-                closeModal={closeModal}
-                levelsError={openModalLevelsError.LevelsError}
-              />
-            )}
-          </MazeBuilderModal>
-        )}
-      </AnimatePresence>
-      <Tooltip id="my-tooltip" delayShow={1000} />
-      {
-        // eslint-disable-next-line
-        <img ref={tilesImg} src={tilesSrc} alt="" style={{ display: "none" }} />
-      }
-      {
-        // eslint-disable-next-line
-        <img
-          ref={pegmanImg}
-          src={pegmanSrc}
-          alt=""
-          style={{ display: "none" }}
-        />
-      }
-      {
-        // eslint-disable-next-line
-        <img
-          ref={markerImg}
-          src={markerSrc}
-          alt=""
-          style={{ display: "none" }}
-        />
-      }
-    </>
-  );
-};
+            <Button size="sm" variant="outline" disabled={saving} onClick={() => addLevel('new')} title="Novo nível">+</Button>
+            <Button size="sm" variant="outline" disabled={saving} onClick={() => addLevel('copy')} title="Copiar último nível"><FaRegCopy /></Button>
+            <Button size="sm" variant="outline" disabled={saving} onClick={() => levels.length === 1 ? null : setShowRemoveLevel(true)} title="Remover último nível">−</Button>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" disabled={saving} onClick={() => setShowInstructions(true)}>Ajuda</Button>
+            <Button size="sm" disabled={saving} onClick={clickSave}>{saving ? 'Aguarde...' : 'Salvar'}</Button>
+          </div>
+        </div>
 
-export default MazeBuilder;
+        {/* Editor */}
+        <div className="flex gap-6">
+          <div className="relative">
+            <canvas ref={bgCanvas} width={dimensions.width} height={dimensions.height} className="absolute inset-0" style={{ imageRendering: 'pixelated' }} />
+            <canvas ref={mainCanvas} width={dimensions.width} height={dimensions.height} className="relative border rounded-md cursor-crosshair" style={{ imageRendering: 'pixelated', display: bgImage.url ? 'block' : 'block', background: bgImage.url ? 'transparent' : '#e5e7eb' }} />
+          </div>
+
+          <div className="flex flex-col gap-4 min-w-[200px]">
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Nome do jogo</label>
+              <input
+                disabled={saving}
+                type="text"
+                maxLength={24}
+                placeholder="Nome do jogo"
+                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
+              />
+              {nameError === 'notFound' && <p className="text-destructive text-xs">Nome obrigatório</p>}
+              {nameError === 'startSpace' && <p className="text-destructive text-xs">Não pode iniciar com espaço</p>}
+            </div>
+
+            <div className="space-y-1">
+              {!saving ? (
+                <label htmlFor="bgFile" className="flex items-center gap-2 border rounded-md px-3 py-2 text-sm cursor-pointer hover:bg-muted transition-colors">
+                  <BiImageAdd />
+                  Imagem de fundo
+                </label>
+              ) : (
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 text-sm opacity-50">
+                  <BiImageAdd />
+                  Imagem de fundo
+                </div>
+              )}
+              <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
+              {bgImage.name && <p className="text-xs text-muted-foreground truncate">{bgImage.name}</p>}
+              {fileError === 'notFound' && <p className="text-destructive text-xs">Imagem obrigatória</p>}
+              {fileError === 'format' && <p className="text-destructive text-xs">Formato inválido</p>}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Hidden tile images */}
+      <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
+      <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
+      <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
+
+      <AnimatePresence>
+        {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
+        {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
+        {levelsError.open && <LevelsErrorModal indexes={levelsError.indexes} onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })} onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }} />}
+      </AnimatePresence>
+    </>
+  )
+}
