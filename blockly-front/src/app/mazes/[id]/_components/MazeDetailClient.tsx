@@ -96,7 +96,7 @@ export default function MazeDetailClient({ maze }: Props) {
             <button
               type="button"
               onClick={handlePlay}
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 sm:flex-1 sm:w-auto"
             >
               <Icon name="play" className="h-4 w-4" />
               Jogar agora
@@ -104,7 +104,7 @@ export default function MazeDetailClient({ maze }: Props) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-ink-2 px-5 text-sm font-semibold text-ink-2 transition hover:bg-surface-2"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-ink-2 px-5 text-sm font-semibold text-ink-2 transition hover:bg-surface-2 sm:w-auto"
             >
               <Icon name="copy" className="h-4 w-4" />
               Copiar link
