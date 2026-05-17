@@ -585,52 +585,185 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
               <canvas ref={fgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
 
               {/* Overlays */}
+              {/* ── SUCCESS ── */}
               {status === 'success' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 rounded-sm p-5">
-                  <FiCheckCircle className="w-12 h-12 text-primary" style={{ filter: 'drop-shadow(0 0 16px hsl(142 76% 42% / 0.8))' }} />
-                  <p className="font-display font-bold text-xl text-primary text-glow text-center">
-                    {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
-                  </p>
-                  {generatedCode && (
-                    <div className="w-full max-w-[min(92%,460px)] overflow-hidden rounded border border-primary/35 bg-background/95 text-left shadow-[0_0_24px_hsl(142_76%_42%_/_0.16)]">
-                      <div className="flex items-center justify-between border-b border-primary/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest">
-                        <span className="text-primary">JavaScript gerado</span>
-                        <span className="text-muted-foreground">{generatedCode.split('\n').length} linhas</span>
-                      </div>
-                      <div className="max-h-36 overflow-auto p-3 font-mono text-[11px] leading-relaxed">
-                        {generatedCode.split('\n').map((line, index) => (
-                          <div key={`${index}-${line}`} className="grid grid-cols-[2ch_1fr] gap-3">
-                            <span className="select-none text-right text-primary/45">{index + 1}</span>
-                            <code className="whitespace-pre-wrap break-words text-foreground">{line || ' '}</code>
-                          </div>
-                        ))}
-                      </div>
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{ background: 'rgba(14,22,38,0.72)', backdropFilter: 'blur(2px)' }}
+                >
+                  <div style={{
+                    background: '#ffffff',
+                    borderRadius: 16,
+                    border: '1px solid hsl(46 21% 87%)',
+                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 24px 48px -16px rgba(14,22,38,0.4)',
+                    padding: '28px 32px',
+                    width: '100%',
+                    maxWidth: 440,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 16,
+                  }}>
+                    {/* Icon */}
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125 32% 42% / 0.12)', display: 'grid', placeItems: 'center' }}>
+                      <FiCheckCircle style={{ width: 28, height: 28, color: 'hsl(125,32%,42%)' }} />
                     </div>
-                  )}
-                  <button onClick={handleNextLevel} className="glow-btn rounded border border-primary/60 bg-primary/15 px-6 py-2 font-semibold text-primary hover:bg-primary/25 transition-all">
-                    {levelIdx + 1 < levels.length ? 'Próximo nível →' : '🏆 Voltar'}
-                  </button>
+                    {/* Title */}
+                    <div style={{ textAlign: 'center' }}>
+                      <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 20, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
+                        {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
+                      </p>
+                      <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 11, color: 'hsl(219,11%,48%)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                        {levelIdx + 1 < levels.length ? `${levels.length - levelIdx - 1} nível(is) restante(s)` : 'desafio completo'}
+                      </p>
+                    </div>
+                    {/* Code preview */}
+                    {generatedCode && (
+                      <div style={{ width: '100%', borderRadius: 8, border: '1px solid hsl(46 21% 87%)', background: 'hsl(60 33% 97%)', overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', borderBottom: '1px solid hsl(46 21% 87%)', fontFamily: 'var(--font-mono, monospace)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                          <span style={{ color: 'hsl(125,32%,42%)', fontWeight: 600 }}>código gerado</span>
+                          <span style={{ color: 'hsl(219,11%,48%)' }}>{generatedCode.trim().split('\n').length} linhas</span>
+                        </div>
+                        <div style={{ maxHeight: 110, overflow: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono, monospace)', fontSize: 11, lineHeight: 1.65 }}>
+                          {generatedCode.trim().split('\n').map((line, i) => (
+                            <div key={i} style={{ display: 'grid', gridTemplateColumns: '2ch 1fr', gap: 10 }}>
+                              <span style={{ color: 'hsl(219,11%,70%)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
+                              <code style={{ color: 'hsl(219,46%,10%)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* CTA */}
+                    <button
+                      onClick={handleNextLevel}
+                      style={{
+                        width: '100%',
+                        background: 'hsl(125,32%,42%)',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 10,
+                        padding: '11px 0',
+                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 15,
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
+                        transition: 'opacity 0.15s, transform 0.15s',
+                        letterSpacing: 0,
+                      }}
+                      onMouseOver={e => (e.currentTarget.style.opacity = '0.92')}
+                      onMouseOut={e => (e.currentTarget.style.opacity = '1')}
+                    >
+                      {levelIdx + 1 < levels.length ? 'Próximo nível →' : '🏆 Ver resultados'}
+                    </button>
+                  </div>
                 </div>
               )}
 
+              {/* ── FAIL ── */}
               {status === 'fail' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/80 rounded-sm">
-                  <FiXCircle className="w-12 h-12 text-destructive" style={{ filter: 'drop-shadow(0 0 16px hsl(0 72% 51% / 0.7))' }} />
-                  <p className="font-display font-bold text-xl text-destructive">Caminho bloqueado!</p>
-                  <button onClick={handleReset} className="rounded border border-destructive/50 bg-destructive/10 px-6 py-2 font-semibold text-destructive hover:bg-destructive/20 transition-all">
-                    ↺ Tentar novamente
-                  </button>
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{ background: 'rgba(14,22,38,0.65)', backdropFilter: 'blur(2px)' }}
+                >
+                  <div style={{
+                    background: '#ffffff',
+                    borderRadius: 16,
+                    border: '1px solid hsl(46 21% 87%)',
+                    borderTop: '3px solid hsl(5,55%,45%)',
+                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 24px 48px -16px rgba(14,22,38,0.4)',
+                    padding: '28px 32px',
+                    width: '100%',
+                    maxWidth: 360,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 14,
+                  }}>
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5 55% 45% / 0.1)', display: 'grid', placeItems: 'center' }}>
+                      <FiXCircle style={{ width: 28, height: 28, color: 'hsl(5,55%,45%)' }} />
+                    </div>
+                    <div style={{ textAlign: 'center' }}>
+                      <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 18, color: 'hsl(219,46%,10%)', margin: 0 }}>
+                        Caminho bloqueado!
+                      </p>
+                      <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 11, color: 'hsl(219,11%,48%)', margin: '4px 0 0', letterSpacing: '0.05em' }}>
+                        tente uma sequência diferente
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleReset}
+                      style={{
+                        width: '100%',
+                        background: 'hsl(5,55%,45%)',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 10,
+                        padding: '10px 0',
+                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
+                      }}
+                    >
+                      ↺ Tentar novamente
+                    </button>
+                  </div>
                 </div>
               )}
 
+              {/* ── COMPLETE ── */}
               {status === 'complete' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/85 rounded-sm">
-                  <FiAward className="w-16 h-16 text-primary text-glow" />
-                  <p className="font-display font-bold text-2xl text-primary text-glow">Jogo concluído!</p>
-                  <p className="font-mono text-sm text-muted-foreground">Todos os {levels.length} níveis completos</p>
-                  <Link href={backUrl} className="glow-btn mt-2 rounded border border-primary/60 bg-primary/15 px-8 py-2.5 font-semibold text-primary hover:bg-primary/25 transition-all">
-                    ← Voltar ao jogo
-                  </Link>
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{ background: 'rgba(14,22,38,0.78)', backdropFilter: 'blur(3px)' }}
+                >
+                  <div style={{
+                    background: '#ffffff',
+                    borderRadius: 16,
+                    border: '1px solid hsl(46 21% 87%)',
+                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 32px 56px -16px rgba(14,22,38,0.5)',
+                    padding: '36px 32px',
+                    width: '100%',
+                    maxWidth: 380,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 12,
+                    textAlign: 'center',
+                  }}>
+                    <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'hsl(45 90% 44% / 0.12)', display: 'grid', placeItems: 'center', marginBottom: 4 }}>
+                      <FiAward style={{ width: 34, height: 34, color: 'hsl(45,90%,44%)' }} />
+                    </div>
+                    <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 22, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
+                      Jogo concluído!
+                    </p>
+                    <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 12, color: 'hsl(219,11%,48%)', margin: 0, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                      {levels.length} {levels.length === 1 ? 'nível' : 'níveis'} resolvidos
+                    </p>
+                    <Link
+                      href={backUrl}
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        background: 'hsl(219,12%,12%)',
+                        color: '#fff',
+                        borderRadius: 10,
+                        padding: '11px 0',
+                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 15,
+                        textDecoration: 'none',
+                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
+                        marginTop: 8,
+                        textAlign: 'center',
+                      }}
+                    >
+                      ← Voltar ao jogo
+                    </Link>
+                  </div>
                 </div>
               )}
 
