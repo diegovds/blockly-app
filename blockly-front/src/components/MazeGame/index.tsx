@@ -8,6 +8,8 @@ import { FiPlay, FiRotateCcw, FiArrowLeft, FiCheckCircle, FiXCircle, FiAward } f
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const SQ = 50
+const PEGMAN_FRAME_W = 49
+const PEGMAN_FRAME_H = 51
 
 const SHAPES: Record<string, [number, number]> = {
   10010: [4, 0], 10100: [3, 3], 11000: [0, 1], 10001: [0, 2],
@@ -50,6 +52,28 @@ function loadImg(src: string): Promise<HTMLImageElement> {
     img.onerror = rej
     img.src = src
   })
+}
+
+function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  ctx.save()
+  ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
+  ctx.lineWidth = 1
+
+  for (let x = 0.5; x <= width; x += SQ) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, height)
+    ctx.stroke()
+  }
+
+  for (let y = 0.5; y <= height; y += SQ) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(width, y)
+    ctx.stroke()
+  }
+
+  ctx.restore()
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -166,15 +190,12 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     const { pegman: pImg, marker } = imgs.current
     if (!ctx) return
     ctx.clearRect(0, 0, W, H)
+    drawGrid(ctx, W, H)
     if (marker) {
       ctx.drawImage(marker, 0, 0, 20, 34, finishPos.x * SQ + 15, finishPos.y * SQ - 8, 20, 34)
     }
     if (pImg) {
-      ctx.save()
-      ctx.translate(px * SQ + SQ / 2, py * SQ + SQ / 2)
-      ctx.rotate((pd * Math.PI) / 2)
-      ctx.drawImage(pImg, 0, 0, 49, 52, -24, -28, 49, 52)
-      ctx.restore()
+      ctx.drawImage(pImg, 0, 0, PEGMAN_FRAME_W, PEGMAN_FRAME_H, px * SQ + 1, py * SQ - 7, PEGMAN_FRAME_W, PEGMAN_FRAME_H)
     }
   }, [W, H, finishPos])
 
@@ -201,6 +222,19 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
       const B: any = BlocklyMod.default ?? BlocklyMod
       generatorRef.current = javascriptGenerator
+      const darkTheme = B.Theme.defineTheme('mazeDark', {
+        base: B.Themes.Classic,
+        componentStyles: {
+          workspaceBackgroundColour: 'hsl(120,35%,4%)',
+          toolboxBackgroundColour: 'hsl(120,28%,7%)',
+          toolboxForegroundColour: 'hsl(120,12%,84%)',
+          flyoutBackgroundColour: 'hsl(120,28%,7%)',
+          flyoutForegroundColour: 'hsl(120,12%,84%)',
+          flyoutOpacity: 1,
+          scrollbarColour: 'hsl(120,18%,20%)',
+          scrollbarOpacity: 0.8,
+        },
+      })
 
       // ── Block definitions ──
       const defs: Array<{ type: string; json: object; gen: (b: any, g: any) => string }> = [
@@ -289,6 +323,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
       workspaceRef.current = B.inject(editorRef.current, {
         toolbox,
+        theme: darkTheme,
         scrollbars: true,
         trashcan: true,
         zoom: { startScale: 1.0 },
@@ -299,20 +334,40 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       style.id = 'blockly-dark'
       style.textContent = `
         .blocklyMainBackground { fill: hsl(120,35%,4%) !important; }
+        .blocklyToolbox,
         .blocklyToolboxDiv {
           background: hsl(120,28%,7%) !important;
+          background-color: hsl(120,28%,7%) !important;
           border-right: 1px solid hsl(120,18%,14%) !important;
+          color: hsl(120,12%,84%) !important;
         }
-        .blocklyTreeRow { transition: background 0.15s; }
+        .blocklyToolboxContents,
+        .blocklyToolboxCategory,
+        .blocklyTreeRoot,
+        .blocklyTreeRow,
+        .blocklyFlyout,
+        .blocklyFlyout .blocklyWorkspace,
+        .blocklyFlyout .blocklyBlockCanvas {
+          background: hsl(120,28%,7%) !important;
+          background-color: hsl(120,28%,7%) !important;
+        }
+        .blocklyTreeRow {
+          transition: background 0.15s;
+          color: hsl(120,12%,84%) !important;
+        }
         .blocklyTreeRow:hover { background: rgba(34,197,94,0.08) !important; }
         .blocklySelected > .blocklyTreeRow { background: rgba(34,197,94,0.15) !important; }
         .blocklyTreeLabel {
-          color: hsl(120,12%,80%) !important;
+          color: hsl(120,12%,84%) !important;
           font-family: 'Exo 2', sans-serif !important;
           font-size: 12px !important;
           letter-spacing: 0.03em;
         }
-        .blocklyFlyoutBackground { fill: hsl(120,28%,7%) !important; }
+        .blocklyFlyoutBackground,
+        .blocklyToolboxBackground {
+          fill: hsl(120,28%,7%) !important;
+          fill-opacity: 1 !important;
+        }
         .blocklyScrollbarBackground { fill: hsl(120,18%,10%) !important; }
         .blocklyScrollbarHandle { fill: hsl(120,18%,20%) !important; }
         .blocklyScrollbarHandle:hover { fill: hsl(142,76%,42%,0.6) !important; }
@@ -560,8 +615,18 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
                 <span className="font-mono text-[10px] text-muted-foreground">caminho <span className="text-primary/50">(1)</span></span>
               </div>
               <div className="flex items-center gap-1.5">
-                {/* eslint-disable-next-line */}
-                <img src="/pegman.png" alt="" style={{ height: 18, width: 18, objectFit: 'contain', imageRendering: 'pixelated' }} />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: 20,
+                    height: 22,
+                    backgroundImage: 'url(/pegman.png)',
+                    backgroundPosition: '0 0',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: 'auto 22px',
+                    imageRendering: 'pixelated',
+                  }}
+                />
                 <span className="font-mono text-[10px] text-muted-foreground">início <span className="text-primary/50">(2)</span></span>
               </div>
               <div className="flex items-center gap-1.5">
