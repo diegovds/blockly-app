@@ -615,31 +615,53 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         strategy="afterInteractive"
       />
 
-      {/* Fixed below navbar — bypasses main's py-8 px-6 */}
-      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col bg-background" style={{ top: '72px' }}>
+      <style>{`
+        @keyframes overlay-in {
+          from { opacity: 0; transform: scale(0.88) translateY(10px); }
+          to   { opacity: 1; transform: scale(1)    translateY(0);    }
+        }
+      `}</style>
+
+      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col" style={{ top: '72px', background: 'hsl(219,46%,7%)' }}>
 
         {/* ── Top bar ── */}
-        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 bg-ink px-5 text-white">
-          <Link href={backUrl} className="flex shrink-0 items-center gap-1.5 font-mono text-xs text-white/65 transition-colors hover:text-blockly-events">
-            <FiArrowLeft className="w-3.5 h-3.5" /> Voltar
+        <div className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+
+          <Link href={backUrl} className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[11px] text-white/40 transition hover:bg-white/[0.06] hover:text-white/80">
+            <FiArrowLeft className="w-3.5 h-3.5" /> voltar
           </Link>
-          <div className="h-4 w-px bg-white/15" />
-          <span className="max-w-[220px] truncate font-display text-sm font-semibold text-blockly-events">{mazeName}</span>
-          <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-white/55">
-            Nível {levelIdx + 1}/{levels.length}
-          </span>
-          <div className="flex gap-1 shrink-0">
+
+          <div className="mx-3 h-4 w-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2.5">
+              <span className="font-display text-sm font-semibold text-white/90 truncate max-w-[200px]">{mazeName}</span>
+              <span className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider" style={{ background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.4)' }}>
+                {levelIdx + 1} / {levels.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Progress pills */}
+          <div className="mx-4 flex items-center gap-1.5 shrink-0">
             {levels.map((_, i) => (
-              <div key={i} className="w-1.5 h-1.5 rounded-full transition-all" style={{
-                background: i === levelIdx ? 'hsl(var(--cat-events))' : i < levelIdx ? 'hsl(var(--cat-loops))' : 'rgba(255,255,255,0.18)',
-                boxShadow: i === levelIdx ? '0 0 6px hsl(var(--cat-events) / 0.7)' : undefined,
+              <div key={i} className="h-1.5 rounded-full transition-all duration-300" style={{
+                width: i === levelIdx ? 20 : 6,
+                background: i === levelIdx
+                  ? 'hsl(var(--cat-events))'
+                  : i < levelIdx
+                  ? 'hsl(var(--cat-loops))'
+                  : 'rgba(255,255,255,0.1)',
+                boxShadow: i === levelIdx ? '0 0 8px hsl(var(--cat-events) / 0.6)' : undefined,
               }} />
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-2 shrink-0">
+
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleReset}
-              className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/65 transition-all hover:border-white/35 hover:text-white"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
+              style={{ border: '1px solid rgba(255,255,255,0.1)', color: busy ? 'hsl(var(--cat-danger))' : 'rgba(255,255,255,0.5)' }}
               title={busy ? 'Parar execução' : 'Resetar'}
             >
               <FiRotateCcw className="w-3 h-3" /> {busy ? 'Parar' : 'Resetar'}
@@ -647,10 +669,11 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
             <button
               disabled={!canRun}
               onClick={handleRun}
-              className="flex items-center gap-1.5 rounded-lg bg-blockly-loops px-4 py-1.5 text-xs font-semibold text-white shadow-[0_2px_0_0_rgb(0_0_0_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-all hover:-translate-y-0.5 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
+              style={{ background: 'hsl(var(--cat-loops))', boxShadow: '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)' }}
             >
               <FiPlay className="w-3 h-3" />
-              {busy ? 'Executando...' : interpreterError ? 'Erro' : !editorReady || !interpreterReady ? 'Carregando...' : 'Executar'}
+              {busy ? 'Executando…' : interpreterError ? 'Erro' : !editorReady || !interpreterReady ? 'Carregando…' : 'Executar'}
             </button>
           </div>
         </div>
@@ -658,82 +681,51 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         {/* ── Main split ── */}
         <div className="flex flex-1 overflow-hidden">
 
-          {/* Canvas column */}
-          <div className="flex shrink-0 flex-col items-center justify-center border-r border-border bg-background p-5" style={{ minWidth: W + 40 }}>
-            <div className="relative overflow-hidden rounded-xl border border-border bg-surface shadow-[0_1px_0_0_hsl(var(--border))]" style={{ width: W, height: H }}>
+          {/* ── Canvas column ── */}
+          <div className="flex shrink-0 flex-col items-center justify-center p-6" style={{ borderRight: '1px solid rgba(255,255,255,0.06)', minWidth: W + 48 }}>
+
+            {/* Canvas */}
+            <div className="relative overflow-hidden rounded-xl" style={{
+              width: W, height: H,
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
+            }}>
               <canvas ref={bgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
               <canvas ref={fgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
 
-              {/* Overlays */}
-              {/* ── SUCCESS ── */}
+              {/* ── SUCCESS overlay ── */}
               {status === 'success' && (
-                <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
-                  style={{ background: 'rgba(14,22,38,0.72)', backdropFilter: 'blur(2px)' }}
-                >
-                  <div style={{
-                    background: '#ffffff',
-                    borderRadius: 16,
-                    border: '1px solid hsl(46 21% 87%)',
-                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 24px 48px -16px rgba(14,22,38,0.4)',
-                    padding: '28px 32px',
-                    width: '100%',
-                    maxWidth: 440,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 16,
-                  }}>
-                    {/* Icon */}
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125 32% 42% / 0.12)', display: 'grid', placeItems: 'center' }}>
-                      <FiCheckCircle style={{ width: 28, height: 28, color: 'hsl(125,32%,42%)' }} />
+                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.78)', backdropFilter: 'blur(3px)' }}>
+                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(125,32%,42%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 28px 56px -12px rgba(0,0,0,0.5)', padding: '28px 28px 24px', width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125,32%,42%,0.1)', border: '1px solid hsl(125,32%,42%,0.2)', display: 'grid', placeItems: 'center' }}>
+                      <FiCheckCircle style={{ width: 26, height: 26, color: 'hsl(125,32%,42%)' }} />
                     </div>
-                    {/* Title */}
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 20, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
+                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 20, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
                         {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
                       </p>
-                      <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 11, color: 'hsl(219,11%,48%)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                         {levelIdx + 1 < levels.length ? `${levels.length - levelIdx - 1} nível(is) restante(s)` : 'desafio completo'}
                       </p>
                     </div>
-                    {/* Code preview */}
                     {generatedCode && (
-                      <div style={{ width: '100%', borderRadius: 8, border: '1px solid hsl(46 21% 87%)', background: 'hsl(60 33% 97%)', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', borderBottom: '1px solid hsl(46 21% 87%)', fontFamily: 'var(--font-mono, monospace)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                          <span style={{ color: 'hsl(125,32%,42%)', fontWeight: 600 }}>código gerado</span>
-                          <span style={{ color: 'hsl(219,11%,48%)' }}>{generatedCode.trim().split('\n').length} linhas</span>
+                      <div style={{ width: '100%', borderRadius: 10, border: '1px solid hsl(46,21%,88%)', background: 'hsl(60,33%,97%)', overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 12px', borderBottom: '1px solid hsl(46,21%,88%)', fontFamily: 'var(--font-mono,monospace)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                          <span style={{ color: 'hsl(125,32%,42%)', fontWeight: 700 }}>código gerado</span>
+                          <span style={{ color: 'hsl(219,11%,55%)' }}>{generatedCode.trim().split('\n').length} linhas</span>
                         </div>
-                        <div style={{ maxHeight: 110, overflow: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono, monospace)', fontSize: 11, lineHeight: 1.65 }}>
+                        <div style={{ maxHeight: 100, overflow: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono,monospace)', fontSize: 11, lineHeight: 1.6 }}>
                           {generatedCode.trim().split('\n').map((line, i) => (
                             <div key={i} style={{ display: 'grid', gridTemplateColumns: '2ch 1fr', gap: 10 }}>
-                              <span style={{ color: 'hsl(219,11%,70%)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
-                              <code style={{ color: 'hsl(219,46%,10%)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
+                              <span style={{ color: 'hsl(219,11%,72%)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
+                              <code style={{ color: 'hsl(219,46%,12%)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
                             </div>
                           ))}
                         </div>
                       </div>
                     )}
-                    {/* CTA */}
                     <button
                       onClick={handleNextLevel}
-                      style={{
-                        width: '100%',
-                        background: 'hsl(125,32%,42%)',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: 10,
-                        padding: '11px 0',
-                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
-                        fontWeight: 700,
-                        fontSize: 15,
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
-                        transition: 'opacity 0.15s, transform 0.15s',
-                        letterSpacing: 0,
-                      }}
-                      onMouseOver={e => (e.currentTarget.style.opacity = '0.92')}
-                      onMouseOut={e => (e.currentTarget.style.opacity = '1')}
+                      style={{ width: '100%', background: 'hsl(125,32%,42%)', color: '#fff', border: 'none', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, cursor: 'pointer', boxShadow: '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)' }}
                     >
                       {levelIdx + 1 < levels.length ? 'Próximo nível →' : '🏆 Ver resultados'}
                     </button>
@@ -741,52 +733,20 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
                 </div>
               )}
 
-              {/* ── FAIL ── */}
+              {/* ── FAIL overlay ── */}
               {status === 'fail' && (
-                <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
-                  style={{ background: 'rgba(14,22,38,0.65)', backdropFilter: 'blur(2px)' }}
-                >
-                  <div style={{
-                    background: '#ffffff',
-                    borderRadius: 16,
-                    border: '1px solid hsl(46 21% 87%)',
-                    borderTop: '3px solid hsl(5,55%,45%)',
-                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 24px 48px -16px rgba(14,22,38,0.4)',
-                    padding: '28px 32px',
-                    width: '100%',
-                    maxWidth: 360,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 14,
-                  }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5 55% 45% / 0.1)', display: 'grid', placeItems: 'center' }}>
-                      <FiXCircle style={{ width: 28, height: 28, color: 'hsl(5,55%,45%)' }} />
+                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.72)', backdropFilter: 'blur(3px)' }}>
+                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(5,55%,45%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 28px 56px -12px rgba(0,0,0,0.5)', padding: '28px 28px 24px', width: '100%', maxWidth: 340, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5,55%,45%,0.1)', border: '1px solid hsl(5,55%,45%,0.2)', display: 'grid', placeItems: 'center' }}>
+                      <FiXCircle style={{ width: 26, height: 26, color: 'hsl(5,55%,45%)' }} />
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 18, color: 'hsl(219,46%,10%)', margin: 0 }}>
-                        Caminho bloqueado!
-                      </p>
-                      <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 11, color: 'hsl(219,11%,48%)', margin: '4px 0 0', letterSpacing: '0.05em' }}>
-                        tente uma sequência diferente
-                      </p>
+                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 18, color: 'hsl(219,46%,10%)', margin: 0 }}>Caminho bloqueado!</p>
+                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: '4px 0 0', letterSpacing: '0.06em' }}>tente uma sequência diferente</p>
                     </div>
                     <button
                       onClick={handleReset}
-                      style={{
-                        width: '100%',
-                        background: 'hsl(5,55%,45%)',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: 10,
-                        padding: '10px 0',
-                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
-                        fontWeight: 700,
-                        fontSize: 14,
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
-                      }}
+                      style={{ width: '100%', background: 'hsl(5,55%,45%)', color: '#fff', border: 'none', borderRadius: 11, padding: '10px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 14, cursor: 'pointer', boxShadow: '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)' }}
                     >
                       ↺ Tentar novamente
                     </button>
@@ -794,52 +754,20 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
                 </div>
               )}
 
-              {/* ── COMPLETE ── */}
+              {/* ── COMPLETE overlay ── */}
               {status === 'complete' && (
-                <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
-                  style={{ background: 'rgba(14,22,38,0.78)', backdropFilter: 'blur(3px)' }}
-                >
-                  <div style={{
-                    background: '#ffffff',
-                    borderRadius: 16,
-                    border: '1px solid hsl(46 21% 87%)',
-                    boxShadow: '0 2px 0 0 rgba(14,22,38,0.14), 0 32px 56px -16px rgba(14,22,38,0.5)',
-                    padding: '36px 32px',
-                    width: '100%',
-                    maxWidth: 380,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 12,
-                    textAlign: 'center',
-                  }}>
-                    <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'hsl(45 90% 44% / 0.12)', display: 'grid', placeItems: 'center', marginBottom: 4 }}>
-                      <FiAward style={{ width: 34, height: 34, color: 'hsl(45,90%,44%)' }} />
+                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.82)', backdropFilter: 'blur(4px)' }}>
+                  <div style={{ animation: 'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(45,90%,44%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 32px 64px -12px rgba(0,0,0,0.6)', padding: '32px 28px 28px', width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+                    <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'hsl(45,90%,44%,0.1)', border: '1px solid hsl(45,90%,44%,0.25)', display: 'grid', placeItems: 'center' }}>
+                      <FiAward style={{ width: 30, height: 30, color: 'hsl(45,90%,44%)' }} />
                     </div>
-                    <p style={{ fontFamily: 'var(--font-display, Outfit, sans-serif)', fontWeight: 700, fontSize: 22, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
-                      Jogo concluído!
-                    </p>
-                    <p style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 12, color: 'hsl(219,11%,48%)', margin: 0, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 22, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>Jogo concluído!</p>
+                    <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                       {levels.length} {levels.length === 1 ? 'nível' : 'níveis'} resolvidos
                     </p>
                     <Link
                       href={backUrl}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        background: 'hsl(219,12%,12%)',
-                        color: '#fff',
-                        borderRadius: 10,
-                        padding: '11px 0',
-                        fontFamily: 'var(--font-display, Outfit, sans-serif)',
-                        fontWeight: 700,
-                        fontSize: 15,
-                        textDecoration: 'none',
-                        boxShadow: '0 2px 0 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
-                        marginTop: 8,
-                        textAlign: 'center',
-                      }}
+                      style={{ display: 'block', width: '100%', background: 'hsl(219,46%,10%)', color: '#fff', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, textDecoration: 'none', boxShadow: '0 2px 0 rgba(14,22,38,0.22), inset 0 -2px 0 rgba(0,0,0,0.18)', marginTop: 8, textAlign: 'center' }}
                     >
                       ← Voltar ao jogo
                     </Link>
@@ -849,62 +777,46 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
               {/* Loading */}
               {(!imagesLoaded || !editorReady) && status === 'idle' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80">
-                  <div className="w-7 h-7 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                  <p className="font-mono text-xs text-muted-foreground">carregando...</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ background: 'rgba(10,17,32,0.75)' }}>
+                  <div className="w-7 h-7 rounded-full border-2 animate-spin" style={{ borderColor: 'rgba(255,255,255,0.15)', borderTopColor: 'rgba(255,255,255,0.7)' }} />
+                  <p className="font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>carregando…</p>
                 </div>
               )}
             </div>
 
             {/* Legend */}
-            <div className="flex items-center gap-4 mt-3">
-              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest">legenda:</span>
-              <div className="flex items-center gap-1.5">
-                <div style={{ width: 18, height: 18, backgroundImage: 'url(/tiles.png)', backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2 }} />
-                <span className="font-mono text-[10px] text-muted-foreground">caminho <span className="text-primary/50">(1)</span></span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div
-                  aria-hidden="true"
-                  style={{
-                    width: 20,
-                    height: 22,
-                    backgroundImage: 'url(/pegman.png)',
-                    backgroundPosition: '0 0',
-                    backgroundRepeat: 'no-repeat',
-                    backgroundSize: 'auto 22px',
-                    imageRendering: 'pixelated',
-                  }}
-                />
-                <span className="font-mono text-[10px] text-muted-foreground">início <span className="text-primary/50">(2)</span></span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {/* eslint-disable-next-line */}
-                <img src="/marker.png" alt="" style={{ height: 18, width: 10, objectFit: 'contain', imageRendering: 'pixelated' }} />
-                <span className="font-mono text-[10px] text-muted-foreground">fim <span className="text-primary/50">(3)</span></span>
-              </div>
+            <div className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <span className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>legenda</span>
+              {[
+                { src: 'sprite', label: 'início' },
+                { src: 'tile', label: 'caminho' },
+                { src: 'marker', label: 'fim' },
+              ].map(({ src, label }, i, arr) => (
+                <div key={label} className="flex items-center gap-1.5">
+                  {src === 'tile' && <div style={{ width: 16, height: 16, backgroundImage: 'url(/tiles.png)', backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2 }} />}
+                  {src === 'sprite' && <div style={{ width: 16, height: 18, backgroundImage: 'url(/pegman.png)', backgroundPosition: '0 0', backgroundRepeat: 'no-repeat', backgroundSize: 'auto 18px', imageRendering: 'pixelated' }} />}
+                  {/* eslint-disable-next-line */}
+                  {src === 'marker' && <img src="/marker.png" alt="" style={{ height: 16, width: 9, objectFit: 'contain', imageRendering: 'pixelated' }} />}
+                  <span className="font-mono text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.72)' }}>{label}</span>
+                  {i < arr.length - 1 && <span className="mx-2 text-[9px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>}
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Blockly column */}
+          {/* ── Blockly column ── */}
           <div className="flex flex-col flex-1 overflow-hidden">
-            <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-4 py-2">
-              <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-3">// editor de blocos</span>
-              {!editorReady && <span className="font-mono text-[10px] text-ink-3">inicializando...</span>}
-              {editorReady && (
-                <span className="ml-auto font-mono text-[10px] text-ink-3">
-                  {interpreterError ? 'interpretador indisponível' : 'arraste blocos para programar o personagem'}
-                </span>
-              )}
+            <div className="flex shrink-0 items-center px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.25)' }}>// editor de blocos</span>
+              <span className="ml-auto font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                {!editorReady ? 'inicializando…' : interpreterError ? 'interpretador indisponível' : 'arraste blocos para programar'}
+              </span>
             </div>
-            {/* Blockly needs a positioned container with explicit dimensions */}
             <div className="relative flex-1">
-              <div
-                ref={editorRef}
-                style={{ position: 'absolute', inset: 0 }}
-              />
+              <div ref={editorRef} style={{ position: 'absolute', inset: 0 }} />
             </div>
           </div>
+
         </div>
       </div>
     </>
