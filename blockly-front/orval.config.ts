@@ -1,11 +1,17 @@
-import { env } from '@/lib/env'
-import 'dotenv/config'
+import { config } from 'dotenv'
 import { defineConfig } from 'orval'
 
+config({ path: '.env.local' })
+
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL
+
+if (!backendUrl) {
+  throw new Error('NEXT_PUBLIC_BACKEND_URL não definida em .env.local')
+}
 
 export default defineConfig({
   api: {
-    input: `${env.NEXT_PUBLIC_BACKEND_URL}/docs/json`,
+    input: `${backendUrl}/docs/json`,
     output: {
       target: './src/http/api.ts',
       client: 'fetch',
