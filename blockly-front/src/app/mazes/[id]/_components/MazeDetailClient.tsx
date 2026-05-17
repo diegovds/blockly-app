@@ -1,13 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
+import { BlockChip } from '@/components/ui/block-chip'
+import { Icon } from '@/components/ui/icon'
 import { FullMaze } from '@/types'
-import { FiCopy, FiPlay, FiZap, FiAward } from 'react-icons/fi'
+import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import copyToClipboard from 'copy-to-clipboard'
 
 dayjs.locale('pt-br')
 
@@ -15,11 +17,8 @@ type Props = { maze: FullMaze }
 
 export default function MazeDetailClient({ maze }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
-
-  const levels = JSON.stringify(maze.levels)
-  const levelCount = Array.isArray(maze.levels)
-    ? maze.levels.length
-    : (JSON.parse(levels) as unknown[]).length
+  const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
+  const levelCount = Math.max(levels.length, 1)
 
   const handlePlay = () => {
     fetch(`/api/mazes/${maze.id}`, {
@@ -28,7 +27,6 @@ export default function MazeDetailClient({ maze }: Props) {
       body: JSON.stringify({ executions: maze.executions + 1 }),
     }).catch(() => {})
 
-    // page.tsx fetches maze data server-side — only pass level number
     window.location.href = `/play/${maze.id}?level=1`
   }
 
@@ -37,32 +35,28 @@ export default function MazeDetailClient({ maze }: Props) {
     toast.success('Link copiado!')
   }
 
-  const stats = [
-    { label: 'níveis', value: levelCount },
-    { label: 'execuções', value: maze.executions },
-    { label: 'criado em', value: dayjs(maze.createdAt).format('DD/MM/YYYY') },
-    { label: 'código', value: maze.code, mono: true },
-  ]
-
   return (
-    <div className="animate-fade-up">
-      <p className="tag-mono mb-4">// detalhes do jogo</p>
+    <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
+      <div className="mb-4 text-xs text-ink-3">
+        <Link href="/" className="text-ink-3 hover:text-ink">
+          Inicio
+        </Link>
+        <span className="px-2">›</span>
+        <span className="text-ink-2">{maze.name}</span>
+      </div>
 
-      <div className="grid md:grid-cols-5 gap-8 items-start">
-
-        {/* ── Imagem de preview ── */}
-        <div className="md:col-span-3">
-          <div
-            className="relative w-full overflow-hidden rounded-lg border border-border group cursor-pointer"
-            style={{ aspectRatio: '16/9' }}
+      <div className="grid gap-7 lg:grid-cols-[1.2fr_1fr]">
+        <section className="rounded-[14px] border border-border bg-surface p-[18px] shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
+          <button
+            type="button"
             onClick={handlePlay}
-            role="button"
+            className="relative block w-full overflow-hidden rounded-[10px] bg-[#d8d2bf]"
+            style={{ aspectRatio: '16 / 9' }}
             title="Clique para jogar"
           >
-            {/* Spinner while loading */}
             {!imgLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
-                <div className="w-8 h-8 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+              <div className="absolute inset-0 z-10 grid place-items-center bg-surface">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
               </div>
             )}
 
@@ -70,95 +64,105 @@ export default function MazeDetailClient({ maze }: Props) {
               src={maze.imageUrl}
               alt={maze.name}
               fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className={`object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
               onLoad={() => setImgLoaded(true)}
+              onError={() => setImgLoaded(true)}
               unoptimized
             />
 
-            {/* Dark overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-
-            {/* "Press Start" overlay */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <div
-                className="flex items-center justify-center w-16 h-16 rounded-full border-2 border-primary bg-primary/20 text-primary"
-                style={{ boxShadow: '0 0 32px hsl(142 76% 42% / 0.5)' }}
-              >
-                <FiPlay className="w-7 h-7 ml-1" />
-              </div>
-              <span
-                className="font-mono text-xs tracking-[0.3em] uppercase text-primary/90"
-                style={{ textShadow: '0 0 10px hsl(142 76% 42% / 0.6)' }}
-              >
-                press start
-              </span>
-            </div>
-
-            {/* Código */}
-            <span className="absolute bottom-3 left-3 font-mono text-[10px] tracking-widest text-primary bg-black/70 px-2 py-1 rounded pointer-events-none">
-              {maze.code}
-            </span>
-          </div>
-
-          {/* Legenda */}
-          <p className="mt-2 text-center font-mono text-[10px] text-muted-foreground/50">
-            clique na imagem ou no botão para jogar · o jogo abre em tela cheia
-          </p>
-        </div>
-
-        {/* ── Painel de info ── */}
-        <div className="md:col-span-2 flex flex-col gap-4">
-
-          <div className="animate-fade-up-1">
-            <h1 className="font-display font-bold text-2xl mb-1">{maze.name}</h1>
-            <p className="font-mono text-xs text-muted-foreground">
-              por <span className="text-foreground">{maze.user?.name ?? 'Anônimo'}</span>
-            </p>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-2 animate-fade-up-2">
-            {stats.map(({ label, value, mono }) => (
-              <div key={label} className="panel p-3">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase mb-0.5">
-                  {label}
-                </p>
-                <p className={`font-semibold text-sm ${mono ? 'font-mono text-primary' : ''}`}>
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Play button */}
-          <button
-            onClick={handlePlay}
-            className="glow-btn w-full flex items-center justify-center gap-2 rounded border border-primary/50 bg-primary/10 py-3 font-display font-semibold text-primary hover:bg-primary/20 transition-all text-base tracking-wide animate-fade-up-3"
-          >
-            <FiPlay className="w-4 h-4" /> Jogar agora
           </button>
 
-          {/* Info */}
-          <div className="panel animate-fade-up-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-              <FiZap className="w-3 h-3 text-primary shrink-0" />
-              Programação visual com blocos Blockly
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-              <FiAward className="w-3 h-3 text-primary shrink-0" />
-              {levelCount} {levelCount === 1 ? 'nível' : 'níveis'} para completar
+        </section>
+
+        <aside className="flex flex-col gap-[18px]">
+          <div>
+            <BlockChip color="funcs" size="sm" className="mb-3 after:hidden">
+              cod. {maze.code}
+            </BlockChip>
+            <h1 className="font-display text-[34px] font-semibold leading-tight tracking-tight text-ink">
+              {maze.name}
+            </h1>
+            <div className="mt-2 flex items-center gap-2 text-[13px] text-ink-3">
+              <div className="h-[22px] w-[22px] rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion" />
+              por <span className="font-medium text-ink-2">{maze.user?.name ?? 'Anonimo'}</span>
+              <span>·</span>
+              <span>{dayjs(maze.createdAt).format('DD/MM/YYYY')}</span>
             </div>
           </div>
 
-          {/* Share */}
-          <button
-            onClick={handleCopy}
-            className="flex items-center justify-center gap-2 rounded border border-border py-2 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all font-mono animate-fade-up-4"
-          >
-            <FiCopy className="w-3 h-3" /> Copiar link do jogo
-          </button>
-        </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Stat label="niveis" value={levelCount} color="vars" />
+            <Stat label="jogadas" value={maze.executions} color="loops" />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={handlePlay}
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
+            >
+              <Icon name="play" className="h-4 w-4" />
+              Jogar agora
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-ink-2 px-5 text-sm font-semibold text-ink-2 transition hover:bg-surface-2"
+            >
+              <Icon name="copy" className="h-4 w-4" />
+              Copiar link
+            </button>
+          </div>
+
+        </aside>
       </div>
+    </main>
+  )
+}
+
+function Stat({
+  label,
+  value,
+  color,
+}: {
+  label: string
+  value: string | number
+  color: 'vars' | 'loops'
+}) {
+  const borderColor = {
+    vars: 'border-t-blockly-vars',
+    loops: 'border-t-blockly-loops',
+  }[color]
+
+  return (
+    <div className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}>
+      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">{label}</div>
+      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">{value}</div>
     </div>
   )
+}
+
+function getLevels(levels: unknown): unknown[] {
+  if (Array.isArray(levels)) return levels
+  if (typeof levels === 'string') {
+    try {
+      const parsed = JSON.parse(levels)
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
+  }
+  return []
+}
+
+function getLevelSize(level: unknown, index: number) {
+  if (level && typeof level === 'object') {
+    const record = level as Record<string, unknown>
+    const width = record.width ?? record.cols ?? record.columns
+    const height = record.height ?? record.rows
+    if (typeof width === 'number' && typeof height === 'number') return `${width}x${height}`
+  }
+
+  return index === 0 ? '8x8' : index === 1 ? '10x10' : '12x12'
 }
