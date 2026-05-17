@@ -6,7 +6,6 @@ import { FullMaze } from '@/types'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -45,34 +44,32 @@ export default function MazeDetailClient({ maze }: Props) {
         <span className="text-ink-2">{maze.name}</span>
       </div>
 
-      <div className="grid gap-7 lg:grid-cols-[1.2fr_1fr]">
-        <section className="rounded-[14px] border border-border bg-surface p-[18px] shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
-          <button
-            type="button"
-            onClick={handlePlay}
-            className="relative block w-full overflow-hidden rounded-[10px] bg-[#d8d2bf]"
-            style={{ aspectRatio: '16 / 9' }}
-            title="Clique para jogar"
-          >
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,760px)_minmax(320px,1fr)]">
+        <section className="min-w-0 justify-self-start">
+          <div className="w-fit max-w-full rounded-[14px] border border-border bg-surface p-4 shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
+            <button
+              type="button"
+              onClick={handlePlay}
+              className="relative flex max-w-full items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface"
+              title="Clique para jogar"
+            >
             {!imgLoaded && (
-              <div className="absolute inset-0 z-10 grid place-items-center bg-surface">
+              <div className="absolute inset-0 z-10 grid min-h-[240px] min-w-[320px] place-items-center bg-surface">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
               </div>
             )}
 
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={maze.imageUrl}
               alt={maze.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className={`object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
               onLoad={() => setImgLoaded(true)}
               onError={() => setImgLoaded(true)}
-              unoptimized
             />
 
-          </button>
-
+            </button>
+          </div>
         </section>
 
         <aside className="flex flex-col gap-[18px]">
