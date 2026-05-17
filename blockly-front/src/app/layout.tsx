@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
-import { Exo_2, Fira_Code } from 'next/font/google'
-import './globals.css'
-import { Toaster } from 'react-hot-toast'
 import Navbar from '@/components/Navbar'
 import { getSession } from '@/lib/auth'
+import type { Metadata } from 'next'
+import { Exo_2, Fira_Code } from 'next/font/google'
+import { Toaster } from 'react-hot-toast'
+import './globals.css'
 
 const exo2 = Exo_2({
   subsets: ['latin'],
