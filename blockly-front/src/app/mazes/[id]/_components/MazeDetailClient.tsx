@@ -81,7 +81,6 @@ export default function MazeDetailClient({ maze }: Props) {
               {maze.name}
             </h1>
             <div className="mt-2 flex items-center gap-2 text-[13px] text-ink-3">
-              <div className="h-[22px] w-[22px] rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion" />
               por <span className="font-medium text-ink-2">{maze.user?.name ?? 'Anonimo'}</span>
               <span>·</span>
               <span>{dayjs(maze.createdAt).format('DD/MM/YYYY')}</span>
