@@ -39,5 +39,5 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 - **Ícones**: use `<Icon name="..." />` de `src/components/ui/icon.tsx` (wrapper lucide-react). Os nomes mapeiam diretamente do protótipo.
 - **Formulários**: sempre usar React Hook Form, Zod e React Hook Form Resolvers.
 - **Idioma**: sempre use PT-BR na interface, com pontuação completa.
-- **Tanstack Query**: sempre use o tanstack query quando for viável, inclusive os hooks
-- **Orval**: use as funções geradas pelo orval e confirme a validação dos campos com base nos types que o orval gera
+- **Tanstack Query**: sempre use o tanstack query quando for viável, inclusive os hooks.
+- **Orval**: use as funções geradas pelo orval e confirme a validação dos campos com base nos types que o orval gera, incluindo incluindo length dos campos.
