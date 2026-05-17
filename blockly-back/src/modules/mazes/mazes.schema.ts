@@ -19,6 +19,7 @@ export const mazeListItemSchema = z.object({
   name: z.string(),
   image: z.string(),
   imageUrl: z.string(),
+  levels: z.unknown(),
   code: z.string(),
   executions: z.number(),
   createdAt: z.date(),

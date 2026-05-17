@@ -147,6 +147,7 @@ export type GetMazes200Item = {
   name: string;
   image: string;
   imageUrl: string;
+  levels: unknown;
   code: string;
   executions: number;
   createdAt: string;
@@ -191,6 +192,7 @@ export type GetMazesSearch200Item = {
   name: string;
   image: string;
   imageUrl: string;
+  levels: unknown;
   code: string;
   executions: number;
   createdAt: string;
