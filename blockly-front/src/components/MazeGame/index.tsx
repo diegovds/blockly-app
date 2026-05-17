@@ -169,21 +169,23 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     const ctx = bgRef.current?.getContext('2d')
     const { tiles, bg } = imgs.current
     if (!ctx || !tiles) return
-    ctx.clearRect(0, 0, W, H)
-    if (bg) {
-      ctx.globalAlpha = 0.65
-      ctx.drawImage(bg, 0, 0, W, H)
-      ctx.globalAlpha = 1
-    }
+
+    // Dark fill prevents transparent-canvas white bleed-through
+    ctx.fillStyle = 'hsl(120,35%,4%)'
+    ctx.fillRect(0, 0, W, H)
+
+    // Background image at full opacity
+    if (bg) ctx.drawImage(bg, 0, 0, W, H)
+
+    // Draw only non-empty tiles (0 = wall/empty → let background image show through)
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
+        if (level[y][x] === 0) continue // skip — background shows
         const s = shapes.current[y]?.[x] ?? 'null0'
         const [sc, sr] = SHAPES[s] ?? [4, 3]
-        ctx.globalAlpha = level[y][x] === 0 ? 0.25 : 0.9
         ctx.drawImage(tiles, sc * SQ, sr * SQ, SQ, SQ, x * SQ, y * SQ, SQ, SQ)
       }
     }
-    ctx.globalAlpha = 1
   }, [W, H, rows, cols, level])
 
   const drawFg = useCallback((px: number, py: number, pd: number) => {
