@@ -10,7 +10,6 @@ import {
   levelCheck,
   levelHeight,
   levelWidth,
-  levelsBackgroundColor,
   markerSrc,
   pegmanSrc,
   shapes,
@@ -220,253 +219,231 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   return (
     <>
-      <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
-      <div className="flex flex-col gap-5 animate-fade-up">
+      <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-6 lg:px-9">
+        <div className="flex flex-col items-center gap-5 animate-fade-up">
 
-        {/* Header */}
-        <div>
-          <p className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">// editor de labirinto</p>
-          <h1 className="font-display text-3xl font-semibold text-ink">Criar novo jogo</h1>
-          <p className="mt-1 text-sm text-ink-3">Configure a imagem, desenhe os niveis e publique o desafio.</p>
-        </div>
+          {/* Page header */}
+          <div className="w-fit self-start">
+            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">// editor de labirinto</p>
+            <h1 className="font-display text-3xl font-semibold text-ink">Criar novo jogo</h1>
+            <p className="mt-1 text-sm text-ink/45">Configure a imagem, desenhe os níveis e publique o desafio.</p>
+          </div>
 
-        {/* Main layout: canvas column + sidebar */}
-        <div className="flex gap-6 items-start">
+          {/* Editor card */}
+          <div className="w-fit overflow-hidden rounded-2xl border border-border shadow-[0_1px_0_0_hsl(var(--border)),0_12px_40px_-8px_hsl(var(--ink)/0.10)]">
+          <div className="flex items-stretch">
 
-          {/* Left: level bar + canvas + legend */}
-          <div className="flex flex-col gap-0 min-w-0">
+          {/* ── Canvas column ── */}
+          <div className="flex flex-col min-w-0">
 
-            {/* Level controls — fused above canvas */}
+            {/* Level bar */}
             <div
-              className="flex items-center gap-2 px-3 py-2 rounded-t-xl border border-b-0 border-border bg-surface flex-wrap"
+              className="flex items-center gap-2 px-3 py-2 border-b border-border bg-surface flex-wrap"
               style={{ width: dimensions.width }}
             >
-              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
-                níveis:
-              </span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {levels.map((_, i) => (
-                  <button
-                    key={i}
-                    disabled={saving}
-                    className={levelsBackgroundColor(currentLevel, i, saving, levelsError.indexes)}
-                    onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
+              <span className="font-mono text-[9px] text-ink/30 uppercase tracking-[0.16em] shrink-0">níveis</span>
+
+              <div className="flex items-center gap-1 flex-wrap">
+                {levels.map((_, i) => {
+                  const isActive = currentLevel === i && !saving
+                  const isError = levelsError.indexes.includes(i + 1)
+                  return (
+                    <button
+                      key={i}
+                      disabled={saving}
+                      onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
+                      className={`h-6 min-w-[24px] px-2 rounded-md font-mono text-[11px] font-semibold transition-all disabled:opacity-40 ${
+                        isActive
+                          ? 'bg-ink text-white shadow-[0_1px_0_rgb(0_0_0_/_0.2)]'
+                          : isError
+                          ? 'bg-blockly-danger/12 text-blockly-danger border border-blockly-danger/25'
+                          : 'text-ink-3 hover:bg-surface-2 hover:text-ink'
+                      }`}
+                    >
+                      {i + 1}
+                    </button>
+                  )
+                })}
               </div>
-              <div className="flex items-center gap-1 ml-1">
-                <button
-                  disabled={saving}
-                  onClick={() => addLevel('new')}
-                  title="Novo nível em branco"
-                  className="w-6 h-6 rounded border border-border text-ink-3 hover:text-blockly-motion hover:border-blockly-motion transition-colors text-xs disabled:opacity-40"
-                >+</button>
-                <button
-                  disabled={saving}
-                  onClick={() => addLevel('copy')}
-                  title="Copiar último nível"
-                  className="w-6 h-6 flex items-center justify-center rounded border border-border text-ink-3 hover:text-blockly-motion hover:border-blockly-motion transition-colors text-[10px] disabled:opacity-40"
-                ><FaRegCopy /></button>
-                <button
-                  disabled={saving}
-                  onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null}
-                  title="Remover último nível"
-                  className="w-6 h-6 rounded border border-border text-ink-3 hover:text-blockly-danger hover:border-blockly-danger transition-colors text-xs disabled:opacity-40"
-                >−</button>
+
+              <div className="flex items-center gap-1 ml-auto">
+                <LevelBtn disabled={saving} onClick={() => addLevel('new')} title="Novo nível em branco" color="motion">+</LevelBtn>
+                <LevelBtn disabled={saving} onClick={() => addLevel('copy')} title="Duplicar último nível" color="motion"><FaRegCopy size={9} /></LevelBtn>
+                <LevelBtn disabled={saving} onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null} title="Remover último nível" color="danger">−</LevelBtn>
               </div>
             </div>
 
             {/* Canvas */}
             <div
-              className="relative border border-border overflow-hidden bg-surface"
+              className="relative border border-border overflow-hidden"
               style={{ width: dimensions.width, height: dimensions.height }}
             >
-              <canvas
-                ref={bgCanvas}
-                width={dimensions.width}
-                height={dimensions.height}
-                className="absolute inset-0"
-                style={{ imageRendering: 'pixelated' }}
-              />
-              <canvas
-                ref={mainCanvas}
-                width={dimensions.width}
-                height={dimensions.height}
-                className="relative cursor-crosshair block"
-                style={{
-                  imageRendering: 'pixelated',
-                  background: bgImage.url ? 'transparent' : 'hsl(var(--surface-2))',
-                }}
-              />
-              {!bgImage.url && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-2">
-                  <BiImageAdd className="text-3xl text-muted-foreground/30" />
-                  <p className="font-mono text-xs text-muted-foreground/40">
-                    adicione uma imagem de fundo para começar
-                  </p>
-                </div>
-              )}
+              <canvas ref={bgCanvas} width={dimensions.width} height={dimensions.height} className="absolute inset-0" style={{ imageRendering: 'pixelated' }} />
+              <canvas ref={mainCanvas} width={dimensions.width} height={dimensions.height} className="relative cursor-crosshair block" style={{ imageRendering: 'pixelated' }} />
             </div>
 
-            {/* Legend — fused below canvas */}
+            {/* Legend */}
             <div
-              className="flex items-center gap-5 px-3 py-2.5 rounded-b-xl border border-t border-border bg-surface"
+              className="flex items-center gap-4 px-3 py-2 border-t border-border bg-surface"
               style={{ width: dimensions.width }}
             >
-              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
-                legenda:
-              </span>
+              <span className="font-mono text-[9px] text-ink/30 uppercase tracking-[0.16em] shrink-0">legenda</span>
 
-              {/* 0 — vazio: tile de fundo (sem caminho) */}
-              <div className="flex items-center gap-1.5">
-                <div className="w-5 h-5 rounded border border-dashed border-muted-foreground/30 bg-muted/20" />
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  vazio <span className="text-primary/50">(0)</span>
-                </span>
-              </div>
+              <LegendItem label="vazio">
+                <div className="w-[18px] h-[18px] rounded-sm border border-dashed border-ink/20 bg-ink/4" />
+              </LegendItem>
 
-              {/* 1 — caminho: tile [2,2] do sprite sheet via background-image */}
-              <div className="flex items-center gap-1.5">
-                <div
-                  style={{
-                    width: 20,
-                    height: 20,
-                    backgroundImage: `url(${tilesSrc})`,
-                    backgroundPosition: '-40px -40px',
-                    backgroundSize: '100px 80px',
-                    imageRendering: 'pixelated',
-                    borderRadius: 2,
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    flexShrink: 0,
-                  }}
-                />
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  caminho <span className="text-primary/50">(1)</span>
-                </span>
-              </div>
+              <LegendItem label="início">
+                <div style={{ width: 18, height: 18, overflow: 'hidden', backgroundImage: `url(${pegmanSrc})`, backgroundPosition: '0 center', backgroundSize: 'auto 18px', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated', flexShrink: 0 }} />
+              </LegendItem>
 
-              {/* 2 — início: primeiro frame do sprite sheet do pegman */}
-              <div className="flex items-center gap-1.5">
-                <div
-                  style={{
-                    width: 20,
-                    height: 20,
-                    overflow: 'hidden',
-                    backgroundImage: `url(${pegmanSrc})`,
-                    backgroundPosition: '0 center',
-                    backgroundSize: 'auto 20px',
-                    backgroundRepeat: 'no-repeat',
-                    imageRendering: 'pixelated',
-                    flexShrink: 0,
-                  }}
-                />
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  início <span className="text-primary/50">(2)</span>
-                </span>
-              </div>
+              <LegendItem label="caminho">
+                <div style={{ width: 18, height: 18, backgroundImage: `url(${tilesSrc})`, backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2, flexShrink: 0 }} />
+              </LegendItem>
 
-              {/* 3 — fim: marker.png real */}
-              <div className="flex items-center gap-1.5">
+              <LegendItem label="fim">
                 {/* eslint-disable-next-line */}
-                <img
-                  src={markerSrc}
-                  alt="fim"
-                  width={12}
-                  height={20}
-                  style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }}
-                />
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  fim <span className="text-primary/50">(3)</span>
-                </span>
-              </div>
-              <span className="ml-auto font-mono text-[10px] text-muted-foreground/40 shrink-0">
-                🖱 btn esq avança · btn dir volta
+                <img src={markerSrc} alt="fim" width={11} height={18} style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
+              </LegendItem>
+
+              <span className="ml-auto font-mono text-[9px] text-ink/25 shrink-0">
+                🖱 esq avança · dir volta
               </span>
             </div>
           </div>
 
-          {/* Sidebar */}
-            <div className="flex flex-col gap-3 w-64 shrink-0">
-            {/* Nome */}
-            <div className="panel space-y-2">
-              <label className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
-                nome do jogo
-              </label>
-              <input
-                disabled={saving}
-                type="text"
-                maxLength={24}
-                placeholder="meu labirinto"
-                className="input-field text-sm"
-                onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
-              />
-              {nameError === 'notFound' && <p className="font-mono text-xs text-destructive">nome obrigatório</p>}
-              {nameError === 'startSpace' && <p className="font-mono text-xs text-destructive">não pode iniciar com espaço</p>}
-            </div>
+          {/* ── Dark sidebar ── */}
+          <div className="w-[260px] shrink-0 bg-ink border-l border-white/[0.07] flex flex-col">
 
-            {/* Imagem */}
-            <div className="panel space-y-2">
-              <label className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
-                imagem de fundo
-              </label>
-              {!saving ? (
-                <label
-                  htmlFor="bgFile"
-                  className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-ink-3 cursor-pointer hover:border-blockly-motion hover:text-blockly-motion transition-all"
-                >
-                  <BiImageAdd className="text-base shrink-0" />
-                  <span className="truncate text-xs">{bgImage.name || 'escolher arquivo'}</span>
-                </label>
-              ) : (
-                <div className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground/50">
-                  <BiImageAdd className="text-base shrink-0" />
-                  <span className="truncate text-xs">{bgImage.name || 'escolher arquivo'}</span>
+            {/* Fields */}
+            <div className="flex flex-col gap-4 px-5 py-5">
+
+              {/* Nome */}
+              <div className="space-y-1.5">
+                <label className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">nome do jogo</label>
+                <input
+                  disabled={saving}
+                  type="text"
+                  maxLength={24}
+                  placeholder="meu labirinto"
+                  className="w-full rounded-lg bg-white/[0.07] border border-white/[0.1] px-3 py-2 text-sm text-white placeholder:text-white/25 outline-none focus:border-blockly-motion/50 transition disabled:opacity-40"
+                  onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
+                />
+                {nameError === 'notFound' && <p className="font-mono text-[10px] text-blockly-danger">nome obrigatório</p>}
+                {nameError === 'startSpace' && <p className="font-mono text-[10px] text-blockly-danger">não pode iniciar com espaço</p>}
+              </div>
+
+              {/* Imagem */}
+              <div className="space-y-1.5">
+                <label className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">imagem de fundo</label>
+                {!saving ? (
+                  <label
+                    htmlFor="bgFile"
+                    className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.12] px-3 py-2 cursor-pointer hover:border-blockly-motion/50 hover:bg-white/[0.04] transition-all"
+                  >
+                    <BiImageAdd className="text-white/35 shrink-0" />
+                    <span className="truncate font-mono text-[11px] text-white/40">{bgImage.name || 'escolher arquivo'}</span>
+                  </label>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.08] px-3 py-2 opacity-40">
+                    <BiImageAdd className="text-white/35 shrink-0" />
+                    <span className="truncate font-mono text-[11px] text-white/40">{bgImage.name || 'escolher arquivo'}</span>
+                  </div>
+                )}
+                <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
+                {fileError === 'notFound' && <p className="font-mono text-[10px] text-blockly-danger">imagem obrigatória</p>}
+                {fileError === 'format' && <p className="font-mono text-[10px] text-blockly-danger">formato inválido</p>}
+              </div>
+
+              {/* Level counter */}
+              {levels.length > 0 && (
+                <div className="rounded-xl bg-white/[0.05] border border-white/[0.07] px-4 py-3">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25 mb-1">níveis criados</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-display text-3xl font-semibold text-white">{levels.length}</span>
+                    <span className="font-mono text-[10px] text-white/30">de 10</span>
+                  </div>
                 </div>
               )}
-              <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
-              {fileError === 'notFound' && <p className="font-mono text-xs text-destructive">imagem obrigatória</p>}
-              {fileError === 'format' && <p className="font-mono text-xs text-destructive">formato inválido</p>}
             </div>
 
-            {/* Divider */}
-            <div className="h-px bg-border/50 mx-1" />
-
             {/* Actions */}
-            <button
-              disabled={saving}
-              onClick={clickSave}
-              className="w-full rounded-lg bg-blockly-loops py-3 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-40"
-            >
-              {saving ? <span className="font-mono text-xs">salvando...</span> : '▣ Salvar jogo'}
-            </button>
-            <button
-              disabled={saving}
-              onClick={() => setShowInstructions(true)}
-              className="w-full py-2 rounded-lg border border-border text-xs text-ink-3 hover:text-ink hover:border-blockly-motion transition-colors disabled:opacity-40"
-            >
-              ? Ajuda
-            </button>
+            <div className="mt-auto flex flex-col gap-2 border-t border-white/[0.07] px-5 py-4">
+              <button
+                disabled={saving}
+                onClick={clickSave}
+                className="w-full rounded-xl bg-blockly-loops py-3 text-sm font-semibold text-white shadow-[0_2px_0_rgb(0_0_0_/_0.25),inset_0_-2px_0_rgb(0_0_0_/_0.18)] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40"
+              >
+                {saving
+                  ? <span className="font-mono text-xs tracking-wide">salvando...</span>
+                  : <span className="flex items-center justify-center gap-2">▣ Salvar jogo</span>
+                }
+              </button>
+              <button
+                disabled={saving}
+                onClick={() => setShowInstructions(true)}
+                className="w-full rounded-xl border border-white/[0.12] py-2 text-xs text-white/35 hover:text-white/65 hover:border-white/25 transition disabled:opacity-40"
+              >
+                ? Ajuda
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+          </div>{/* flex items-stretch */}
+          </div>{/* card */}
+        </div>{/* flex flex-col gap-5 */}
 
-      {/* Hidden images */}
-      <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
-      <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
-      <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
+        {/* Hidden images */}
+        <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
+        <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
+        <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
 
-      {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
-      {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
-      {levelsError.open && (
-        <LevelsErrorModal
-          indexes={levelsError.indexes}
-          onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })}
-          onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
-        />
-      )}
+        {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
+        {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
+        {levelsError.open && (
+          <LevelsErrorModal
+            indexes={levelsError.indexes}
+            onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })}
+            onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
+          />
+        )}
       </main>
     </>
+  )
+}
+
+function LevelBtn({
+  children,
+  onClick,
+  disabled,
+  title,
+  color,
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  disabled: boolean
+  title: string
+  color: 'motion' | 'danger'
+}) {
+  const hover = color === 'danger'
+    ? 'hover:text-blockly-danger hover:border-blockly-danger/50'
+    : 'hover:text-blockly-motion hover:border-blockly-motion/50'
+  return (
+    <button
+      disabled={disabled}
+      onClick={onClick}
+      title={title}
+      className={`flex h-6 w-6 items-center justify-center rounded-md border border-border text-ink-3 transition-colors text-xs disabled:opacity-40 ${hover}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function LegendItem({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {children}
+      <span className="font-mono text-[9px] text-ink/40">{label}</span>
+    </div>
   )
 }
