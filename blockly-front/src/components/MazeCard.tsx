@@ -31,7 +31,7 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
           </div>
         )}
         <Image
-          src={maze.imageUrl}
+          src={maze.previewUrl ?? maze.imageUrl}
           alt={maze.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"

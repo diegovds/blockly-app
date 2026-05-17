@@ -13,6 +13,7 @@ export const mazes = pgTable('mazes', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
   image: varchar('image', { length: 255 }).notNull(),
+  preview: varchar('preview', { length: 255 }).notNull(),
   levels: json('levels').notNull(),
   userId: uuid('user_id')
     .references(() => users.id, { onDelete: 'cascade' })

@@ -8,8 +8,12 @@ function imageUrl(filename: string) {
   return `${env.BASE_URL}/uploads/${filename}`
 }
 
-function withUrl<T extends { image: string }>(maze: T) {
-  return { ...maze, imageUrl: imageUrl(maze.image) }
+function withUrl<T extends { image: string; preview: string }>(maze: T) {
+  return {
+    ...maze,
+    imageUrl: imageUrl(maze.image),
+    previewUrl: imageUrl(maze.preview),
+  }
 }
 
 async function generateUniqueCode(): Promise<string> {
@@ -41,6 +45,7 @@ export async function create(
   data: {
     name: string
     image: string
+    preview: string
     levels: unknown
   },
 ) {
@@ -55,6 +60,7 @@ export async function update(
   data: {
     name?: string
     newImage?: string
+    newPreview?: string
     levels?: unknown
     executions?: number
   },
@@ -71,6 +77,10 @@ export async function update(
     updateData.image = data.newImage
     await deleteFile(existing.image)
   }
+  if (data.newPreview) {
+    updateData.preview = data.newPreview
+    if (existing.preview) await deleteFile(existing.preview)
+  }
 
   const maze = await repository.update(id, userId, updateData)
   if (!maze) throw new AppError(404, 'Labirinto não encontrado')
@@ -85,4 +95,5 @@ export async function remove(id: string, userId: string) {
   const maze = await repository.remove(id, userId)
   if (!maze) throw new AppError(404, 'Labirinto não encontrado')
   await deleteFile(maze.image)
+  if (maze.preview) await deleteFile(maze.preview)
 }

@@ -8,6 +8,13 @@
       "when": 1778881907181,
       "tag": "0000_simple_human_torch",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1779053970790,
+      "tag": "0001_lowly_gorilla_man",
+      "breakpoints": true
     }
   ]
 }

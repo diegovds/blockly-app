@@ -22,7 +22,7 @@ export default function CreateClient({ token: _token }: Props) {
     return () => window.removeEventListener('resize', check)
   }, [])
 
-  const insertMaze = async (name: string, imageFile: File, levels: unknown[]) => {
+  const insertMaze = async (name: string, imageFile: File, previewFile: File, levels: unknown[]) => {
     setSaving(true)
     setError(false)
     const toastId = toast.loading('Salvando jogo...')
@@ -31,6 +31,7 @@ export default function CreateClient({ token: _token }: Props) {
       const formData = new FormData()
       formData.append('name', name)
       formData.append('image', imageFile)
+      formData.append('preview', previewFile)
       formData.append('levels', JSON.stringify(levels))
 
       const res = await fetch('/api/mazes', { method: 'POST', body: formData })

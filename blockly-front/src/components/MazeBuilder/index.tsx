@@ -22,7 +22,7 @@ import RemoveLevelModal from './RemoveLevelModal'
 import LevelsErrorModal from './LevelsErrorModal'
 
 type Props = {
-  insertMaze: (name: string, image: File, levels: unknown[]) => void
+  insertMaze: (name: string, image: File, preview: File, levels: unknown[]) => void
   saving: boolean
   error: boolean
 }
@@ -166,10 +166,54 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!bgImage.url) { setFileError('notFound'); ok = false }
     if (!ok) return
     const bg = bgCanvas.current
-    if (!bg) return
-    // Export only the background image — grid stays editor-only
+    const main = mainCanvas.current
+    if (!bg || !main) return
+
+    // image: background only (no grid)
     const imageFile = new File([dataURLToBlob(bg.toDataURL())], bgImage.name)
-    insertMaze(gameName, imageFile, levels)
+
+    // preview: background + level[0] tiles + grid (composited)
+    const comp = document.createElement('canvas')
+    comp.width = dimensions.width
+    comp.height = dimensions.height
+    const ctx = comp.getContext('2d')!
+    ctx.drawImage(bg, 0, 0)
+
+    // Draw level[0] tiles
+    const lvl = levels[0]
+    if (lvl && tilesImg.current) {
+      const norm = (x: number, y: number) => {
+        if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
+        return lvl[y][x] === 0 ? '0' : '1'
+      }
+      for (let x = 0; x < levelWidth; x++) {
+        for (let y = 0; y < levelHeight; y++) {
+          if (lvl[y][x] === 0) continue
+          let shape = `${norm(x,y)}${norm(x,y-1)}${norm(x-1,y)}${norm(x,y+1)}${norm(x+1,y)}`
+          if (shape === '10000') shape = '11111'
+          if (!shapes[shape as keyof typeof shapes]) shape = 'null0'
+          const [left, top] = shapes[shape as keyof typeof shapes]
+          ctx.drawImage(tilesImg.current, left * squareSize, top * squareSize, squareSize, squareSize, x * squareSize, y * squareSize, squareSize, squareSize)
+        }
+      }
+    }
+
+    // Draw pegman (start) and marker (finish) — no grid
+    if (lvl) {
+      for (let x = 0; x < levelWidth; x++) {
+        for (let y = 0; y < levelHeight; y++) {
+          if (lvl[y][x] === 2 && pegmanImg.current) {
+            ctx.drawImage(pegmanImg.current, 0, 0, 50, 50, x * squareSize + 1.5, y * squareSize - 8, 50, 50)
+          }
+          if (lvl[y][x] === 3 && markerImg.current) {
+            ctx.drawImage(markerImg.current, 0, 0, 20, 34, x * squareSize + 15, y * squareSize - 8, 20, 34)
+          }
+        }
+      }
+    }
+
+    const previewFile = new File([dataURLToBlob(comp.toDataURL())], `preview_${bgImage.name}`)
+    insertMaze(gameName, imageFile, previewFile, levels)
   }
 
   useEffect(() => { setLevelsError({ open: false, indexes: levelCheck([...levels]) }) }, [levels])

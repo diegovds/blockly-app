@@ -32,6 +32,8 @@ export const mazeResponseSchema = z.object({
   name: z.string(),
   image: z.string(),
   imageUrl: z.string(),
+  preview: z.string(),
+  previewUrl: z.string(),
   levels: z.unknown(),
   code: z.string(),
   executions: z.number(),

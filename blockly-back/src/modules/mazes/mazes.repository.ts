@@ -33,6 +33,7 @@ export async function findByCode(code: string) {
 export async function create(data: {
   name: string
   image: string
+  preview: string
   levels: unknown
   userId: string
   code: string
@@ -50,6 +51,7 @@ export async function update(
   data: {
     name?: string
     image?: string
+    preview?: string
     levels?: unknown
     executions?: number
   },

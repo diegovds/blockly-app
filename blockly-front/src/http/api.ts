@@ -24,6 +24,8 @@ export type PostUsers201MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   code: string;
   executions: number;
@@ -49,6 +51,8 @@ export type GetUsers200MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   code: string;
   executions: number;
@@ -85,6 +89,8 @@ export type PatchUsers200MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   code: string;
   executions: number;
@@ -147,6 +153,8 @@ export type GetMazes200Item = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   code: string;
   executions: number;
@@ -163,6 +171,8 @@ export type PostMazes201 = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   userId: string;
   executions: number;
@@ -192,6 +202,8 @@ export type GetMazesSearch200Item = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   code: string;
   executions: number;
@@ -208,6 +220,8 @@ export type GetMazesId200 = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   userId: string;
   executions: number;
@@ -230,6 +244,8 @@ export type PatchMazesId200 = {
   name: string;
   image: string;
   imageUrl: string;
+  preview: string;
+  previewUrl: string;
   levels: unknown;
   userId: string;
   executions: number;

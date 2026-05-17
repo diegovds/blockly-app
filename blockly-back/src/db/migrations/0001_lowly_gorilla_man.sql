@@ -1,0 +1,1 @@
+ALTER TABLE "mazes" ADD COLUMN "preview" varchar(255) NOT NULL;

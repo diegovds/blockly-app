@@ -61,7 +61,7 @@ export default function MazeDetailClient({ maze }: Props) {
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={maze.imageUrl}
+              src={maze.previewUrl ?? maze.imageUrl}
               alt={maze.name}
               className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
               onLoad={() => setImgLoaded(true)}

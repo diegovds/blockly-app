@@ -8,8 +8,13 @@ import type {
 import { AppError } from '../../utils/app-error.js'
 import { env } from '../../config/env.js'
 
-function withImageUrl(maze: { image: string; [key: string]: unknown }) {
-  return { ...maze, imageUrl: `${env.BASE_URL}/uploads/${maze.image}` }
+function withImageUrl(maze: { image: string; preview: string; [key: string]: unknown }) {
+  const base = `${env.BASE_URL}/uploads`
+  return {
+    ...maze,
+    imageUrl: `${base}/${maze.image}`,
+    previewUrl: `${base}/${maze.preview}`,
+  }
 }
 
 export async function login(app: FastifyInstance, data: LoginInput) {
