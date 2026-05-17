@@ -1,28 +1,18 @@
 /* eslint-disable */
 /* My Blockly Maze — app shell
-   Wires DesignCanvas + TweaksPanel.
+   Fixed direction: Ink palette + Outfit/Inter fonts, comfy density.
 */
 
-const TWEAKS = /*EDITMODE-BEGIN*/{
-  "palette": "classic",
-  "fonts": "default",
-  "density": "comfy"
-}/*EDITMODE-END*/;
-
 function App() {
-  const t = useTweaks(TWEAKS);
-
-  // Apply palette + fonts on root
+  // Lock the visual direction: Ink palette + Outfit/Inter typography.
   React.useEffect(() => {
     const el = document.documentElement;
-    el.setAttribute('data-palette', t.values.palette === 'classic' ? '' : t.values.palette);
-    el.setAttribute('data-fonts',   t.values.fonts   === 'default' ? '' : t.values.fonts);
-  }, [t.values.palette, t.values.fonts]);
+    el.setAttribute('data-palette', 'ink');
+    el.setAttribute('data-fonts',   'outfit');
+  }, []);
 
-  // Density adjusts artboard scale via CSS variable
-  const compact = t.values.density === 'compact';
-  const wDesktop = compact ? 1180 : 1280;
-  const hDesktop = compact ? 740  : 800;
+  const wDesktop = 1280;
+  const hDesktop = 800;
 
   return (
     <>
@@ -79,45 +69,6 @@ function App() {
           </DCArtboard>
         </DCSection>
       </DesignCanvas>
-
-      <TweaksPanel title="Tweaks">
-        <TweakSection label="Paleta">
-          <TweakColor
-            label="Cores"
-            value={t.values.palette}
-            options={[
-              { value: 'classic', label: 'Blockly', palette: ['#4c97ff','#59c059','#8c63ad','#ee7d16'] },
-              { value: 'vibrant', label: 'Vibrante', palette: ['#2671ff','#2db84a','#a046d6','#ff7a00'] },
-              { value: 'pastel',  label: 'Pastel',   palette: ['#87b6f3','#93d59a','#c4a3dc','#f0b073'] },
-              { value: 'ink',     label: 'Ink',      palette: ['#1a1d24','#4a8a4a','#6b4a8a','#c46a14'] },
-            ]}
-            onChange={(v) => t.setTweak('palette', v)}
-          />
-        </TweakSection>
-        <TweakSection label="Tipografia">
-          <TweakRadio
-            label="Família"
-            value={t.values.fonts}
-            options={[
-              { value: 'default',   label: 'Space + Inter' },
-              { value: 'outfit',    label: 'Outfit + Inter' },
-              { value: 'bricolage', label: 'Bricolage + Plex' },
-            ]}
-            onChange={(v) => t.setTweak('fonts', v)}
-          />
-        </TweakSection>
-        <TweakSection label="Densidade">
-          <TweakRadio
-            label="Espaçamento"
-            value={t.values.density}
-            options={[
-              { value: 'compact', label: 'Compacto' },
-              { value: 'comfy',   label: 'Confortável' },
-            ]}
-            onChange={(v) => t.setTweak('density', v)}
-          />
-        </TweakSection>
-      </TweaksPanel>
     </>
   );
 }

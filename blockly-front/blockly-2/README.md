@@ -6,7 +6,7 @@ A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported t
 
 ## What you should do — IMPORTANT
 
-**Read `my-blockly-maze/project/My Blockly Maze - Wireframes.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+**Read `blockly-2/project/My Blockly Maze - Wireframes.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
 
 **If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
 
@@ -18,8 +18,9 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 
 ## Bundle contents
 
-- `my-blockly-maze/README.md` — this file
-- `my-blockly-maze/project/` — the `my blockly maze` project files (HTML prototypes, assets, components)
+- `blockly-2/README.md` — this file
+- `blockly-2/project/` — the `blockly 2` project files (HTML prototypes, assets, components)
+
 
 ## Regras de implementação
 
@@ -39,3 +40,4 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 - **Formulários**: sempre usar React Hook Form, Zod e React Hook Form Resolvers.
 - **Idioma**: sempre use PT-BR na interface, com pontuação completa.
 - **Tanstack Query**: sempre use o tanstack query quando for viável, inclusive os hooks
+- **Orval**: use as funções geradas pelo orval e confirme a validação dos campos com base nos types que o orval gera
