@@ -226,13 +226,13 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       const darkTheme = B.Theme.defineTheme('mazeDark', {
         base: B.Themes.Classic,
         componentStyles: {
-          workspaceBackgroundColour: 'hsl(120,35%,4%)',
-          toolboxBackgroundColour: 'hsl(120,28%,7%)',
-          toolboxForegroundColour: 'hsl(120,12%,84%)',
-          flyoutBackgroundColour: 'hsl(120,28%,7%)',
-          flyoutForegroundColour: 'hsl(120,12%,84%)',
+          workspaceBackgroundColour: 'hsl(219,46%,10%)',
+          toolboxBackgroundColour: 'hsl(219,24%,14%)',
+          toolboxForegroundColour: 'hsl(42,28%,91%)',
+          flyoutBackgroundColour: 'hsl(219,24%,14%)',
+          flyoutForegroundColour: 'hsl(42,28%,91%)',
           flyoutOpacity: 1,
-          scrollbarColour: 'hsl(120,18%,20%)',
+          scrollbarColour: 'hsl(219,18%,28%)',
           scrollbarOpacity: 0.8,
         },
       })
@@ -334,13 +334,13 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       const style = document.createElement('style')
       style.id = 'blockly-dark'
       style.textContent = `
-        .blocklyMainBackground { fill: hsl(120,35%,4%) !important; }
+        .blocklyMainBackground { fill: hsl(219,46%,10%) !important; }
         .blocklyToolbox,
         .blocklyToolboxDiv {
-          background: hsl(120,28%,7%) !important;
-          background-color: hsl(120,28%,7%) !important;
-          border-right: 1px solid hsl(120,18%,14%) !important;
-          color: hsl(120,12%,84%) !important;
+          background: hsl(219,24%,14%) !important;
+          background-color: hsl(219,24%,14%) !important;
+          border-right: 1px solid hsl(219,18%,24%) !important;
+          color: hsl(42,28%,91%) !important;
         }
         .blocklyToolboxContents,
         .blocklyToolboxCategory,
@@ -349,29 +349,29 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         .blocklyFlyout,
         .blocklyFlyout .blocklyWorkspace,
         .blocklyFlyout .blocklyBlockCanvas {
-          background: hsl(120,28%,7%) !important;
-          background-color: hsl(120,28%,7%) !important;
+          background: hsl(219,24%,14%) !important;
+          background-color: hsl(219,24%,14%) !important;
         }
         .blocklyTreeRow {
           transition: background 0.15s;
           color: hsl(120,12%,84%) !important;
         }
-        .blocklyTreeRow:hover { background: rgba(34,197,94,0.08) !important; }
-        .blocklySelected > .blocklyTreeRow { background: rgba(34,197,94,0.15) !important; }
+        .blocklyTreeRow:hover { background: rgba(214,163,12,0.12) !important; }
+        .blocklySelected > .blocklyTreeRow { background: rgba(214,163,12,0.18) !important; }
         .blocklyTreeLabel {
-          color: hsl(120,12%,84%) !important;
-          font-family: 'Exo 2', sans-serif !important;
+          color: hsl(42,28%,91%) !important;
+          font-family: var(--font-display), sans-serif !important;
           font-size: 12px !important;
           letter-spacing: 0.03em;
         }
         .blocklyFlyoutBackground,
         .blocklyToolboxBackground {
-          fill: hsl(120,28%,7%) !important;
+          fill: hsl(219,24%,14%) !important;
           fill-opacity: 1 !important;
         }
-        .blocklyScrollbarBackground { fill: hsl(120,18%,10%) !important; }
-        .blocklyScrollbarHandle { fill: hsl(120,18%,20%) !important; }
-        .blocklyScrollbarHandle:hover { fill: hsl(142,76%,42%,0.6) !important; }
+        .blocklyScrollbarBackground { fill: hsl(219,18%,18%) !important; }
+        .blocklyScrollbarHandle { fill: hsl(219,18%,30%) !important; }
+        .blocklyScrollbarHandle:hover { fill: hsl(45,90%,44%,0.75) !important; }
         .blocklyTreeIcon { display: none !important; }
         .blocklyToolboxDiv .blocklyTreeLabel { padding: 4px 8px !important; }
       `
@@ -523,23 +523,23 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       />
 
       {/* Fixed below navbar — bypasses main's py-8 px-6 */}
-      <div className="fixed left-0 right-0 bottom-0 flex flex-col bg-background z-30" style={{ top: '3.5rem' }}>
+      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col bg-background" style={{ top: '72px' }}>
 
         {/* ── Top bar ── */}
-        <div className="flex items-center gap-3 px-5 h-12 border-b border-border bg-card shrink-0">
-          <Link href={backUrl} className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-primary transition-colors shrink-0">
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 bg-ink px-5 text-white">
+          <Link href={backUrl} className="flex shrink-0 items-center gap-1.5 font-mono text-xs text-white/65 transition-colors hover:text-blockly-events">
             <FiArrowLeft className="w-3.5 h-3.5" /> Voltar
           </Link>
-          <div className="h-4 w-px bg-border" />
-          <span className="font-display font-semibold text-sm text-primary truncate max-w-[200px]">{mazeName}</span>
-          <span className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase shrink-0">
+          <div className="h-4 w-px bg-white/15" />
+          <span className="max-w-[220px] truncate font-display text-sm font-semibold text-blockly-events">{mazeName}</span>
+          <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-white/55">
             Nível {levelIdx + 1}/{levels.length}
           </span>
           <div className="flex gap-1 shrink-0">
             {levels.map((_, i) => (
               <div key={i} className="w-1.5 h-1.5 rounded-full transition-all" style={{
-                background: i === levelIdx ? 'hsl(142 76% 42%)' : i < levelIdx ? 'hsl(142 76% 42% / 0.4)' : 'hsl(120 18% 20%)',
-                boxShadow: i === levelIdx ? '0 0 6px hsl(142 76% 42% / 0.8)' : undefined,
+                background: i === levelIdx ? 'hsl(var(--cat-events))' : i < levelIdx ? 'hsl(var(--cat-loops))' : 'rgba(255,255,255,0.18)',
+                boxShadow: i === levelIdx ? '0 0 6px hsl(var(--cat-events) / 0.7)' : undefined,
               }} />
             ))}
           </div>
@@ -547,14 +547,14 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
             <button
               disabled={busy}
               onClick={handleReset}
-              className="flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/65 transition-all hover:border-white/35 hover:text-white disabled:opacity-40"
             >
               <FiRotateCcw className="w-3 h-3" /> Resetar
             </button>
             <button
               disabled={!canRun}
               onClick={handleRun}
-              className="glow-btn flex items-center gap-1.5 rounded border border-primary/50 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg bg-blockly-loops px-4 py-1.5 text-xs font-semibold text-white shadow-[0_2px_0_0_rgb(0_0_0_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-all hover:-translate-y-0.5 disabled:opacity-40"
             >
               <FiPlay className="w-3 h-3" />
               {busy ? 'Executando...' : interpreterError ? 'Erro' : !editorReady || !interpreterReady ? 'Carregando...' : 'Executar'}
@@ -566,8 +566,8 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         <div className="flex flex-1 overflow-hidden">
 
           {/* Canvas column */}
-          <div className="flex flex-col items-center justify-center shrink-0 border-r border-border bg-background p-5" style={{ minWidth: W + 40 }}>
-            <div className="relative" style={{ width: W, height: H }}>
+          <div className="flex shrink-0 flex-col items-center justify-center border-r border-border bg-background p-5" style={{ minWidth: W + 40 }}>
+            <div className="relative overflow-hidden rounded-xl border border-border bg-surface shadow-[0_1px_0_0_hsl(var(--border))]" style={{ width: W, height: H }}>
               <canvas ref={bgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
               <canvas ref={fgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
 
@@ -662,11 +662,11 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
           {/* Blockly column */}
           <div className="flex flex-col flex-1 overflow-hidden">
-            <div className="px-4 py-2 border-b border-border bg-card shrink-0 flex items-center gap-3">
-              <span className="tag-mono">// editor de blocos</span>
-              {!editorReady && <span className="font-mono text-[10px] text-muted-foreground">inicializando...</span>}
+            <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-4 py-2">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-3">// editor de blocos</span>
+              {!editorReady && <span className="font-mono text-[10px] text-ink-3">inicializando...</span>}
               {editorReady && (
-                <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+                <span className="ml-auto font-mono text-[10px] text-ink-3">
                   {interpreterError ? 'interpretador indisponível' : 'arraste blocos para programar o personagem'}
                 </span>
               )}

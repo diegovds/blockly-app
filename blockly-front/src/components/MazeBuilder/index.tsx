@@ -80,7 +80,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!ctx) return
     ctx.translate(0.5, 0.5)
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(34,197,94,0.3)'
+    ctx.strokeStyle = 'rgba(14,22,38,0.18)'
     ctx.beginPath()
     for (let i = squareSize; i <= dimensions.width; i += squareSize) { ctx.moveTo(i, 0); ctx.lineTo(i, dimensions.height) }
     for (let i = squareSize; i <= dimensions.height; i += squareSize) { ctx.moveTo(0, i); ctx.lineTo(dimensions.width, i) }
@@ -175,12 +175,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-4 animate-fade-up">
+      <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
+      <div className="flex flex-col gap-5 animate-fade-up">
 
         {/* Header */}
         <div>
-          <p className="tag-mono mb-1">// editor de labirinto</p>
-          <h1 className="font-display font-bold text-xl">Criar novo jogo</h1>
+          <p className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">// editor de labirinto</p>
+          <h1 className="font-display text-3xl font-semibold text-ink">Criar novo jogo</h1>
+          <p className="mt-1 text-sm text-ink-3">Configure a imagem, desenhe os niveis e publique o desafio.</p>
         </div>
 
         {/* Main layout: canvas column + sidebar */}
@@ -191,7 +193,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
             {/* Level controls — fused above canvas */}
             <div
-              className="flex items-center gap-2 px-3 py-2 rounded-t-lg border border-b-0 border-border bg-card flex-wrap"
+              className="flex items-center gap-2 px-3 py-2 rounded-t-xl border border-b-0 border-border bg-surface flex-wrap"
               style={{ width: dimensions.width }}
             >
               <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
@@ -214,26 +216,26 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   disabled={saving}
                   onClick={() => addLevel('new')}
                   title="Novo nível em branco"
-                  className="w-6 h-6 rounded border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors text-xs disabled:opacity-40"
+                  className="w-6 h-6 rounded border border-border text-ink-3 hover:text-blockly-motion hover:border-blockly-motion transition-colors text-xs disabled:opacity-40"
                 >+</button>
                 <button
                   disabled={saving}
                   onClick={() => addLevel('copy')}
                   title="Copiar último nível"
-                  className="w-6 h-6 flex items-center justify-center rounded border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors text-[10px] disabled:opacity-40"
+                  className="w-6 h-6 flex items-center justify-center rounded border border-border text-ink-3 hover:text-blockly-motion hover:border-blockly-motion transition-colors text-[10px] disabled:opacity-40"
                 ><FaRegCopy /></button>
                 <button
                   disabled={saving}
                   onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null}
                   title="Remover último nível"
-                  className="w-6 h-6 rounded border border-border/60 text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-colors text-xs disabled:opacity-40"
+                  className="w-6 h-6 rounded border border-border text-ink-3 hover:text-blockly-danger hover:border-blockly-danger transition-colors text-xs disabled:opacity-40"
                 >−</button>
               </div>
             </div>
 
             {/* Canvas */}
             <div
-              className="relative border border-border overflow-hidden"
+              className="relative border border-border overflow-hidden bg-surface"
               style={{ width: dimensions.width, height: dimensions.height }}
             >
               <canvas
@@ -250,7 +252,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 className="relative cursor-crosshair block"
                 style={{
                   imageRendering: 'pixelated',
-                  background: bgImage.url ? 'transparent' : 'hsl(120 28% 7%)',
+                  background: bgImage.url ? 'transparent' : 'hsl(var(--surface-2))',
                 }}
               />
               {!bgImage.url && (
@@ -265,7 +267,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
             {/* Legend — fused below canvas */}
             <div
-              className="flex items-center gap-5 px-3 py-2.5 rounded-b-lg border border-t border-border bg-card"
+              className="flex items-center gap-5 px-3 py-2.5 rounded-b-xl border border-t border-border bg-surface"
               style={{ width: dimensions.width }}
             >
               <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
@@ -341,7 +343,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           </div>
 
           {/* Sidebar */}
-          <div className="flex flex-col gap-3 w-56 shrink-0">
+            <div className="flex flex-col gap-3 w-64 shrink-0">
             {/* Nome */}
             <div className="panel space-y-2">
               <label className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
@@ -367,7 +369,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               {!saving ? (
                 <label
                   htmlFor="bgFile"
-                  className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground cursor-pointer hover:border-primary/40 hover:text-primary transition-all"
+                  className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-ink-3 cursor-pointer hover:border-blockly-motion hover:text-blockly-motion transition-all"
                 >
                   <BiImageAdd className="text-base shrink-0" />
                   <span className="truncate text-xs">{bgImage.name || 'escolher arquivo'}</span>
@@ -390,14 +392,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             <button
               disabled={saving}
               onClick={clickSave}
-              className="glow-btn w-full py-2.5 rounded border border-primary/50 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
+              className="w-full rounded-lg bg-blockly-loops py-3 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-40"
             >
               {saving ? <span className="font-mono text-xs">salvando...</span> : '▣ Salvar jogo'}
             </button>
             <button
               disabled={saving}
               onClick={() => setShowInstructions(true)}
-              className="w-full py-2 rounded border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors disabled:opacity-40"
+              className="w-full py-2 rounded-lg border border-border text-xs text-ink-3 hover:text-ink hover:border-blockly-motion transition-colors disabled:opacity-40"
             >
               ? Ajuda
             </button>
@@ -419,6 +421,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
         />
       )}
+      </main>
     </>
   )
 }

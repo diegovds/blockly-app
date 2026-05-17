@@ -1,14 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Monitor } from 'lucide-react'
 import toast from 'react-hot-toast'
 import MazeBuilder from '@/components/MazeBuilder'
-import { Monitor } from 'lucide-react'
 
 type Props = { token: string }
 
-export default function CreateClient({ token }: Props) {
+export default function CreateClient({ token: _token }: Props) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
@@ -49,13 +50,23 @@ export default function CreateClient({ token }: Props) {
 
   if (isMobile) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-4">
-        <Monitor className="w-12 h-12 text-muted-foreground" />
-        <p className="text-lg text-muted-foreground">
-          A criação de jogos não está disponível para essa largura de tela.
-          Use um computador.
-        </p>
-      </div>
+      <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-background px-6">
+        <div className="max-w-md rounded-xl border border-border bg-surface p-8 text-center shadow-[0_1px_0_0_hsl(var(--border))]">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-ink text-white">
+            <Monitor className="h-7 w-7" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold text-ink">Use uma tela maior</h1>
+          <p className="mt-3 text-sm leading-6 text-ink-3">
+            A criação de jogos precisa do canvas completo para desenhar caminhos e níveis com precisão.
+          </p>
+          <Link
+            href="/"
+            className="mt-6 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+          >
+            Ver jogos
+          </Link>
+        </div>
+      </main>
     )
   }
 
