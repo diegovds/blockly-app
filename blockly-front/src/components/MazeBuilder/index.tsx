@@ -80,7 +80,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!ctx) return
     ctx.translate(0.5, 0.5)
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(14,22,38,0.18)'
+    ctx.strokeStyle = 'rgba(34,197,94,0.45)'
     ctx.beginPath()
     for (let i = squareSize; i <= dimensions.width; i += squareSize) { ctx.moveTo(i, 0); ctx.lineTo(i, dimensions.height) }
     for (let i = squareSize; i <= dimensions.height; i += squareSize) { ctx.moveTo(0, i); ctx.lineTo(dimensions.width, i) }
@@ -167,6 +167,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!ok) return
     const bg = bgCanvas.current
     if (!bg) return
+    // Export only the background image — grid stays editor-only
     const imageFile = new File([dataURLToBlob(bg.toDataURL())], bgImage.name)
     insertMaze(gameName, imageFile, levels)
   }

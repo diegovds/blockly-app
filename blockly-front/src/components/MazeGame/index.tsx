@@ -186,6 +186,17 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         ctx.drawImage(tiles, sc * SQ, sr * SQ, SQ, SQ, x * SQ, y * SQ, SQ, SQ)
       }
     }
+
+    // Grid drawn on canvas (not burned into the saved image)
+    ctx.translate(0.5, 0.5)
+    ctx.strokeStyle = 'rgba(34,197,94,0.45)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    for (let i = SQ; i <= W; i += SQ) { ctx.moveTo(i, 0); ctx.lineTo(i, H) }
+    for (let i = SQ; i <= H; i += SQ) { ctx.moveTo(0, i); ctx.lineTo(W, i) }
+    ctx.stroke()
+    ctx.translate(-0.5, -0.5)
+
   }, [W, H, rows, cols, level])
 
   const drawFg = useCallback((px: number, py: number, pd: number) => {
