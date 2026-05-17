@@ -1,0 +1,90 @@
+/* ========================================================
+   My Blockly Maze — design tokens
+   Estética: Maker / Blockly (blocos coloridos)
+   ======================================================== */
+
+:root {
+  /* — Blockly-inspired palette (Classic) — */
+  --cat-motion: #4c97ff;   /* azul movimento (primário) */
+  --cat-loops:  #59c059;   /* verde loops (sucesso) */
+  --cat-logic:  #5b67a5;   /* azul lógica */
+  --cat-funcs:  #8c63ad;   /* roxo funções */
+  --cat-vars:   #ee7d16;   /* laranja variáveis */
+  --cat-events: #ffbf00;   /* amarelo eventos */
+  --cat-danger: #d84442;   /* vermelho excluir */
+
+  /* — Neutrals — */
+  --bg:        #f6f5ef;    /* warm off-white */
+  --surface:   #ffffff;
+  --surface-2: #fafaf5;
+  --ink:       #0e1626;    /* deep blue-black */
+  --ink-2:     #2a3344;
+  --muted:     #6e7787;
+  --line:      #e6e3d8;
+  --line-2:    #d8d4c4;
+
+  /* — Type — */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-ui:      "Inter", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  /* — Radii / shadow / spacing — */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --shadow-block: 0 2px 0 0 rgba(14, 22, 38, 0.18);
+  --shadow-card:  0 1px 0 0 var(--line), 0 8px 24px -16px rgba(14, 22, 38, 0.2);
+  --shadow-lift:  0 2px 0 0 rgba(14, 22, 38, 0.12), 0 12px 28px -12px rgba(14, 22, 38, 0.22);
+
+  --density: 1;
+}
+
+/* — Palette variants — */
+:root[data-palette="vibrant"] {
+  --cat-motion: #2671ff;
+  --cat-loops:  #2db84a;
+  --cat-logic:  #3949c4;
+  --cat-funcs:  #a046d6;
+  --cat-vars:   #ff7a00;
+  --cat-events: #ffd000;
+  --cat-danger: #e63946;
+}
+:root[data-palette="pastel"] {
+  --cat-motion: #87b6f3;
+  --cat-loops:  #93d59a;
+  --cat-logic:  #9aa3d3;
+  --cat-funcs:  #c4a3dc;
+  --cat-vars:   #f0b073;
+  --cat-events: #f6dc7c;
+  --cat-danger: #e89694;
+  --bg:         #f8f6ee;
+}
+:root[data-palette="ink"] {
+  --cat-motion: #1a1d24;
+  --cat-loops:  #4a8a4a;
+  --cat-logic:  #3d4a6e;
+  --cat-funcs:  #6b4a8a;
+  --cat-vars:   #c46a14;
+  --cat-events: #d6a30c;
+  --cat-danger: #b8362f;
+  --bg:         #ece9da;
+}
+
+/* — Font variants — */
+:root[data-fonts="outfit"] {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-ui:      "Inter", system-ui, sans-serif;
+}
+:root[data-fonts="bricolage"] {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-ui:      "IBM Plex Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  background: #efece2;
+  color: var(--ink);
+}
