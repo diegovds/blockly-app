@@ -24,6 +24,7 @@ export type PostUsers201MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  levels: unknown;
   code: string;
   executions: number;
   createdAt: string;
@@ -48,6 +49,7 @@ export type GetUsers200MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  levels: unknown;
   code: string;
   executions: number;
   createdAt: string;
@@ -83,6 +85,7 @@ export type PatchUsers200MazesItem = {
   name: string;
   image: string;
   imageUrl: string;
+  levels: unknown;
   code: string;
   executions: number;
   createdAt: string;
