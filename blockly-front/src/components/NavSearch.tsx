@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Icon } from '@/components/ui/icon'
 
 export default function NavSearch() {
   const router = useRouter()
@@ -15,13 +15,16 @@ export default function NavSearch() {
 
   return (
     <form onSubmit={handleSubmit} className="relative">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+      <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-white/65" size={16} />
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="buscar labirintos..."
-        className="w-full input-field pl-9 py-1.5 text-sm font-mono"
+        placeholder="Buscar por nome ou código..."
+        className="h-10 w-full rounded-[10px] border border-white/10 bg-white/10 px-10 text-sm text-white outline-none placeholder:text-white/55 transition focus:border-white/25 focus:bg-white/15"
       />
+      <kbd className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/65 lg:block">
+        ⌘K
+      </kbd>
     </form>
   )
 }

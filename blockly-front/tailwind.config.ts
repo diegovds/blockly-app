@@ -36,6 +36,24 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        ink: {
+          DEFAULT: 'hsl(var(--ink))',
+          2: 'hsl(var(--ink-2))',
+          3: 'hsl(var(--ink-3))',
+        },
+        surface: {
+          DEFAULT: 'hsl(var(--surface))',
+          2: 'hsl(var(--surface-2))',
+        },
+        blockly: {
+          motion: 'hsl(var(--cat-motion))',
+          loops: 'hsl(var(--cat-loops))',
+          logic: 'hsl(var(--cat-logic))',
+          funcs: 'hsl(var(--cat-funcs))',
+          vars: 'hsl(var(--cat-vars))',
+          events: 'hsl(var(--cat-events))',
+          danger: 'hsl(var(--cat-danger))',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -43,9 +61,9 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        display: ['Exo 2', 'sans-serif'],
-        mono: ['Fira Code', 'monospace'],
-        sans: ['Exo 2', 'sans-serif'],
+        display: ['var(--font-display)', 'sans-serif'],
+        mono: ['var(--font-mono)', 'monospace'],
+        sans: ['var(--font-ui)', 'sans-serif'],
       },
       keyframes: {
         'fade-up': {

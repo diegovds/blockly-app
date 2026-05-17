@@ -1,12 +1,12 @@
 'use client'
 
-import Image from 'next/image'
-import Link from 'next/link'
-import { Maze } from '@/types'
-import { Trash2, Play } from 'lucide-react'
-import { useState } from 'react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
+import { Icon } from '@/components/ui/icon'
+import { Maze } from '@/types'
 
 dayjs.locale('pt-br')
 
@@ -21,61 +21,56 @@ export default function MazeCard({ maze, onDelete, index = 0 }: Props) {
   const delay = `${index * 60}ms`
 
   return (
-    <article
-      className="maze-card animate-fade-up"
-      style={{ animationDelay: delay }}
-    >
-      {/* Image */}
-      <div className="relative aspect-video bg-muted overflow-hidden">
+    <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
+      <div className="relative overflow-hidden bg-[#d8d2bf]" style={{ aspectRatio: '4 / 3' }}>
         {!imgLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <div className="absolute inset-0 grid place-items-center">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
           </div>
         )}
         <Image
           src={maze.imageUrl}
           alt={maze.name}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"
           className={`object-cover transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgLoaded(true)}
           unoptimized
         />
-        {/* Overlay topo */}
-        <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-black/50 to-transparent" />
-        {/* Código mono */}
-        <span className="absolute top-2 right-2 font-mono text-[10px] tracking-widest text-primary bg-black/60 px-1.5 py-0.5 rounded">
-          {maze.code}
+        <span className="absolute left-2 top-2 rounded bg-blockly-funcs px-2 py-1 font-mono text-[10px] font-semibold tracking-widest text-white shadow-[0_1px_0_rgb(0_0_0_/_0.18)]">
+          #{maze.code}
         </span>
       </div>
 
-      {/* Info */}
-      <div className="p-3 space-y-2">
-        <h3 className="font-display font-semibold text-sm leading-tight truncate">{maze.name}</h3>
-        <p className="font-mono text-[10px] text-muted-foreground tracking-wider">
-          {dayjs(maze.createdAt).format('DD/MM/YYYY')}
-          <span className="mx-1.5 text-border">·</span>
-          {maze.executions} exec.
-        </p>
-      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3.5">
+        <h3 className="font-display text-[15px] font-semibold leading-tight text-ink">{maze.name}</h3>
+        <div className="flex items-center gap-2 text-[11px] text-ink-3">
+          <span>{dayjs(maze.createdAt).format('DD/MM/YYYY')}</span>
+          <span className="h-1 w-1 rounded-full bg-border" />
+          <span>{maze.executions} jogadas</span>
+        </div>
+        <div className="text-[11px] text-ink-3">
+          por <span className="text-ink-2">comunidade</span>
+        </div>
 
-      {/* Actions */}
-      <div className="px-3 pb-3 flex gap-2">
-        <Link
-          href={`/mazes/${maze.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded border border-primary/40 bg-primary/8 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 hover:border-primary/60 transition-all glow-btn"
-        >
-          <Play className="w-3 h-3" /> Ver jogo
-        </Link>
-        {onDelete && (
-          <button
-            onClick={onDelete}
-            className="inline-flex items-center justify-center rounded border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-destructive hover:bg-destructive/15 transition-all"
+        <div className="mt-1 flex gap-2">
+          <Link
+            href={`/mazes/${maze.id}`}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-blockly-motion px-3 text-xs font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
           >
-            <Trash2 className="w-3 h-3" />
-          </button>
-        )}
+            <Icon name="play" size={13} />
+            Jogar
+          </Link>
+          {onDelete && (
+            <button
+              onClick={onDelete}
+              className="inline-flex h-8 items-center justify-center rounded-md border border-blockly-danger px-3 text-xs font-semibold text-blockly-danger transition hover:bg-blockly-danger/10"
+            >
+              <Icon name="trash" size={13} />
+            </button>
+          )}
+        </div>
       </div>
     </article>
   )

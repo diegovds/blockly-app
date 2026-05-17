@@ -4,24 +4,42 @@
 
 @layer base {
   :root {
-    --background: 120 35% 4%;
-    --foreground: 120 12% 88%;
-    --card: 120 28% 7%;
-    --card-foreground: 120 12% 88%;
-    --primary: 142 76% 42%;
-    --primary-foreground: 120 35% 4%;
-    --secondary: 120 20% 11%;
-    --secondary-foreground: 120 12% 70%;
-    --muted: 120 20% 11%;
-    --muted-foreground: 120 10% 46%;
-    --accent: 142 76% 42%;
-    --accent-foreground: 120 35% 4%;
-    --destructive: 0 72% 51%;
+    --background: 42 28% 91%;
+    --foreground: 219 46% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 219 46% 10%;
+    --primary: 219 12% 12%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 60 33% 97%;
+    --secondary-foreground: 219 24% 21%;
+    --muted: 60 33% 97%;
+    --muted-foreground: 219 11% 48%;
+    --accent: 125 32% 42%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 5 55% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 120 18% 14%;
-    --input: 120 20% 10%;
-    --ring: 142 76% 42%;
-    --radius: 0.375rem;
+    --border: 46 21% 87%;
+    --input: 46 21% 87%;
+    --ring: 219 12% 12%;
+    --radius: 0.625rem;
+
+    --surface: 0 0% 100%;
+    --surface-2: 60 33% 97%;
+    --ink: 219 46% 10%;
+    --ink-2: 219 24% 21%;
+    --ink-3: 219 11% 48%;
+
+    --cat-motion: 219 12% 12%;
+    --cat-loops: 125 32% 42%;
+    --cat-logic: 222 29% 34%;
+    --cat-funcs: 275 30% 42%;
+    --cat-vars: 28 82% 42%;
+    --cat-events: 45 90% 44%;
+    --cat-danger: 5 55% 45%;
+
+    --font-display: var(--font-outfit), Outfit, system-ui, sans-serif;
+    --font-ui: var(--font-inter), Inter, system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
   }
 
   * { @apply border-border box-border; }
@@ -30,15 +48,11 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image:
-      linear-gradient(hsl(142 76% 42% / 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(142 76% 42% / 0.025) 1px, transparent 1px);
-    background-size: 48px 48px;
     min-height: 100vh;
   }
 
   ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-track { background: hsl(var(--surface-2)); }
   ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 99px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.6); }
 
@@ -51,13 +65,11 @@
 @layer components {
   .maze-card {
     @apply relative overflow-hidden rounded-lg border bg-card text-card-foreground transition-all duration-300;
+    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.14), 0 12px 28px -18px hsl(var(--ink) / 0.28);
   }
   .maze-card:hover {
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow:
-      0 0 0 1px hsl(var(--primary) / 0.1),
-      0 0 24px hsl(var(--primary) / 0.12),
-      0 8px 32px hsl(0 0% 0% / 0.4);
+    border-color: hsl(var(--cat-motion) / 0.35);
+    box-shadow: 0 3px 0 0 hsl(var(--ink) / 0.16), 0 18px 34px -20px hsl(var(--ink) / 0.35);
     transform: translateY(-2px);
   }
 
@@ -66,7 +78,7 @@
     transition: box-shadow 0.2s, transform 0.15s;
   }
   .glow-btn:hover:not(:disabled) {
-    box-shadow: 0 0 16px hsl(var(--primary) / 0.4);
+    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.18), 0 14px 28px -18px hsl(var(--ink) / 0.4);
     transform: translateY(-1px);
   }
   .glow-btn:active:not(:disabled) {
@@ -75,21 +87,21 @@
 
   .tag-mono {
     @apply font-mono text-xs tracking-widest uppercase;
-    color: hsl(var(--primary));
+    color: hsl(var(--cat-motion));
   }
 
   .panel {
     @apply rounded-lg border bg-card p-6;
-    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.05), inset 0 1px 0 hsl(var(--primary) / 0.05);
+    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.12), 0 12px 28px -18px hsl(var(--ink) / 0.22);
   }
 
   .input-field {
-    @apply w-full rounded border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all;
+    @apply w-full rounded-md border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all;
     border-color: hsl(var(--border));
   }
   .input-field:focus {
-    border-color: hsl(var(--primary) / 0.6);
-    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.08);
+    border-color: hsl(var(--cat-motion) / 0.45);
+    box-shadow: 0 0 0 3px hsl(var(--cat-motion) / 0.08);
   }
 }
 

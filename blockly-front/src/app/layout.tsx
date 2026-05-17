@@ -1,20 +1,26 @@
 import Navbar from '@/components/Navbar'
 import { getSession } from '@/lib/auth'
 import type { Metadata } from 'next'
-import { Exo_2, Fira_Code } from 'next/font/google'
+import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
 import './globals.css'
 
-const exo2 = Exo_2({
+const outfit = Outfit({
   subsets: ['latin'],
-  variable: '--font-exo2',
-  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-outfit',
+  weight: ['400', '500', '600', '700'],
 })
 
-const firaCode = Fira_Code({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-fira',
-  weight: ['400', '500'],
+  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+})
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  weight: ['400', '500', '600'],
 })
 
 export const metadata: Metadata = {
@@ -27,23 +33,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await getSession()
 
   return (
-    <html lang="pt-BR" className={`${exo2.variable} ${firaCode.variable}`}>
+    <html lang="pt-BR" className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}>
       <body className="font-sans">
+        
         <Navbar session={session} />
-        <main className="max-w-[1440px] mx-auto px-6 py-8 min-h-[calc(100vh-4rem)]">
+        <main className="min-h-[calc(100vh-72px)]">
           {children}
         </main>
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
-              background: 'hsl(120 28% 7%)',
-              color: 'hsl(120 12% 88%)',
-              border: '1px solid hsl(120 18% 14%)',
-              fontFamily: 'var(--font-exo2)',
+              background: 'hsl(var(--card))',
+              color: 'hsl(var(--foreground))',
+              border: '1px solid hsl(var(--border))',
+              fontFamily: 'var(--font-ui)',
             },
           }}
         />
+        
       </body>
     </html>
   )
