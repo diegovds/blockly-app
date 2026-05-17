@@ -1,11 +1,8 @@
 'use client'
 
-import { useAutoAnimate } from '@formkit/auto-animate/react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { BiImageAdd } from 'react-icons/bi'
 import { FaRegCopy } from 'react-icons/fa'
-import { Button } from '@/components/ui/button'
 import {
   dataURLToBlob,
   dimensions,
@@ -34,7 +31,6 @@ type FileError = 'notFound' | 'format' | undefined
 type NameError = 'notFound' | 'startSpace' | undefined
 
 export default function MazeBuilder({ insertMaze, saving, error }: Props) {
-  const [animParent] = useAutoAnimate({ duration: 300 })
   const [levels, setLevels] = useState<number[][][]>([])
   const [currentLevel, setCurrentLevel] = useState(0)
   const [bgImage, setBgImage] = useState({ name: '', url: '' })
@@ -84,7 +80,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!ctx) return
     ctx.translate(0.5, 0.5)
     ctx.lineWidth = 1
-    ctx.strokeStyle = '#f00'
+    ctx.strokeStyle = 'rgba(34,197,94,0.3)'
     ctx.beginPath()
     for (let i = squareSize; i <= dimensions.width; i += squareSize) { ctx.moveTo(i, 0); ctx.lineTo(i, dimensions.height) }
     for (let i = squareSize; i <= dimensions.height; i += squareSize) { ctx.moveTo(0, i); ctx.lineTo(dimensions.width, i) }
@@ -104,7 +100,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     const main = mainCtx()
     if (bg) bg.imageSmoothingEnabled = false
     if (main) main.imageSmoothingEnabled = false
-
     if (bgImage.url) {
       const img = new Image()
       img.src = bgImage.url
@@ -118,7 +113,9 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   const addLevel = (type: 'new' | 'copy') => {
     if (levels.length >= 10) return
-    const newLevels = type === 'new' ? [...levels, makeMatrix()] : [...levels, JSON.parse(JSON.stringify(levels[levels.length - 1]))]
+    const newLevels = type === 'new'
+      ? [...levels, makeMatrix()]
+      : [...levels, JSON.parse(JSON.stringify(levels[levels.length - 1]))]
     setLevels(newLevels)
     setCurrentLevel(newLevels.length - 1)
     refreshMain()
@@ -164,17 +161,13 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const clickSave = () => {
     const errors = levelCheck([...levels])
     let ok = true
-
     if (errors.length > 0) { setLevelsError({ open: true, indexes: errors }); ok = false }
     if (!gameName || gameName[0] === ' ') { setNameError(gameName?.[0] === ' ' ? 'startSpace' : 'notFound'); ok = false }
     if (!bgImage.url) { setFileError('notFound'); ok = false }
     if (!ok) return
-
     const bg = bgCanvas.current
     if (!bg) return
-    const dataUrl = bg.toDataURL()
-    const blob = dataURLToBlob(dataUrl)
-    const imageFile = new File([blob], bgImage.name)
+    const imageFile = new File([dataURLToBlob(bg.toDataURL())], bgImage.name)
     insertMaze(gameName, imageFile, levels)
   }
 
@@ -182,84 +175,250 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   return (
     <>
-      <motion.div className="flex flex-col gap-4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-        {/* Toolbar */}
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap" ref={animParent}>
-            <span className="text-sm font-medium">{levels.length === 1 ? 'Nível' : 'Níveis'}:</span>
-            {levels.map((_, i) => (
-              <button
-                key={i}
-                disabled={saving}
-                className={levelsBackgroundColor(currentLevel, i, saving, levelsError.indexes)}
-                onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
-              >
-                {i + 1}
-              </button>
-            ))}
-            <Button size="sm" variant="outline" disabled={saving} onClick={() => addLevel('new')} title="Novo nível">+</Button>
-            <Button size="sm" variant="outline" disabled={saving} onClick={() => addLevel('copy')} title="Copiar último nível"><FaRegCopy /></Button>
-            <Button size="sm" variant="outline" disabled={saving} onClick={() => levels.length === 1 ? null : setShowRemoveLevel(true)} title="Remover último nível">−</Button>
-          </div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={saving} onClick={() => setShowInstructions(true)}>Ajuda</Button>
-            <Button size="sm" disabled={saving} onClick={clickSave}>{saving ? 'Aguarde...' : 'Salvar'}</Button>
-          </div>
+      <div className="flex flex-col gap-4 animate-fade-up">
+
+        {/* Header */}
+        <div>
+          <p className="tag-mono mb-1">// editor de labirinto</p>
+          <h1 className="font-display font-bold text-xl">Criar novo jogo</h1>
         </div>
 
-        {/* Editor */}
-        <div className="flex gap-6">
-          <div className="relative">
-            <canvas ref={bgCanvas} width={dimensions.width} height={dimensions.height} className="absolute inset-0" style={{ imageRendering: 'pixelated' }} />
-            <canvas ref={mainCanvas} width={dimensions.width} height={dimensions.height} className="relative border rounded-md cursor-crosshair" style={{ imageRendering: 'pixelated', display: bgImage.url ? 'block' : 'block', background: bgImage.url ? 'transparent' : '#e5e7eb' }} />
+        {/* Main layout: canvas column + sidebar */}
+        <div className="flex gap-6 items-start">
+
+          {/* Left: level bar + canvas + legend */}
+          <div className="flex flex-col gap-0 min-w-0">
+
+            {/* Level controls — fused above canvas */}
+            <div
+              className="flex items-center gap-2 px-3 py-2 rounded-t-lg border border-b-0 border-border bg-card flex-wrap"
+              style={{ width: dimensions.width }}
+            >
+              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
+                níveis:
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {levels.map((_, i) => (
+                  <button
+                    key={i}
+                    disabled={saving}
+                    className={levelsBackgroundColor(currentLevel, i, saving, levelsError.indexes)}
+                    onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 ml-1">
+                <button
+                  disabled={saving}
+                  onClick={() => addLevel('new')}
+                  title="Novo nível em branco"
+                  className="w-6 h-6 rounded border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors text-xs disabled:opacity-40"
+                >+</button>
+                <button
+                  disabled={saving}
+                  onClick={() => addLevel('copy')}
+                  title="Copiar último nível"
+                  className="w-6 h-6 flex items-center justify-center rounded border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors text-[10px] disabled:opacity-40"
+                ><FaRegCopy /></button>
+                <button
+                  disabled={saving}
+                  onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null}
+                  title="Remover último nível"
+                  className="w-6 h-6 rounded border border-border/60 text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-colors text-xs disabled:opacity-40"
+                >−</button>
+              </div>
+            </div>
+
+            {/* Canvas */}
+            <div
+              className="relative border border-border overflow-hidden"
+              style={{ width: dimensions.width, height: dimensions.height }}
+            >
+              <canvas
+                ref={bgCanvas}
+                width={dimensions.width}
+                height={dimensions.height}
+                className="absolute inset-0"
+                style={{ imageRendering: 'pixelated' }}
+              />
+              <canvas
+                ref={mainCanvas}
+                width={dimensions.width}
+                height={dimensions.height}
+                className="relative cursor-crosshair block"
+                style={{
+                  imageRendering: 'pixelated',
+                  background: bgImage.url ? 'transparent' : 'hsl(120 28% 7%)',
+                }}
+              />
+              {!bgImage.url && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-2">
+                  <BiImageAdd className="text-3xl text-muted-foreground/30" />
+                  <p className="font-mono text-xs text-muted-foreground/40">
+                    adicione uma imagem de fundo para começar
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Legend — fused below canvas */}
+            <div
+              className="flex items-center gap-5 px-3 py-2.5 rounded-b-lg border border-t border-border bg-card"
+              style={{ width: dimensions.width }}
+            >
+              <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest shrink-0">
+                legenda:
+              </span>
+
+              {/* 0 — vazio: tile de fundo (sem caminho) */}
+              <div className="flex items-center gap-1.5">
+                <div className="w-5 h-5 rounded border border-dashed border-muted-foreground/30 bg-muted/20" />
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  vazio <span className="text-primary/50">(0)</span>
+                </span>
+              </div>
+
+              {/* 1 — caminho: tile [2,2] do sprite sheet via background-image */}
+              <div className="flex items-center gap-1.5">
+                <div
+                  style={{
+                    width: 20,
+                    height: 20,
+                    backgroundImage: `url(${tilesSrc})`,
+                    backgroundPosition: '-40px -40px',
+                    backgroundSize: '100px 80px',
+                    imageRendering: 'pixelated',
+                    borderRadius: 2,
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    flexShrink: 0,
+                  }}
+                />
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  caminho <span className="text-primary/50">(1)</span>
+                </span>
+              </div>
+
+              {/* 2 — início: primeiro frame do sprite sheet do pegman */}
+              <div className="flex items-center gap-1.5">
+                <div
+                  style={{
+                    width: 20,
+                    height: 20,
+                    overflow: 'hidden',
+                    backgroundImage: `url(${pegmanSrc})`,
+                    backgroundPosition: '0 center',
+                    backgroundSize: 'auto 20px',
+                    backgroundRepeat: 'no-repeat',
+                    imageRendering: 'pixelated',
+                    flexShrink: 0,
+                  }}
+                />
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  início <span className="text-primary/50">(2)</span>
+                </span>
+              </div>
+
+              {/* 3 — fim: marker.png real */}
+              <div className="flex items-center gap-1.5">
+                {/* eslint-disable-next-line */}
+                <img
+                  src={markerSrc}
+                  alt="fim"
+                  width={12}
+                  height={20}
+                  style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }}
+                />
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  fim <span className="text-primary/50">(3)</span>
+                </span>
+              </div>
+              <span className="ml-auto font-mono text-[10px] text-muted-foreground/40 shrink-0">
+                🖱 btn esq avança · btn dir volta
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-4 min-w-[200px]">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Nome do jogo</label>
+          {/* Sidebar */}
+          <div className="flex flex-col gap-3 w-56 shrink-0">
+            {/* Nome */}
+            <div className="panel space-y-2">
+              <label className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
+                nome do jogo
+              </label>
               <input
                 disabled={saving}
                 type="text"
                 maxLength={24}
-                placeholder="Nome do jogo"
-                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="meu labirinto"
+                className="input-field text-sm"
                 onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
               />
-              {nameError === 'notFound' && <p className="text-destructive text-xs">Nome obrigatório</p>}
-              {nameError === 'startSpace' && <p className="text-destructive text-xs">Não pode iniciar com espaço</p>}
+              {nameError === 'notFound' && <p className="font-mono text-xs text-destructive">nome obrigatório</p>}
+              {nameError === 'startSpace' && <p className="font-mono text-xs text-destructive">não pode iniciar com espaço</p>}
             </div>
 
-            <div className="space-y-1">
+            {/* Imagem */}
+            <div className="panel space-y-2">
+              <label className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
+                imagem de fundo
+              </label>
               {!saving ? (
-                <label htmlFor="bgFile" className="flex items-center gap-2 border rounded-md px-3 py-2 text-sm cursor-pointer hover:bg-muted transition-colors">
-                  <BiImageAdd />
-                  Imagem de fundo
+                <label
+                  htmlFor="bgFile"
+                  className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground cursor-pointer hover:border-primary/40 hover:text-primary transition-all"
+                >
+                  <BiImageAdd className="text-base shrink-0" />
+                  <span className="truncate text-xs">{bgImage.name || 'escolher arquivo'}</span>
                 </label>
               ) : (
-                <div className="flex items-center gap-2 border rounded-md px-3 py-2 text-sm opacity-50">
-                  <BiImageAdd />
-                  Imagem de fundo
+                <div className="flex items-center gap-2 rounded border border-dashed border-border px-3 py-2 text-sm text-muted-foreground/50">
+                  <BiImageAdd className="text-base shrink-0" />
+                  <span className="truncate text-xs">{bgImage.name || 'escolher arquivo'}</span>
                 </div>
               )}
               <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
-              {bgImage.name && <p className="text-xs text-muted-foreground truncate">{bgImage.name}</p>}
-              {fileError === 'notFound' && <p className="text-destructive text-xs">Imagem obrigatória</p>}
-              {fileError === 'format' && <p className="text-destructive text-xs">Formato inválido</p>}
+              {fileError === 'notFound' && <p className="font-mono text-xs text-destructive">imagem obrigatória</p>}
+              {fileError === 'format' && <p className="font-mono text-xs text-destructive">formato inválido</p>}
             </div>
+
+            {/* Divider */}
+            <div className="h-px bg-border/50 mx-1" />
+
+            {/* Actions */}
+            <button
+              disabled={saving}
+              onClick={clickSave}
+              className="glow-btn w-full py-2.5 rounded border border-primary/50 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
+            >
+              {saving ? <span className="font-mono text-xs">salvando...</span> : '▣ Salvar jogo'}
+            </button>
+            <button
+              disabled={saving}
+              onClick={() => setShowInstructions(true)}
+              className="w-full py-2 rounded border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors disabled:opacity-40"
+            >
+              ? Ajuda
+            </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Hidden tile images */}
+      {/* Hidden images */}
       <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
       <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
       <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
 
-      <AnimatePresence>
-        {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
-        {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
-        {levelsError.open && <LevelsErrorModal indexes={levelsError.indexes} onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })} onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }} />}
-      </AnimatePresence>
+      {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
+      {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
+      {levelsError.open && (
+        <LevelsErrorModal
+          indexes={levelsError.indexes}
+          onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })}
+          onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
+        />
+      )}
     </>
   )
 }

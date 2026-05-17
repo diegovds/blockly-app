@@ -4,10 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import toast from 'react-hot-toast'
 
 type FormData = { email: string; password: string }
@@ -26,7 +22,7 @@ export default function LoginForm() {
         body: JSON.stringify(data),
       })
       if (!res.ok) throw new Error((await res.json()).message)
-      toast.success('Login realizado com sucesso!')
+      toast.success('Acesso liberado.')
       router.push('/dashboard')
       router.refresh()
     } catch (err: any) {
@@ -37,33 +33,63 @@ export default function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl text-center">Entrar</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1">
-            <Label htmlFor="email">E-mail</Label>
-            <Input id="email" type="email" {...register('email', { required: 'E-mail obrigatório' })} />
-            {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="password">Senha</Label>
-            <Input id="password" type="password" {...register('password', { required: 'Senha obrigatória' })} />
-            {errors.password && <p className="text-destructive text-xs">{errors.password.message}</p>}
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Entrando...' : 'Entrar'}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Não tem conta?{' '}
-            <Link href="/register" className="text-primary hover:underline">
-              Cadastre-se
-            </Link>
-          </p>
-        </form>
-      </CardContent>
-    </Card>
+    <div className="panel w-full max-w-md animate-fade-up">
+      {/* Header */}
+      <div className="mb-8">
+        <p className="tag-mono mb-2">// acesso ao sistema</p>
+        <h1 className="font-display font-bold text-2xl">Entrar</h1>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div className="space-y-1.5">
+          <label className="font-mono text-xs text-muted-foreground tracking-wider uppercase">
+            e-mail
+          </label>
+          <input
+            type="email"
+            className="input-field"
+            placeholder="seu@email.com"
+            {...register('email', { required: 'E-mail obrigatório' })}
+          />
+          {errors.email && (
+            <p className="font-mono text-xs text-destructive">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="font-mono text-xs text-muted-foreground tracking-wider uppercase">
+            senha
+          </label>
+          <input
+            type="password"
+            className="input-field"
+            placeholder="••••••••"
+            {...register('password', { required: 'Senha obrigatória' })}
+          />
+          {errors.password && (
+            <p className="font-mono text-xs text-destructive">{errors.password.message}</p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="glow-btn w-full rounded border border-primary/50 bg-primary/10 py-2.5 font-semibold text-primary hover:bg-primary/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+        >
+          {loading ? (
+            <span className="font-mono text-sm">autenticando...</span>
+          ) : (
+            'Entrar'
+          )}
+        </button>
+
+        <p className="text-center text-sm text-muted-foreground">
+          Não tem conta?{' '}
+          <Link href="/register" className="text-primary hover:underline font-medium">
+            Cadastre-se
+          </Link>
+        </p>
+      </form>
+    </div>
   )
 }

@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { Input } from './ui/input'
 import { Search } from 'lucide-react'
 
 export default function NavSearch() {
@@ -16,12 +15,12 @@ export default function NavSearch() {
 
   return (
     <form onSubmit={handleSubmit} className="relative">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-      <Input
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+      <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Buscar jogos..."
-        className="pl-9"
+        placeholder="buscar labirintos..."
+        className="w-full input-field pl-9 py-1.5 text-sm font-mono"
       />
     </form>
   )

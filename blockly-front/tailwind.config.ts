@@ -4,11 +4,7 @@ const config: Config = {
   darkMode: ['class'],
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    container: {
-      center: true,
-      padding: '1rem',
-      screens: { '2xl': '1400px' },
-    },
+    container: { center: true, padding: '1.5rem', screens: { '2xl': '1400px' } },
     extend: {
       colors: {
         border: 'hsl(var(--border))',
@@ -47,7 +43,27 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        outfit: ['Outfit', 'sans-serif'],
+        display: ['Exo 2', 'sans-serif'],
+        mono: ['Fira Code', 'monospace'],
+        sans: ['Exo 2', 'sans-serif'],
+      },
+      keyframes: {
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(16px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 8px hsl(var(--primary) / 0.3)' },
+          '50%': { boxShadow: '0 0 24px hsl(var(--primary) / 0.6)' },
+        },
+        scanline: {
+          '0%': { transform: 'translateY(-100%)' },
+          '100%': { transform: 'translateY(100vh)' },
+        },
+      },
+      animation: {
+        'fade-up': 'fade-up 0.4s ease-out both',
+        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
       },
     },
   },
