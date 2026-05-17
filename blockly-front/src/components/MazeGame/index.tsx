@@ -1,9 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Script from 'next/script'
 import Link from 'next/link'
-import { FiPlay, FiRotateCcw, FiArrowLeft, FiCheckCircle, FiXCircle, FiAward } from 'react-icons/fi'
+import Script from 'next/script'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FiArrowLeft, FiAward, FiCheckCircle, FiPlay, FiRotateCcw, FiXCircle } from 'react-icons/fi'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -179,12 +179,33 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     const { tiles, bg } = imgs.current
     if (!ctx || !tiles) return
 
-    // Dark fill prevents transparent-canvas white bleed-through
-    ctx.fillStyle = 'hsl(120,35%,4%)'
-    ctx.fillRect(0, 0, W, H)
+    if (bg) {
+      // Background image loaded — draw normally
+      ctx.drawImage(bg, 0, 0, W, H)
+    } else {
+      // Default background: sandy base + subtle checker pattern
+      ctx.fillStyle = 'hsl(42,28%,88%)'
+      ctx.fillRect(0, 0, W, H)
 
-    // Background image at full opacity
-    if (bg) ctx.drawImage(bg, 0, 0, W, H)
+      const cell = SQ
+      for (let cy = 0; cy < rows; cy++) {
+        for (let cx2 = 0; cx2 < cols; cx2++) {
+          if ((cx2 + cy) % 2 === 0) {
+            ctx.fillStyle = 'rgba(14,22,38,0.04)'
+            ctx.fillRect(cx2 * cell, cy * cell, cell, cell)
+          }
+        }
+      }
+
+      // Subtle "no image" label in center
+      ctx.save()
+      ctx.font = '500 12px var(--font-mono, monospace)'
+      ctx.fillStyle = 'rgba(14,22,38,0.22)'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('sem imagem de fundo', W / 2, H / 2)
+      ctx.restore()
+    }
 
     // Draw only non-empty tiles (0 = wall/empty → let background image show through)
     for (let y = 0; y < rows; y++) {
