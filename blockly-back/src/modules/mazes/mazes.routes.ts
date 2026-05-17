@@ -32,7 +32,7 @@ export async function mazesRoutes(instance: FastifyInstance) {
       schema: {
         tags: ['Mazes'],
         security: [],
-        summary: 'Buscar labirintos por nome',
+        summary: 'Buscar labirintos por nome ou código',
         querystring: searchQuerySchema,
         response: { 200: z.array(mazeListItemSchema) },
       },

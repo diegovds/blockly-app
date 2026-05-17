@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike } from 'drizzle-orm'
+import { and, desc, eq, ilike, or } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { mazes } from '../../db/schema/index.js'
 
@@ -11,7 +11,7 @@ export async function findAll() {
 
 export async function search(query: string) {
   return db.query.mazes.findMany({
-    where: ilike(mazes.name, `%${query}%`),
+    where: or(ilike(mazes.name, `%${query}%`), ilike(mazes.code, `%${query}%`)),
     orderBy: desc(mazes.createdAt),
     with: { user: { columns: { name: true } } },
   })

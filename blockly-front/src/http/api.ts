@@ -468,7 +468,7 @@ export const getGetMazesSearchUrl = (params: GetMazesSearchParams,) => {
 }
 
 /**
- * @summary Buscar labirintos por nome
+ * @summary Buscar labirintos por nome ou código
  */
 export const getMazesSearch = async (params: GetMazesSearchParams, options?: RequestInit): Promise<GetMazesSearch200Item[]> => {
 
