@@ -19,6 +19,7 @@ type Props = {
 export default function MazeCard({ maze, onDelete, index = 0 }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const delay = `${index * 60}ms`
+  const authorName = maze.user?.name ?? 'criador desconhecido'
 
   return (
     <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
@@ -51,7 +52,7 @@ export default function MazeCard({ maze, onDelete, index = 0 }: Props) {
           <span>{maze.executions} jogadas</span>
         </div>
         <div className="text-[11px] text-ink-3">
-          por <span className="text-ink-2">comunidade</span>
+          por <span className="text-ink-2">{authorName}</span>
         </div>
 
         <div className="mt-1 flex gap-2">

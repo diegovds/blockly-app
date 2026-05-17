@@ -135,6 +135,10 @@ export type PostUsersLogin401 = {
   message: string;
 };
 
+export type GetMazes200ItemUser = {
+  name: string;
+};
+
 export type GetMazes200Item = {
   id: string;
   name: string;
@@ -143,6 +147,7 @@ export type GetMazes200Item = {
   code: string;
   executions: number;
   createdAt: string;
+  user: GetMazes200ItemUser;
 };
 
 export type PostMazes201User = {
@@ -174,6 +179,10 @@ export type GetMazesSearchParams = {
 q: string;
 };
 
+export type GetMazesSearch200ItemUser = {
+  name: string;
+};
+
 export type GetMazesSearch200Item = {
   id: string;
   name: string;
@@ -182,6 +191,7 @@ export type GetMazesSearch200Item = {
   code: string;
   executions: number;
   createdAt: string;
+  user: GetMazesSearch200ItemUser;
 };
 
 export type GetMazesId200User = {

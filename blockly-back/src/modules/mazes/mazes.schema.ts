@@ -22,6 +22,7 @@ export const mazeListItemSchema = z.object({
   code: z.string(),
   executions: z.number(),
   createdAt: z.date(),
+  user: z.object({ name: z.string() }),
 })
 
 export const mazeIdParamSchema = z.object({

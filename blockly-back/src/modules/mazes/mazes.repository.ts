@@ -3,15 +3,18 @@ import { db } from '../../db/client.js'
 import { mazes } from '../../db/schema/index.js'
 
 export async function findAll() {
-  return db.select().from(mazes).orderBy(desc(mazes.createdAt))
+  return db.query.mazes.findMany({
+    orderBy: desc(mazes.createdAt),
+    with: { user: { columns: { name: true } } },
+  })
 }
 
 export async function search(query: string) {
-  return db
-    .select()
-    .from(mazes)
-    .where(ilike(mazes.name, `%${query}%`))
-    .orderBy(desc(mazes.createdAt))
+  return db.query.mazes.findMany({
+    where: ilike(mazes.name, `%${query}%`),
+    orderBy: desc(mazes.createdAt),
+    with: { user: { columns: { name: true } } },
+  })
 }
 
 export async function findById(id: string) {

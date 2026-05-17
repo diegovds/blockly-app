@@ -1,28 +1,18 @@
-export type Maze = {
-  id: string
-  name: string
-  image: string
-  imageUrl: string
-  code: string
-  executions: number
-  createdAt: string
-  updatedAt?: string
+import type {
+  GetMazes200Item,
+  GetMazesSearch200Item,
+  GetMazesId200,
+  GetUsers200,
+  GetUsers200MazesItem,
+} from '@/http/api'
+
+export type Maze = (GetMazes200Item | GetMazesSearch200Item | GetUsers200MazesItem) & {
+  user?: GetMazesId200['user']
 }
 
-export type FullMaze = Maze & {
-  levels: unknown
-  userId: string
-  user?: { name: string }
-}
+export type FullMaze = GetMazesId200
 
-export type User = {
-  id: string
-  name: string
-  email: string
-  createdAt: string
-  updatedAt: string
-  mazes: Maze[]
-}
+export type User = GetUsers200
 
 export type Session = {
   user: User
