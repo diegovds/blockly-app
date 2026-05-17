@@ -30,11 +30,9 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 - **Skeleton**: sempre implemente skeleton onde dados estão sendo carregados no `client`. Regras obrigatórias:
   - **Espelhe a estrutura real**: o skeleton deve replicar o layout interno do componente — placeholders para cada bloco de conteúdo (título, endereço, preço, etc.) com alturas e proporções equivalentes às do dado real. Nunca use um `div` vazio com altura fixa arbitrária.
   - **Chrome estático sempre visível**: cabeçalhos, títulos de página e elementos que não dependem de dados da API devem ser renderizados normalmente durante o carregamento — nunca esqueletizados. O skeleton cobre apenas a seção de dados dinâmicos.
-  - **`animate-pulse` no container raiz**: aplique a classe uma única vez no elemento que envolve todos os placeholders, nunca em cada elemento filho individualmente.
-  - **`bg-surface-2`** para todos os blocos placeholder, sem exceção.
   - **Suspense fallback consistente**: quando a page usa `<Suspense>`, o `fallback` deve seguir as mesmas regras acima — header estático real + skeleton só nos dados.
 - **Server Components por padrão**: marque `'use client'` apenas onde há `useState`, `useEffect`, hooks de navegação ou event handlers no próprio componente.
-- **Componentes existentes primeiro**: sempre use os primitivos de `src/components/` (`Btn`, `Pill`, `Tag`, `Field`, `Avatar`, `Icon`, etc.) antes de criar HTML inline.
+- **Componentes existentes primeiro**: sempre use os primitivos de `src/components/` antes de criar HTML inline.
 - **Tokens via CSS custom properties**: use classes Tailwind (`bg-accent`, `text-ink-3`, etc.) geradas pelo `@theme inline` em `globals.css`. Evite hardcode de cores hex no TSX.
 - **`next/image`** no lugar de `<ImageSlot>` quando houver imagem real; `<ImageSlot>` é apenas placeholder de desenvolvimento.
 - **Ícones**: use `<Icon name="..." />` de `src/components/ui/icon.tsx` (wrapper lucide-react). Os nomes mapeiam diretamente do protótipo.
