@@ -54,6 +54,14 @@ export default function Navbar({ session }: Props) {
                 {item.label}
               </Link>
             ))}
+            {session && (
+              <Link
+                href="/logout"
+                className="rounded-lg px-3.5 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+              >
+                Sair
+              </Link>
+            )}
           </nav>
 
           {/* Desktop avatar */}
