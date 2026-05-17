@@ -41,13 +41,40 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <Toaster
-          position="top-right"
+          position="bottom-right"
+          gutter={8}
           toastOptions={{
+            duration: 3500,
             style: {
-              background: 'hsl(var(--card))',
-              color: 'hsl(var(--foreground))',
-              border: '1px solid hsl(var(--border))',
-              fontFamily: 'var(--font-ui)',
+              background: 'hsl(var(--ink))',
+              color: 'rgba(255,255,255,0.88)',
+              border: '1px solid rgba(255,255,255,0.09)',
+              borderRadius: '10px',
+              padding: '10px 14px',
+              fontSize: '12px',
+              fontFamily: 'var(--font-mono, monospace)',
+              fontWeight: 500,
+              letterSpacing: '0.01em',
+              boxShadow: '0 2px 0 rgba(0,0,0,0.25), 0 16px 40px -8px rgba(0,0,0,0.45)',
+              maxWidth: '340px',
+            },
+            success: {
+              iconTheme: {
+                primary: 'hsl(var(--cat-loops))',
+                secondary: 'hsl(var(--ink))',
+              },
+              style: {
+                borderLeft: '3px solid hsl(var(--cat-loops))',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: 'hsl(var(--cat-danger))',
+                secondary: 'hsl(var(--ink))',
+              },
+              style: {
+                borderLeft: '3px solid hsl(var(--cat-danger))',
+              },
             },
           }}
         />
