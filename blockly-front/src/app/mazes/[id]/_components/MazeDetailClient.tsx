@@ -14,8 +14,11 @@ dayjs.locale('pt-br')
 
 type Props = { maze: FullMaze }
 
+const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
+
 export default function MazeDetailClient({ maze }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
+  const [imgError, setImgError] = useState(false)
   const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
   const levelCount = Math.max(levels.length, 1)
 
@@ -53,20 +56,29 @@ export default function MazeDetailClient({ maze }: Props) {
               className="relative flex max-w-full items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface"
               title="Clique para jogar"
             >
-            {!imgLoaded && (
+            {!imgLoaded && !imgError && (
               <div className="absolute inset-0 z-10 grid min-h-[240px] min-w-[320px] place-items-center bg-surface">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
               </div>
             )}
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={maze.previewUrl ?? maze.imageUrl}
-              alt={maze.name}
-              className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-              onLoad={() => setImgLoaded(true)}
-              onError={() => setImgLoaded(true)}
-            />
+            {imgError ? (
+              <div
+                className="flex items-center justify-center"
+                style={{ width: 700, height: 600, maxHeight: 560, maxWidth: '100%', background: CHECKER }}
+              >
+                <span className="font-mono text-xs text-ink/30">sem imagem de fundo</span>
+              </div>
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={maze.previewUrl ?? maze.imageUrl}
+                alt={maze.name}
+                className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                onLoad={() => setImgLoaded(true)}
+                onError={() => { setImgLoaded(true); setImgError(true) }}
+              />
+            )}
 
             </button>
           </div>

@@ -16,8 +16,11 @@ type Props = {
   authorName?: string
 }
 
+const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
+
 export default function MazeCard({ maze, onDelete, index = 0, authorName: authorNameProp }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
+  const [imgError, setImgError] = useState(false)
   const delay = `${index * 60}ms`
   const authorName = authorNameProp ?? maze.user?.name ?? 'criador desconhecido'
   const levelCount = getLevelCount(maze)
@@ -25,21 +28,30 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
   return (
     <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
       <div className="relative overflow-hidden bg-[#d8d2bf]" style={{ aspectRatio: '4 / 3' }}>
-        {!imgLoaded && (
+        {!imgLoaded && !imgError && (
           <div className="absolute inset-0 grid place-items-center">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
           </div>
         )}
-        <Image
-          src={maze.previewUrl ?? maze.imageUrl}
-          alt={maze.name}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"
-          className={`object-cover transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-          onLoad={() => setImgLoaded(true)}
-          onError={() => setImgLoaded(true)}
-          unoptimized
-        />
+        {imgError ? (
+          <div
+            className="absolute inset-0 flex items-center justify-center"
+            style={{ background: CHECKER }}
+          >
+            <span className="font-mono text-[10px] text-ink/30">sem imagem</span>
+          </div>
+        ) : (
+          <Image
+            src={maze.previewUrl ?? maze.imageUrl}
+            alt={maze.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"
+            className={`object-cover transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => { setImgLoaded(true); setImgError(true) }}
+            unoptimized
+          />
+        )}
         <span className="absolute left-2 top-2 rounded bg-blockly-funcs px-2 py-1 font-mono text-[10px] font-semibold tracking-widest text-white shadow-[0_1px_0_rgb(0_0_0_/_0.18)]">
           #{maze.code}
         </span>
