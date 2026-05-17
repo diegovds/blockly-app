@@ -96,6 +96,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
   const [interpreterReady, setInterpreterReady] = useState(false)
   const [interpreterError, setInterpreterError] = useState(false)
   const [imagesLoaded, setImagesLoaded] = useState(false)
+  const [generatedCode, setGeneratedCode] = useState('')
 
   // DOM refs
   const bgRef = useRef<HTMLCanvasElement>(null)
@@ -241,7 +242,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
         {
           type: 'maze_move',
           json: { type: 'maze_move', message0: 'mover para frente', previousStatement: null, nextStatement: null, colour: 290 },
-          gen: (b) => `moveForward('${b.id}');\n`,
+          gen: () => `moveForward();\n`,
         },
         {
           type: 'maze_turn',
@@ -250,7 +251,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
             args0: [{ type: 'field_dropdown', name: 'DIR', options: [['⬅ esquerda', 'L'], ['direita ➡', 'R']] }],
             previousStatement: null, nextStatement: null, colour: 290,
           },
-          gen: (b) => b.getFieldValue('DIR') === 'L' ? `turnLeft('${b.id}');\n` : `turnRight('${b.id}');\n`,
+          gen: (b) => b.getFieldValue('DIR') === 'L' ? `turnLeft();\n` : `turnRight();\n`,
         },
         {
           type: 'maze_if',
@@ -262,7 +263,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
           },
           gen: (b, g) => {
             const fn = b.getFieldValue('DIR') === 'F' ? 'isPathForward' : b.getFieldValue('DIR') === 'L' ? 'isPathLeft' : 'isPathRight'
-            return `if (${fn}('${b.id}')) {\n${g.statementToCode(b, 'DO')}}\n`
+            return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}}\n`
           },
         },
         {
@@ -276,7 +277,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
           },
           gen: (b, g) => {
             const fn = b.getFieldValue('DIR') === 'F' ? 'isPathForward' : b.getFieldValue('DIR') === 'L' ? 'isPathLeft' : 'isPathRight'
-            return `if (${fn}('${b.id}')) {\n${g.statementToCode(b, 'DO')}} else {\n${g.statementToCode(b, 'ELSE')}}\n`
+            return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}} else {\n${g.statementToCode(b, 'ELSE')}}\n`
           },
         },
         {
@@ -412,7 +413,11 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     drawFg(startPos.x, startPos.y, startDir)
   }, [startPos, startDir, drawFg])
 
-  const handleReset = useCallback(() => { setStatus('idle'); resetPegman() }, [resetPegman])
+  const handleReset = useCallback(() => {
+    setStatus('idle')
+    setGeneratedCode('')
+    resetPegman()
+  }, [resetPegman])
 
   const handleRun = useCallback(() => {
     const ws = workspaceRef.current
@@ -422,6 +427,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     const code = gen.workspaceToCode(ws)
     if (!code.trim()) return
 
+    setGeneratedCode(code.trim())
     setStatus('running')
     resetPegman()
 
@@ -491,6 +497,7 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     if (levelIdx + 1 >= levels.length) { setStatus('complete'); return }
     setLevelIdx(i => i + 1)
     setStatus('idle')
+    setGeneratedCode('')
     workspaceRef.current?.clear()
   }, [levelIdx, levels.length])
 
@@ -566,11 +573,27 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
 
               {/* Overlays */}
               {status === 'success' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/80 rounded-sm">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 rounded-sm p-5">
                   <FiCheckCircle className="w-12 h-12 text-primary" style={{ filter: 'drop-shadow(0 0 16px hsl(142 76% 42% / 0.8))' }} />
-                  <p className="font-display font-bold text-xl text-primary text-glow">
+                  <p className="font-display font-bold text-xl text-primary text-glow text-center">
                     {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
                   </p>
+                  {generatedCode && (
+                    <div className="w-full max-w-[min(92%,460px)] overflow-hidden rounded border border-primary/35 bg-background/95 text-left shadow-[0_0_24px_hsl(142_76%_42%_/_0.16)]">
+                      <div className="flex items-center justify-between border-b border-primary/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest">
+                        <span className="text-primary">JavaScript gerado</span>
+                        <span className="text-muted-foreground">{generatedCode.split('\n').length} linhas</span>
+                      </div>
+                      <div className="max-h-36 overflow-auto p-3 font-mono text-[11px] leading-relaxed">
+                        {generatedCode.split('\n').map((line, index) => (
+                          <div key={`${index}-${line}`} className="grid grid-cols-[2ch_1fr] gap-3">
+                            <span className="select-none text-right text-primary/45">{index + 1}</span>
+                            <code className="whitespace-pre-wrap break-words text-foreground">{line || ' '}</code>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <button onClick={handleNextLevel} className="glow-btn rounded border border-primary/60 bg-primary/15 px-6 py-2 font-semibold text-primary hover:bg-primary/25 transition-all">
                     {levelIdx + 1 < levels.length ? 'Próximo nível →' : '🏆 Voltar'}
                   </button>
