@@ -217,9 +217,32 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
     if (marker) {
       ctx.drawImage(marker, 0, 0, 20, 34, finishPos.x * SQ + 15, finishPos.y * SQ - 8, 20, 34)
     }
+    // Draw pegman at position (original orientation, sprite handles its own facing)
     if (pImg) {
       ctx.drawImage(pImg, 0, 0, PEGMAN_FRAME_W, PEGMAN_FRAME_H, px * SQ + 1, py * SQ - 7, PEGMAN_FRAME_W, PEGMAN_FRAME_H)
     }
+
+    // Direction indicator: yellow triangle pointing where pegman will move next
+    // d=0 N, d=1 E, d=2 S, d=3 W
+    const cx = px * SQ + SQ / 2
+    const cy = py * SQ + SQ / 2
+    const R = 20 // distance from center to arrow tip
+    const B = 11  // half-width of arrow base
+
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(pd * Math.PI / 2)
+    ctx.beginPath()
+    ctx.moveTo(0, -(R + B))
+    ctx.lineTo(-B, -R + B)
+    ctx.lineTo(B, -R + B)
+    ctx.closePath()
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.95)'
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'
+    ctx.lineWidth = 2.5
+    ctx.fill()
+    ctx.stroke()
+    ctx.restore()
   }, [W, H, finishPos])
 
   // Redraw when images load or level changes
@@ -497,11 +520,16 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       if (s.x === finishPos.x && s.y === finishPos.y) { outcome = 'success'; log.push({ t: 'done' }) }
     } catch { /* fail already logged */ }
 
-    // Animate log
+    // Cap animation to avoid blocking UI for long loops
+    const MAX_ANIM = 150
+    const animLog = log.length > MAX_ANIM
+      ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
+      : log
+
     const DELAY = 220
     let curX = startPos.x, curY = startPos.y, curD = startDir
 
-    log.forEach((entry, i) => {
+    animLog.forEach((entry, i) => {
       timers.current.push(setTimeout(() => {
         if (entry.t === 'move') { curX = entry.x; curY = entry.y; curD = entry.d; drawFg(curX, curY, curD) }
         else if (entry.t === 'turn') { curD = entry.d; drawFg(curX, curY, curD) }
@@ -510,8 +538,8 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
       }, i * DELAY))
     })
 
-    if (outcome === 'fail' && !log.find(e => e.t === 'fail' || e.t === 'done')) {
-      timers.current.push(setTimeout(() => setStatus('fail'), log.length * DELAY + 300))
+    if (outcome === 'fail' && !animLog.find(e => e.t === 'fail' || e.t === 'done')) {
+      timers.current.push(setTimeout(() => setStatus('fail'), animLog.length * DELAY + 300))
     }
   }, [status, interpreterReady, startPos, startDir, finishPos, rows, cols, level, resetPegman, drawFg])
 
@@ -589,11 +617,11 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
           </div>
           <div className="ml-auto flex items-center gap-2 shrink-0">
             <button
-              disabled={busy}
               onClick={handleReset}
-              className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/65 transition-all hover:border-white/35 hover:text-white disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/65 transition-all hover:border-white/35 hover:text-white"
+              title={busy ? 'Parar execução' : 'Resetar'}
             >
-              <FiRotateCcw className="w-3 h-3" /> Resetar
+              <FiRotateCcw className="w-3 h-3" /> {busy ? 'Parar' : 'Resetar'}
             </button>
             <button
               disabled={!canRun}
