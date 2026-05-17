@@ -1,19 +1,34 @@
 'use client'
 
-import { useState } from 'react'
-import { User, Maze } from '@/types'
-import MazeCard from '@/components/MazeCard'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import dayjs from 'dayjs'
+import 'dayjs/locale/pt-br'
 import toast from 'react-hot-toast'
+import MazeCard from '@/components/MazeCard'
+import { Icon } from '@/components/ui/icon'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Maze, User } from '@/types'
 
-type Props = { user: User; token: string }
+dayjs.locale('pt-br')
 
-export default function DashboardClient({ user, token }: Props) {
+type Props = { user: User }
+
+export default function DashboardClient({ user }: Props) {
   const [mazes, setMazes] = useState<Maze[]>(user.mazes)
   const [toDelete, setToDelete] = useState<Maze | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  const totalExecutions = useMemo(
+    () => mazes.reduce((total, maze) => total + maze.executions, 0),
+    [mazes],
+  )
+  const totalLevels = useMemo(
+    () => mazes.reduce((total, maze) => total + getLevelCount(maze), 0),
+    [mazes],
+  )
+  const lastMazeDate = mazes[0]?.createdAt ? dayjs(mazes[0].createdAt).format('DD/MM') : '--'
 
   const confirmDelete = async () => {
     if (!toDelete) return
@@ -21,8 +36,8 @@ export default function DashboardClient({ user, token }: Props) {
     try {
       const res = await fetch(`/api/mazes/${toDelete.id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      setMazes((prev) => prev.filter((m) => m.id !== toDelete.id))
-      toast.success('Jogo excluído.')
+      setMazes((prev) => prev.filter((maze) => maze.id !== toDelete.id))
+      toast.success('Jogo excluido.')
     } catch {
       toast.error('Erro ao excluir o jogo.')
     } finally {
@@ -32,53 +47,120 @@ export default function DashboardClient({ user, token }: Props) {
   }
 
   return (
-    <>
-      {/* Header */}
-      <div className="mb-8 animate-fade-up flex items-end justify-between gap-4">
+    <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
+      <section className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="tag-mono mb-1">// dashboard</p>
-          <h1 className="font-display font-bold text-2xl">{user.name}</h1>
-          <p className="text-sm text-muted-foreground mt-0.5 font-mono">
-            {mazes.length} {mazes.length === 1 ? 'jogo criado' : 'jogos criados'}
+          <div className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
+            // {user.name}
+          </div>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink">Meus jogos</h1>
+          <p className="mt-1 text-[13px] text-ink-3">
+            {mazes.length} {mazes.length === 1 ? 'jogo publicado' : 'jogos publicados'} ·{' '}
+            {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'} no total
           </p>
         </div>
+
         <Link
           href="/mazes/create"
-          className="glow-btn inline-flex items-center gap-2 rounded border border-primary/50 bg-primary/10 px-5 py-2 text-sm font-semibold text-primary hover:bg-primary/20 transition-all"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
         >
-          ▣ Novo jogo
+          <Icon name="plus" className="h-4 w-4" />
+          Novo jogo
         </Link>
-      </div>
+      </section>
 
-      {mazes.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 py-24 text-center animate-fade-up-1">
-          <p className="text-muted-foreground">Você ainda não criou nenhum jogo.</p>
-          <p className="tag-mono text-[11px]">// comece agora</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {mazes.map((maze, i) => (
-            <MazeCard key={maze.id} maze={maze} index={i} onDelete={() => setToDelete(maze)} />
-          ))}
-        </div>
-      )}
+      <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="jogos" value={mazes.length} color="motion" />
+        <Stat label="jogadas totais" value={totalExecutions} color="loops" />
+        <Stat label="niveis criados" value={totalLevels} color="funcs" />
+        <Stat label="ultimo jogo" value={lastMazeDate} color="vars" />
+      </section>
+
+      <section>
+        {mazes.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+            <h2 className="font-display text-lg font-semibold text-ink">Voce ainda nao criou nenhum jogo.</h2>
+            <p className="mt-1 text-sm text-ink-3">Comece criando um labirinto para publicar na comunidade.</p>
+            <Link
+              href="/mazes/create"
+              className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-semibold text-white"
+            >
+              <Icon name="plus" className="h-4 w-4" />
+              Criar jogo
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+            {mazes.map((maze, index) => (
+              <MazeCard
+                key={maze.id}
+                maze={maze}
+                index={index}
+                authorName={user.name}
+                onDelete={() => setToDelete(maze)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       <Dialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
-        <DialogContent className="border-destructive/30 bg-card">
+        <DialogContent className="border-blockly-danger/30 bg-surface">
           <DialogHeader>
-            <DialogTitle className="font-display">Excluir jogo</DialogTitle>
-            <DialogDescription className="font-mono text-xs">
-              Confirma exclusão de <span className="text-foreground font-medium">{toDelete?.name}</span>? Ação irreversível.
+            <DialogTitle className="font-display text-ink">Excluir jogo</DialogTitle>
+            <DialogDescription className="text-sm text-ink-3">
+              Confirma exclusao de <span className="font-medium text-ink">{toDelete?.name}</span>?
+              Essa acao nao pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex justify-end gap-3 mt-2">
-            <Button variant="outline" onClick={() => setToDelete(null)}>Cancelar</Button>
+          <div className="mt-2 flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setToDelete(null)}>
+              Cancelar
+            </Button>
             <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
               {deleting ? 'Excluindo...' : 'Excluir'}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </main>
   )
+}
+
+function Stat({
+  label,
+  value,
+  color,
+}: {
+  label: string
+  value: string | number
+  color: 'motion' | 'loops' | 'funcs' | 'vars'
+}) {
+  const borderColor = {
+    motion: 'border-t-blockly-motion',
+    loops: 'border-t-blockly-loops',
+    funcs: 'border-t-blockly-funcs',
+    vars: 'border-t-blockly-vars',
+  }[color]
+
+  return (
+    <div className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}>
+      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">{label}</div>
+      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">{value}</div>
+    </div>
+  )
+}
+
+function getLevelCount(maze: Maze) {
+  const levels = 'levels' in maze ? maze.levels : undefined
+  if (Array.isArray(levels)) return levels.length
+  if (typeof levels === 'string') {
+    try {
+      const parsed = JSON.parse(levels)
+      return Array.isArray(parsed) ? parsed.length : 0
+    } catch {
+      return 0
+    }
+  }
+  return 0
 }

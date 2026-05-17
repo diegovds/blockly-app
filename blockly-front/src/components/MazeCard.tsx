@@ -1,12 +1,11 @@
 'use client'
 
+import { Maze } from '@/types'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Icon } from '@/components/ui/icon'
-import { Maze } from '@/types'
 
 dayjs.locale('pt-br')
 
@@ -14,12 +13,14 @@ type Props = {
   maze: Maze
   onDelete?: () => void
   index?: number
+  authorName?: string
 }
 
-export default function MazeCard({ maze, onDelete, index = 0 }: Props) {
+export default function MazeCard({ maze, onDelete, index = 0, authorName: authorNameProp }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const delay = `${index * 60}ms`
-  const authorName = maze.user?.name ?? 'criador desconhecido'
+  const authorName = authorNameProp ?? maze.user?.name ?? 'criador desconhecido'
+  const levelCount = getLevelCount(maze)
 
   return (
     <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
@@ -45,34 +46,52 @@ export default function MazeCard({ maze, onDelete, index = 0 }: Props) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3.5">
-        <h3 className="font-display text-[15px] font-semibold leading-tight text-ink">{maze.name}</h3>
+        <h3 className="line-clamp-2 min-h-[36px] font-display text-[15px] font-semibold leading-tight text-ink">
+          {maze.name}
+        </h3>
         <div className="flex items-center gap-2 text-[11px] text-ink-3">
-          <span>{dayjs(maze.createdAt).format('DD/MM/YYYY')}</span>
+          <span>{levelCount} {levelCount === 1 ? 'nivel' : 'niveis'}</span>
           <span className="h-1 w-1 rounded-full bg-border" />
           <span>{maze.executions} jogadas</span>
         </div>
         <div className="text-[11px] text-ink-3">
           por <span className="text-ink-2">{authorName}</span>
         </div>
+        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          {dayjs(maze.createdAt).format('DD/MM/YYYY')}
+        </div>
 
         <div className="mt-1 flex gap-2">
           <Link
             href={`/mazes/${maze.id}`}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-blockly-motion px-3 text-xs font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
+            className="inline-flex h-8 w-full items-center justify-center rounded-md border border-blockly-motion px-3 text-xs font-semibold text-blockly-motion transition hover:bg-blockly-motion/10"
           >
-            <Icon name="play" size={13} />
-            Jogar
+            Detalhes
           </Link>
           {onDelete && (
             <button
               onClick={onDelete}
-              className="inline-flex h-8 items-center justify-center rounded-md border border-blockly-danger px-3 text-xs font-semibold text-blockly-danger transition hover:bg-blockly-danger/10"
+              className="inline-flex h-8 w-full items-center justify-center rounded-md border border-blockly-danger px-3 text-xs font-semibold text-blockly-danger transition hover:bg-blockly-danger/10"
             >
-              <Icon name="trash" size={13} />
+              Excluir
             </button>
           )}
         </div>
       </div>
     </article>
   )
+}
+
+function getLevelCount(maze: Maze) {
+  const levels = 'levels' in maze ? maze.levels : undefined
+  if (Array.isArray(levels)) return levels.length
+  if (typeof levels === 'string') {
+    try {
+      const parsed = JSON.parse(levels)
+      return Array.isArray(parsed) ? parsed.length : 0
+    } catch {
+      return 0
+    }
+  }
+  return 0
 }

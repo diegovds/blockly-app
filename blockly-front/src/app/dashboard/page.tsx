@@ -9,5 +9,5 @@ export default async function Dashboard() {
   const session = await getSession()
   if (!session) redirect('/login')
 
-  return <DashboardClient user={session.user} token={session.token} />
+  return <DashboardClient user={session.user} />
 }
