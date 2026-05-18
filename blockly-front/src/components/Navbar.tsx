@@ -1,10 +1,11 @@
 'use client'
 
+import { BrandLogo } from '@/components/ui/logo-mark'
+import { useLogout } from '@/hooks/use-logout'
+import { Session } from '@/types'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { BrandLogo } from '@/components/ui/logo-mark'
-import { Session } from '@/types'
 import NavSearch from './NavSearch'
 
 type Props = { session: Session | null }
@@ -13,6 +14,7 @@ export default function Navbar({ session }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const active = getActive(pathname)
+  const { logout, isPending } = useLogout()
 
   const items = session
     ? [
@@ -55,12 +57,13 @@ export default function Navbar({ session }: Props) {
               </Link>
             ))}
             {session && (
-              <Link
-                href="/logout"
-                className="rounded-lg px-3.5 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+              <button
+                disabled={isPending}
+                onClick={logout}
+                className="rounded-lg px-3.5 py-2 text-sm font-medium cursor-pointer text-white/75 transition hover:bg-white/10 hover:text-white"
               >
                 Sair
-              </Link>
+              </button>
             )}
           </nav>
 
@@ -120,13 +123,13 @@ export default function Navbar({ session }: Props) {
               </Link>
             ))}
             {session && (
-              <Link
-                href="/logout"
-                onClick={() => setOpen(false)}
-                className="mt-1 rounded-lg px-4 py-3 text-sm font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+              <button
+                disabled={isPending}
+                onClick={() => { setOpen(false); logout() }}
+                className="mt-1 rounded-lg px-4 py-3 text-sm font-medium cursor-pointer text-white/50 transition hover:bg-white/10 hover:text-white"
               >
                 Sair
-              </Link>
+              </button>
             )}
           </nav>
         </div>
