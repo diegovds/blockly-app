@@ -1,14 +1,14 @@
 import type { FastifyInstance } from 'fastify'
+import { env } from '../../config/env.js'
+import { AppError } from '../../utils/app-error.js'
 import * as repository from './users.repository.js'
 import type {
   CreateUserInput,
   LoginInput,
   UpdateUserInput,
 } from './users.schema.js'
-import { AppError } from '../../utils/app-error.js'
-import { env } from '../../config/env.js'
 
-function withImageUrl(maze: { image: string; preview: string; [key: string]: unknown }) {
+function withImageUrl<T extends { image: string; preview: string }>(maze: T) {
   const base = `${env.BASE_URL}/uploads`
   return {
     ...maze,
