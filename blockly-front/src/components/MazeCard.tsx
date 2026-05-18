@@ -3,7 +3,8 @@
 import type {
   GetMazes200,
   GetMazesId200,
-  GetMazesSearch200,
+  GetMazesSearch200CodeDataItem,
+  GetMazesSearch200NameDataItem,
   GetUsers200MazesItem,
 } from '@/http/api'
 import dayjs from 'dayjs'
@@ -16,7 +17,8 @@ dayjs.locale('pt-br')
 
 type Maze = (
   GetMazes200['data'][number] |
-  GetMazesSearch200['data'][number] |
+  GetMazesSearch200CodeDataItem |
+  GetMazesSearch200NameDataItem |
   GetUsers200MazesItem
 ) & {
   user?: GetMazesId200['user']
