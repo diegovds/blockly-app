@@ -38,6 +38,53 @@ export async function countSearch(query: string) {
   return result[0]?.total ?? 0
 }
 
+export async function searchByCode(
+  query: string,
+  pagination: { limit: number; offset: number },
+) {
+  const code = query.trim().replace(/^#/, '')
+
+  return db.query.mazes.findMany({
+    where: ilike(mazes.code, `%${code}%`),
+    orderBy: desc(mazes.createdAt),
+    limit: pagination.limit,
+    offset: pagination.offset,
+    with: { user: { columns: { name: true } } },
+  })
+}
+
+export async function countSearchByCode(query: string) {
+  const code = query.trim().replace(/^#/, '')
+  const result = await db
+    .select({ total: count() })
+    .from(mazes)
+    .where(ilike(mazes.code, `%${code}%`))
+
+  return result[0]?.total ?? 0
+}
+
+export async function searchByName(
+  query: string,
+  pagination: { limit: number; offset: number },
+) {
+  return db.query.mazes.findMany({
+    where: ilike(mazes.name, `%${query}%`),
+    orderBy: desc(mazes.createdAt),
+    limit: pagination.limit,
+    offset: pagination.offset,
+    with: { user: { columns: { name: true } } },
+  })
+}
+
+export async function countSearchByName(query: string) {
+  const result = await db
+    .select({ total: count() })
+    .from(mazes)
+    .where(ilike(mazes.name, `%${query}%`))
+
+  return result[0]?.total ?? 0
+}
+
 export async function findById(id: string) {
   const result = await db.query.mazes.findFirst({
     where: eq(mazes.id, id),

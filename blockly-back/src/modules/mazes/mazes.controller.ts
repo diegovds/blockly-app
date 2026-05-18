@@ -32,6 +32,14 @@ type PaginationQuery = {
   limit: number
 }
 
+type SearchQuery = PaginationQuery & {
+  q: string
+  codePage?: number
+  namePage?: number
+  codeLimit?: number
+  nameLimit?: number
+}
+
 export async function listAll(
   request: FastifyRequest<{ Querystring: PaginationQuery }>,
   reply: FastifyReply,
@@ -41,7 +49,7 @@ export async function listAll(
 }
 
 export async function search(
-  request: FastifyRequest<{ Querystring: { q: string } & PaginationQuery }>,
+  request: FastifyRequest<{ Querystring: SearchQuery }>,
   reply: FastifyReply,
 ) {
   const mazes = await service.searchMazes(request.query.q, request.query)

@@ -9,6 +9,7 @@ import {
   paginatedMazesSchema,
   paginationQuerySchema,
   searchQuerySchema,
+  separatedSearchMazesSchema,
 } from './mazes.schema.js'
 
 export async function mazesRoutes(instance: FastifyInstance) {
@@ -36,7 +37,7 @@ export async function mazesRoutes(instance: FastifyInstance) {
         security: [],
         summary: 'Buscar labirintos por nome ou código',
         querystring: searchQuerySchema,
-        response: { 200: paginatedMazesSchema },
+        response: { 200: separatedSearchMazesSchema },
       },
     },
     controller.search,

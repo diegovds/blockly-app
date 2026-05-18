@@ -16,6 +16,13 @@ export type PaginationInput = {
   limit: number
 }
 
+export type SearchPaginationInput = PaginationInput & {
+  codePage?: number
+  namePage?: number
+  codeLimit?: number
+  nameLimit?: number
+}
+
 function pagination(input: PaginationInput) {
   return {
     limit: input.limit,
@@ -52,15 +59,32 @@ export async function listAll(input: PaginationInput) {
   }
 }
 
-export async function searchMazes(query: string, input: PaginationInput) {
-  const [result, total] = await Promise.all([
-    repository.search(query, pagination(input)),
-    repository.countSearch(query),
+export async function searchMazes(query: string, input: SearchPaginationInput) {
+  const codeInput = {
+    page: input.codePage ?? input.page,
+    limit: input.codeLimit ?? input.limit,
+  }
+  const nameInput = {
+    page: input.namePage ?? input.page,
+    limit: input.nameLimit ?? input.limit,
+  }
+
+  const [codeResult, codeTotal, nameResult, nameTotal] = await Promise.all([
+    repository.searchByCode(query, pagination(codeInput)),
+    repository.countSearchByCode(query),
+    repository.searchByName(query, pagination(nameInput)),
+    repository.countSearchByName(query),
   ])
 
   return {
-    data: result.map(withUrl),
-    meta: meta(input, total),
+    code: {
+      data: codeResult.map(withUrl),
+      meta: meta(codeInput, codeTotal),
+    },
+    name: {
+      data: nameResult.map(withUrl),
+      meta: meta(nameInput, nameTotal),
+    },
   }
 }
 

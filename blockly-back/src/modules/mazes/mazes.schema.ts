@@ -50,9 +50,18 @@ export const searchQuerySchema = z.object({
   q: z.string().min(1),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
+  codePage: z.coerce.number().int().min(1).optional(),
+  namePage: z.coerce.number().int().min(1).optional(),
+  codeLimit: z.coerce.number().int().min(1).max(100).optional(),
+  nameLimit: z.coerce.number().int().min(1).max(100).optional(),
 })
 
 export const paginatedMazesSchema = z.object({
   data: z.array(mazeListItemSchema),
   meta: paginationMetaSchema,
+})
+
+export const separatedSearchMazesSchema = z.object({
+  code: paginatedMazesSchema,
+  name: paginatedMazesSchema,
 })
