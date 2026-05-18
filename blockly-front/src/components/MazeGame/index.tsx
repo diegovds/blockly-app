@@ -443,6 +443,8 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
         .blocklyScrollbarBackground { fill: transparent !important; stroke: none !important; }
         .blocklyScrollbarHandle { fill: rgba(255,255,255,0.12) !important; }
         .blocklyScrollbarHandle:hover { fill: rgba(255,255,255,0.25) !important; }
+        .blocklyScrollbarVertical,
+        .blocklyScrollbarHorizontal { display: none !important; }
         .blocklyTreeIcon { display: none !important; }
         .blocklyToolboxDiv .blocklyTreeLabel { padding: 4px 8px !important; }
       `
