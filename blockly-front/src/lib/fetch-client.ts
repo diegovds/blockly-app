@@ -1,4 +1,4 @@
-import { getSession } from './auth'
+import { getAuthState } from '@/actions/get-auth-state'
 import { env } from './env'
 
 export class HttpError extends Error {
@@ -35,8 +35,7 @@ export const customFetch = async <T>(
   init?: RequestInit,
 ): Promise<T> => {
   const baseUrl = env.NEXT_PUBLIC_BACKEND_URL
-  const session = await getSession()
-  const token = session?.token
+  const { token } = await getAuthState()
 
   const url =
     typeof input === 'string'
@@ -51,7 +50,7 @@ export const customFetch = async <T>(
     Object.assign(headersObj, init.headers)
   }
 
-  if (init?.body) {
+  if (init?.body && !(init.body instanceof FormData)) {
     headersObj['Content-Type'] = 'application/json'
   }
 
