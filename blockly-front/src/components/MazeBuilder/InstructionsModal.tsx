@@ -74,7 +74,7 @@ export default function InstructionsModal({ onClose }: { onClose: () => void }) 
 
           {/* Nota */}
           <div className="mt-5 flex items-start gap-3 rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <span className="mt-px shrink-0 text-blockly-motion">
+            <span className="mt-px shrink-0" style={{ color: 'rgba(255,255,255,0.45)' }}>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
                 <path fillRule="evenodd" clipRule="evenodd" d="M8 1a7 7 0 100 14A7 7 0 008 1ZM7 5v2.5h2V5H7Zm0 4v4h2V9H7Z"/>
               </svg>
