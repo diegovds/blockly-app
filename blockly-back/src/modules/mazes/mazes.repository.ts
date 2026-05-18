@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, not, or } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { mazes } from '../../db/schema/index.js'
 
@@ -67,8 +67,9 @@ export async function searchByName(
   query: string,
   pagination: { limit: number; offset: number },
 ) {
+  const code = query.trim().replace(/^#/, '')
   return db.query.mazes.findMany({
-    where: ilike(mazes.name, `%${query}%`),
+    where: and(ilike(mazes.name, `%${query}%`), not(ilike(mazes.code, `%${code}%`))),
     orderBy: desc(mazes.createdAt),
     limit: pagination.limit,
     offset: pagination.offset,
@@ -77,10 +78,11 @@ export async function searchByName(
 }
 
 export async function countSearchByName(query: string) {
+  const code = query.trim().replace(/^#/, '')
   const result = await db
     .select({ total: count() })
     .from(mazes)
-    .where(ilike(mazes.name, `%${query}%`))
+    .where(and(ilike(mazes.name, `%${query}%`), not(ilike(mazes.code, `%${code}%`))))
 
   return result[0]?.total ?? 0
 }
