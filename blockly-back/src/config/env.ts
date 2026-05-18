@@ -6,28 +6,38 @@ const envSchema = z
     DATABASE_URL: z.string(),
     JWT_SECRET_KEY: z.string(),
     BASE_URL: z.string(),
-    STORAGE_DRIVER: z.enum(['local', 'firebase']).default('local'),
-    FIREBASE_STORAGE_BUCKET: z.string().optional(),
-    FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
+    STORAGE_DRIVER: z.enum(['local', 'cloudinary']).default('local'),
+    CLOUDINARY_CLOUD_NAME: z.string().optional(),
+    CLOUDINARY_API_KEY: z.string().optional(),
+    CLOUDINARY_API_SECRET: z.string().optional(),
   })
   .superRefine((env, ctx) => {
-    if (env.STORAGE_DRIVER !== 'firebase') return
+    if (env.STORAGE_DRIVER !== 'cloudinary') return
 
-    if (!env.FIREBASE_STORAGE_BUCKET) {
+    if (!env.CLOUDINARY_CLOUD_NAME) {
       ctx.addIssue({
         code: 'custom',
-        path: ['FIREBASE_STORAGE_BUCKET'],
+        path: ['CLOUDINARY_CLOUD_NAME'],
         message:
-          'FIREBASE_STORAGE_BUCKET e obrigatorio quando STORAGE_DRIVER=firebase',
+          'CLOUDINARY_CLOUD_NAME e obrigatorio quando STORAGE_DRIVER=cloudinary',
       })
     }
 
-    if (!env.FIREBASE_SERVICE_ACCOUNT) {
+    if (!env.CLOUDINARY_API_KEY) {
       ctx.addIssue({
         code: 'custom',
-        path: ['FIREBASE_SERVICE_ACCOUNT'],
+        path: ['CLOUDINARY_API_KEY'],
         message:
-          'FIREBASE_SERVICE_ACCOUNT e obrigatorio quando STORAGE_DRIVER=firebase',
+          'CLOUDINARY_API_KEY e obrigatorio quando STORAGE_DRIVER=cloudinary',
+      })
+    }
+
+    if (!env.CLOUDINARY_API_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CLOUDINARY_API_SECRET'],
+        message:
+          'CLOUDINARY_API_SECRET e obrigatorio quando STORAGE_DRIVER=cloudinary',
       })
     }
   })

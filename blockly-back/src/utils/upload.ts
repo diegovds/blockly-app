@@ -4,18 +4,14 @@ import { randomUUID } from 'crypto'
 import { pipeline } from 'stream/promises'
 import path from 'path'
 import type { MultipartFile } from '@fastify/multipart'
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getStorage } from 'firebase-admin/storage'
+import {
+  v2 as cloudinary,
+  type UploadApiErrorResponse,
+  type UploadApiResponse,
+} from 'cloudinary'
 import { env } from '../config/env.js'
 
-type ServiceAccount = {
-  projectId?: string
-  clientEmail?: string
-  privateKey?: string
-  project_id?: string
-  client_email?: string
-  private_key?: string
-}
+const CLOUDINARY_PREFIX = 'cloudinary:'
 
 export function isLocalStorage(): boolean {
   return env.STORAGE_DRIVER === 'local'
@@ -31,50 +27,31 @@ export function ensureUploadsDir(): void {
   mkdirSync(getUploadsDir(), { recursive: true })
 }
 
-function parseServiceAccount(): ServiceAccount {
-  const value = env.FIREBASE_SERVICE_ACCOUNT!
-  let account: ServiceAccount
-
-  try {
-    account = JSON.parse(value) as ServiceAccount
-  } catch {
-    const json = Buffer.from(value, 'base64').toString('utf8')
-    account = JSON.parse(json) as ServiceAccount
-  }
-
-  return {
-    projectId: account.projectId ?? account.project_id,
-    clientEmail: account.clientEmail ?? account.client_email,
-    privateKey: (account.privateKey ?? account.private_key)?.replace(
-      /\\n/g,
-      '\n',
-    ),
-  }
-}
-
-function storageBucket() {
-  if (getApps().length === 0) {
-    initializeApp({
-      credential: cert(parseServiceAccount()),
-      storageBucket: env.FIREBASE_STORAGE_BUCKET,
-    })
-  }
-
-  return getStorage().bucket()
-}
-
-function firebaseFileUrl(filename: string): string {
-  const encodedPath = filename.split('/').map(encodeURIComponent).join('/')
-  return `https://storage.googleapis.com/${env.FIREBASE_STORAGE_BUCKET}/${encodedPath}`
-}
-
-function firebaseDownloadUrl(filename: string, token: string): string {
-  const encodedPath = encodeURIComponent(filename)
-  return `https://firebasestorage.googleapis.com/v0/b/${env.FIREBASE_STORAGE_BUCKET}/o/${encodedPath}?alt=media&token=${token}`
+function configureCloudinary(): void {
+  cloudinary.config({
+    cloud_name: env.CLOUDINARY_CLOUD_NAME,
+    api_key: env.CLOUDINARY_API_KEY,
+    api_secret: env.CLOUDINARY_API_SECRET,
+    secure: true,
+  })
 }
 
 function localFileUrl(filename: string): string {
   return `${env.BASE_URL}/uploads/${filename}`
+}
+
+function cloudinaryPublicId(filename: string): string {
+  return filename.startsWith(CLOUDINARY_PREFIX)
+    ? filename.slice(CLOUDINARY_PREFIX.length)
+    : filename
+}
+
+function cloudinaryFileUrl(filename: string): string {
+  configureCloudinary()
+  return cloudinary.url(cloudinaryPublicId(filename), {
+    resource_type: 'image',
+    secure: true,
+  })
 }
 
 export function fileUrl(filename: string): string {
@@ -82,73 +59,67 @@ export function fileUrl(filename: string): string {
     return filename
   }
 
-  return isLocalStorage() ? localFileUrl(filename) : firebaseFileUrl(filename)
+  return isLocalStorage() ? localFileUrl(filename) : cloudinaryFileUrl(filename)
+}
+
+function uploadToCloudinary(part: MultipartFile): Promise<string> {
+  configureCloudinary()
+
+  const publicId = `mazes/${randomUUID()}`
+
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: undefined,
+        public_id: publicId,
+        resource_type: 'image',
+        overwrite: false,
+      },
+      (
+        error: UploadApiErrorResponse | undefined,
+        result: UploadApiResponse | undefined,
+      ) => {
+        if (error) {
+          reject(error)
+          return
+        }
+
+        if (!result) {
+          reject(new Error('Cloudinary upload sem resposta'))
+          return
+        }
+
+        resolve(`${CLOUDINARY_PREFIX}${result.public_id}`)
+      },
+    )
+
+    part.file.pipe(uploadStream)
+  })
 }
 
 export async function saveFile(part: MultipartFile): Promise<string> {
-  const ext = path.extname(part.filename) || '.png'
-  const filename = `mazes/${randomUUID()}${ext}`
-
   if (!isLocalStorage()) {
-    const file = storageBucket().file(filename)
-    const token = randomUUID()
-
-    await pipeline(
-      part.file,
-      file.createWriteStream({
-        metadata: {
-          contentType: part.mimetype,
-          cacheControl: 'public, max-age=31536000',
-          metadata: {
-            firebaseStorageDownloadTokens: token,
-          },
-        },
-      }),
-    )
-
-    return firebaseDownloadUrl(filename, token)
+    return uploadToCloudinary(part)
   }
 
-  const localFilename = path.basename(filename)
-  const filepath = path.join(getUploadsDir(), localFilename)
+  const ext = path.extname(part.filename) || '.png'
+  const filename = `${randomUUID()}${ext}`
+  const filepath = path.join(getUploadsDir(), filename)
   await pipeline(part.file, createWriteStream(filepath))
-  return localFilename
+  return filename
 }
 
 export async function deleteFile(filename: string): Promise<void> {
-  const storagePath = getStoragePath(filename)
-  if (!storagePath) return
+  if (filename.startsWith('http://') || filename.startsWith('https://')) return
 
   if (!isLocalStorage()) {
-    await storageBucket().file(storagePath).delete({ ignoreNotFound: true })
+    configureCloudinary()
+    await cloudinary.uploader.destroy(cloudinaryPublicId(filename), {
+      resource_type: 'image',
+    })
     return
   }
 
-  const filepath = path.join(getUploadsDir(), storagePath)
+  const filepath = path.join(getUploadsDir(), filename)
   await unlink(filepath).catch(() => {})
-}
-
-function getStoragePath(filename: string): string | null {
-  if (!filename.startsWith('http://') && !filename.startsWith('https://')) {
-    return filename
-  }
-
-  const url = new URL(filename)
-
-  if (url.hostname === 'firebasestorage.googleapis.com') {
-    const match = url.pathname.match(/\/o\/([^/]+)/)
-    return match ? decodeURIComponent(match[1]) : null
-  }
-
-  if (url.hostname === 'storage.googleapis.com') {
-    const pathWithoutBucket = url.pathname
-      .replace(/^\/+/, '')
-      .split('/')
-      .slice(1)
-      .join('/')
-
-    return pathWithoutBucket ? decodeURIComponent(pathWithoutBucket) : null
-  }
-
-  return null
 }
