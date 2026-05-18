@@ -263,13 +263,33 @@ page?: number;
  * @maximum 100
  */
 limit?: number;
+/**
+ * @minimum 1
+ * @maximum 9007199254740991
+ */
+codePage?: number;
+/**
+ * @minimum 1
+ * @maximum 9007199254740991
+ */
+namePage?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+codeLimit?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+nameLimit?: number;
 };
 
-export type GetMazesSearch200DataItemUser = {
+export type GetMazesSearch200CodeDataItemUser = {
   name: string;
 };
 
-export type GetMazesSearch200DataItem = {
+export type GetMazesSearch200CodeDataItem = {
   id: string;
   name: string;
   image: string;
@@ -280,19 +300,54 @@ export type GetMazesSearch200DataItem = {
   code: string;
   executions: number;
   createdAt: string;
-  user: GetMazesSearch200DataItemUser;
+  user: GetMazesSearch200CodeDataItemUser;
 };
 
-export type GetMazesSearch200Meta = {
+export type GetMazesSearch200CodeMeta = {
   page: number;
   limit: number;
   totalCategories: number;
   totalPages: number;
 };
 
+export type GetMazesSearch200Code = {
+  data: GetMazesSearch200CodeDataItem[];
+  meta: GetMazesSearch200CodeMeta;
+};
+
+export type GetMazesSearch200NameDataItemUser = {
+  name: string;
+};
+
+export type GetMazesSearch200NameDataItem = {
+  id: string;
+  name: string;
+  image: string;
+  imageUrl: string;
+  preview: string;
+  previewUrl: string;
+  levels: unknown;
+  code: string;
+  executions: number;
+  createdAt: string;
+  user: GetMazesSearch200NameDataItemUser;
+};
+
+export type GetMazesSearch200NameMeta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
+export type GetMazesSearch200Name = {
+  data: GetMazesSearch200NameDataItem[];
+  meta: GetMazesSearch200NameMeta;
+};
+
 export type GetMazesSearch200 = {
-  data: GetMazesSearch200DataItem[];
-  meta: GetMazesSearch200Meta;
+  code: GetMazesSearch200Code;
+  name: GetMazesSearch200Name;
 };
 
 export type GetMazesId200User = {
