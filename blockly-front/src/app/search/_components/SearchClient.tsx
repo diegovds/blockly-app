@@ -7,24 +7,24 @@ import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
 import { useSearchMazes } from '@/hooks/use-search-mazes'
+import type { GetMazesSearch200CodeMeta, GetMazesSearch200NameMeta } from '@/http/api'
 
 type Props = { q: string }
+type SearchMeta = GetMazesSearch200CodeMeta | GetMazesSearch200NameMeta
 
 export default function SearchClient({ q }: Props) {
-  const [page, setPage] = useState(1)
-  const { data, isLoading } = useSearchMazes(q, page, 12)
-  const mazes = data?.data ?? []
-  const meta = data?.meta
-
-  const normalizedQuery = q.toLowerCase()
-  const codeResults = mazes.filter((maze) => maze.code.toLowerCase().includes(normalizedQuery))
-  const nameResults = mazes.filter(
-    (maze) => maze.name.toLowerCase().includes(normalizedQuery) && !codeResults.some((item) => item.id === maze.id),
-  )
-  const total = meta?.totalCategories ?? codeResults.length + nameResults.length
+  const [codePage, setCodePage] = useState(1)
+  const [namePage, setNamePage] = useState(1)
+  const { data, isLoading } = useSearchMazes(q, { codePage, namePage, codeLimit: 12, nameLimit: 12 })
+  const codeResults = data?.code.data ?? []
+  const nameResults = data?.name.data ?? []
+  const codeMeta = data?.code.meta
+  const nameMeta = data?.name.meta
+  const total = (codeMeta?.totalCategories ?? 0) + (nameMeta?.totalCategories ?? 0)
 
   useEffect(() => {
-    setPage(1)
+    setCodePage(1)
+    setNamePage(1)
   }, [q])
 
   return (
@@ -78,7 +78,13 @@ export default function SearchClient({ q }: Props) {
       )}
 
       {!isLoading && codeResults.length > 0 && (
-        <ResultSection title="Encontrados pelo codigo" count={codeResults.length}>
+        <ResultSection
+          title="Encontrados pelo codigo"
+          count={codeMeta?.totalCategories ?? codeResults.length}
+          meta={codeMeta}
+          isLoading={isLoading}
+          onPageChange={setCodePage}
+        >
           {codeResults.map((maze, index) => (
             <MazeCard key={maze.id} maze={maze} index={index} />
           ))}
@@ -86,21 +92,37 @@ export default function SearchClient({ q }: Props) {
       )}
 
       {!isLoading && nameResults.length > 0 && (
-        <ResultSection title="Encontrados pelo nome" count={nameResults.length}>
+        <ResultSection
+          title="Encontrados pelo nome"
+          count={nameMeta?.totalCategories ?? nameResults.length}
+          meta={nameMeta}
+          isLoading={isLoading}
+          onPageChange={setNamePage}
+        >
           {nameResults.map((maze, index) => (
             <MazeCard key={maze.id} maze={maze} index={index + codeResults.length} />
           ))}
         </ResultSection>
       )}
-
-      {!isLoading && q && total > 0 && (
-        <PaginationControls meta={meta} isLoading={isLoading} onPageChange={setPage} />
-      )}
     </>
   )
 }
 
-function ResultSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+function ResultSection({
+  title,
+  count,
+  meta,
+  isLoading,
+  onPageChange,
+  children,
+}: {
+  title: string
+  count: number
+  meta?: SearchMeta
+  isLoading: boolean
+  onPageChange: (page: number) => void
+  children: ReactNode
+}) {
   return (
     <section className="mb-8">
       <div className="mb-3 flex items-center gap-3">
@@ -108,6 +130,7 @@ function ResultSection({ title, count, children }: { title: string; count: numbe
         <span className="rounded bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-3">{count}</span>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">{children}</div>
+      <PaginationControls meta={meta} isLoading={isLoading} onPageChange={onPageChange} />
     </section>
   )
 }
