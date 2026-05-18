@@ -104,6 +104,26 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       img.src = bgImage.url
       img.onload = () => bg?.drawImage(img, 0, 0, dimensions.width, dimensions.height)
       drawGrid()
+    } else if (bg) {
+      const W = dimensions.width
+      const H = dimensions.height
+      bg.fillStyle = 'hsl(219,46%,10%)'
+      bg.fillRect(0, 0, W, H)
+      for (let cy = 0; cy < levelHeight; cy++) {
+        for (let cx2 = 0; cx2 < levelWidth; cx2++) {
+          if ((cx2 + cy) % 2 === 0) {
+            bg.fillStyle = 'rgba(255,255,255,0.03)'
+            bg.fillRect(cx2 * squareSize, cy * squareSize, squareSize, squareSize)
+          }
+        }
+      }
+      bg.save()
+      bg.font = '500 12px monospace'
+      bg.fillStyle = 'rgba(255,255,255,0.18)'
+      bg.textAlign = 'center'
+      bg.textBaseline = 'middle'
+      bg.fillText('adicione uma imagem de fundo', W / 2, H / 2)
+      bg.restore()
     }
     if (error) drawTiles('main')
   }, [error, bgImage, drawGrid, drawTiles])
@@ -219,114 +239,123 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   return (
     <>
-      <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-6 lg:px-9">
-        <div className="flex flex-col items-center gap-5 animate-fade-up">
+      {/* Full-screen dark container — mesma estrutura do MazeGame */}
+      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col" style={{ top: '72px', background: 'hsl(219,46%,7%)' }}>
 
-          {/* Page header */}
-          <div className="w-fit self-start">
-            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">// editor de labirinto</p>
-            <h1 className="font-display text-3xl font-semibold text-ink">Criar novo jogo</h1>
-            <p className="mt-1 text-sm text-ink/45">Configure a imagem, desenhe os níveis e publique o desafio.</p>
+        {/* ── Top bar ── */}
+        <div className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+          <div className="flex-1 min-w-0">
+            <p className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.3)' }}>// editor de labirinto</p>
+            <span className="font-display text-sm font-semibold" style={{ color: 'rgba(255,255,255,0.88)' }}>Criar novo jogo</span>
           </div>
 
-          {/* Editor card */}
-          <div className="w-fit overflow-hidden rounded-2xl border border-border shadow-[0_1px_0_0_hsl(var(--border)),0_12px_40px_-8px_hsl(var(--ink)/0.10)]">
-          <div className="flex items-stretch">
+          {/* Level pills */}
+          {levels.length > 0 && (
+            <div className="mx-4 flex items-center gap-1.5 shrink-0">
+              {levels.map((_, i) => {
+                const isActive = currentLevel === i && !saving
+                const isError = levelsError.indexes.includes(i + 1)
+                return (
+                  <button
+                    key={i}
+                    disabled={saving}
+                    onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
+                    className="h-1.5 rounded-full transition-all duration-300 disabled:opacity-40"
+                    style={{
+                      width: isActive ? 20 : 6,
+                      background: isActive
+                        ? 'hsl(var(--cat-events))'
+                        : isError
+                        ? 'hsl(var(--cat-danger))'
+                        : 'rgba(255,255,255,0.15)',
+                      boxShadow: isActive ? '0 0 8px hsl(var(--cat-events) / 0.6)' : undefined,
+                    }}
+                  />
+                )
+              })}
+            </div>
+          )}
 
-          {/* ── Canvas column ── */}
-          <div className="flex flex-col min-w-0">
-
-            {/* Level bar */}
-            <div
-              className="flex items-center gap-2 px-3 py-2 border-b border-border bg-surface flex-wrap"
-              style={{ width: dimensions.width }}
-            >
-              <span className="font-mono text-[9px] text-ink/30 uppercase tracking-[0.16em] shrink-0">níveis</span>
-
-              <div className="flex items-center gap-1 flex-wrap">
-                {levels.map((_, i) => {
-                  const isActive = currentLevel === i && !saving
-                  const isError = levelsError.indexes.includes(i + 1)
-                  return (
-                    <button
-                      key={i}
-                      disabled={saving}
-                      onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
-                      className={`h-6 min-w-[24px] px-2 rounded-md font-mono text-[11px] font-semibold transition-all disabled:opacity-40 ${
-                        isActive
-                          ? 'bg-ink text-white shadow-[0_1px_0_rgb(0_0_0_/_0.2)]'
-                          : isError
-                          ? 'bg-blockly-danger/12 text-blockly-danger border border-blockly-danger/25'
-                          : 'text-ink-3 hover:bg-surface-2 hover:text-ink'
-                      }`}
-                    >
-                      {i + 1}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="flex items-center gap-1 ml-auto">
-                <LevelBtn disabled={saving} onClick={() => addLevel('new')} title="Novo nível em branco" color="motion">+</LevelBtn>
-                <LevelBtn disabled={saving} onClick={() => addLevel('copy')} title="Duplicar último nível" color="motion"><FaRegCopy size={9} /></LevelBtn>
-                <LevelBtn disabled={saving} onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null} title="Remover último nível" color="danger">−</LevelBtn>
-              </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Level actions */}
+            <div className="flex items-center gap-1 mr-2">
+              <DarkLevelBtn disabled={saving} onClick={() => addLevel('new')} title="Novo nível em branco" danger={false}>+</DarkLevelBtn>
+              <DarkLevelBtn disabled={saving} onClick={() => addLevel('copy')} title="Duplicar último nível" danger={false}><FaRegCopy size={9} /></DarkLevelBtn>
+              <DarkLevelBtn disabled={saving} onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null} title="Remover último nível" danger={true}>−</DarkLevelBtn>
             </div>
 
-            {/* Canvas */}
-            <div
-              className="relative border border-border overflow-hidden"
-              style={{ width: dimensions.width, height: dimensions.height }}
+            <button
+              disabled={saving}
+              onClick={() => setShowInstructions(true)}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
+              style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' }}
             >
+              ? Ajuda
+            </button>
+            <button
+              disabled={saving}
+              onClick={clickSave}
+              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
+              style={{ background: 'hsl(var(--cat-loops))', boxShadow: '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)' }}
+            >
+              {saving ? <span className="font-mono tracking-wide">salvando…</span> : '▣ Salvar'}
+            </button>
+          </div>
+        </div>
+
+        {/* ── Main split ── */}
+        <div className="flex flex-1 overflow-hidden">
+
+          {/* ── Canvas column ── */}
+          <div className="flex shrink-0 flex-col items-center justify-center p-6" style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}>
+
+            {/* Canvas com glow */}
+            <div className="relative overflow-hidden rounded-xl" style={{
+              width: dimensions.width, height: dimensions.height,
+              boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
+            }}>
               <canvas ref={bgCanvas} width={dimensions.width} height={dimensions.height} className="absolute inset-0" style={{ imageRendering: 'pixelated' }} />
               <canvas ref={mainCanvas} width={dimensions.width} height={dimensions.height} className="relative cursor-crosshair block" style={{ imageRendering: 'pixelated' }} />
             </div>
 
-            {/* Legend */}
-            <div
-              className="flex items-center gap-4 px-3 py-2 border-t border-border bg-surface"
-              style={{ width: dimensions.width }}
-            >
-              <span className="font-mono text-[9px] text-ink/30 uppercase tracking-[0.16em] shrink-0">legenda</span>
+            {/* Legend — pill igual ao MazeGame */}
+            <div className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <span className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.3)' }}>legenda</span>
 
-              <LegendItem label="vazio">
-                <div className="w-[18px] h-[18px] rounded-sm border border-dashed border-ink/20 bg-ink/4" />
-              </LegendItem>
+              {[
+                { key: 'vazio', content: <div style={{ width: 16, height: 16, borderRadius: 3, border: '1px dashed rgba(255,255,255,0.25)', flexShrink: 0 }} /> },
+                { key: 'início', content: <div style={{ width: 16, height: 18, backgroundImage: `url(${pegmanSrc})`, backgroundPosition: '0 center', backgroundSize: 'auto 18px', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated', flexShrink: 0 }} /> },
+                { key: 'caminho', content: <div style={{ width: 16, height: 16, backgroundImage: `url(${tilesSrc})`, backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2, flexShrink: 0 }} /> },
+                { key: 'fim', content: <img src={markerSrc} alt="fim" width={9} height={16} style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} /> },
+              ].map(({ key, content }, i, arr) => (
+                <div key={key} className="flex items-center gap-1.5">
+                  {content}
+                  <span className="font-mono text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.72)' }}>{key}</span>
+                  {i < arr.length - 1 && <span className="mx-1.5 text-[9px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>}
+                </div>
+              ))}
 
-              <LegendItem label="início">
-                <div style={{ width: 18, height: 18, overflow: 'hidden', backgroundImage: `url(${pegmanSrc})`, backgroundPosition: '0 center', backgroundSize: 'auto 18px', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated', flexShrink: 0 }} />
-              </LegendItem>
-
-              <LegendItem label="caminho">
-                <div style={{ width: 18, height: 18, backgroundImage: `url(${tilesSrc})`, backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2, flexShrink: 0 }} />
-              </LegendItem>
-
-              <LegendItem label="fim">
-                {/* eslint-disable-next-line */}
-                <img src={markerSrc} alt="fim" width={11} height={18} style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
-              </LegendItem>
-
-              <span className="ml-auto font-mono text-[9px] text-ink/25 shrink-0">
-                🖱 esq avança · dir volta
-              </span>
+              <span className="ml-3 font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>🖱 esq avança · dir volta</span>
             </div>
           </div>
 
-          {/* ── Dark sidebar ── */}
-          <div className="w-[260px] shrink-0 bg-ink border-l border-white/[0.07] flex flex-col">
+          {/* ── Sidebar (controles) ── */}
+          <div className="flex flex-col w-[260px] shrink-0" style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}>
+            <div className="flex items-center px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.25)' }}>// controles</span>
+            </div>
 
-            {/* Fields */}
             <div className="flex flex-col gap-4 px-5 py-5">
-
               {/* Nome */}
               <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">nome do jogo</label>
+                <label className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>nome do jogo</label>
                 <input
                   disabled={saving}
                   type="text"
                   maxLength={24}
                   placeholder="meu labirinto"
-                  className="w-full rounded-lg bg-white/[0.07] border border-white/[0.1] px-3 py-2 text-sm text-white placeholder:text-white/25 outline-none focus:border-blockly-motion/50 transition disabled:opacity-40"
+                  className="w-full rounded-lg px-3 py-2 text-sm text-white outline-none transition disabled:opacity-40"
+                  style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)' }}
                   onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
                 />
                 {nameError === 'notFound' && <p className="font-mono text-[10px] text-blockly-danger">nome obrigatório</p>}
@@ -335,19 +364,17 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
               {/* Imagem */}
               <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">imagem de fundo</label>
+                <label className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>imagem de fundo</label>
                 {!saving ? (
-                  <label
-                    htmlFor="bgFile"
-                    className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.12] px-3 py-2 cursor-pointer hover:border-blockly-motion/50 hover:bg-white/[0.04] transition-all"
-                  >
-                    <BiImageAdd className="text-white/35 shrink-0" />
-                    <span className="truncate font-mono text-[11px] text-white/40">{bgImage.name || 'escolher arquivo'}</span>
+                  <label htmlFor="bgFile" className="flex items-center gap-2 rounded-lg px-3 py-2 cursor-pointer transition-all"
+                    style={{ border: '1px dashed rgba(255,255,255,0.12)' }}>
+                    <BiImageAdd style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }} />
+                    <span className="truncate font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>{bgImage.name || 'escolher arquivo'}</span>
                   </label>
                 ) : (
-                  <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/[0.08] px-3 py-2 opacity-40">
-                    <BiImageAdd className="text-white/35 shrink-0" />
-                    <span className="truncate font-mono text-[11px] text-white/40">{bgImage.name || 'escolher arquivo'}</span>
+                  <div className="flex items-center gap-2 rounded-lg px-3 py-2 opacity-40" style={{ border: '1px dashed rgba(255,255,255,0.08)' }}>
+                    <BiImageAdd style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }} />
+                    <span className="truncate font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>{bgImage.name}</span>
                   </div>
                 )}
                 <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
@@ -355,42 +382,20 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 {fileError === 'format' && <p className="font-mono text-[10px] text-blockly-danger">formato inválido</p>}
               </div>
 
-              {/* Level counter */}
+              {/* Níveis */}
               {levels.length > 0 && (
-                <div className="rounded-xl bg-white/[0.05] border border-white/[0.07] px-4 py-3">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25 mb-1">níveis criados</p>
+                <div className="rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] mb-1" style={{ color: 'rgba(255,255,255,0.25)' }}>níveis criados</p>
                   <div className="flex items-baseline gap-2">
                     <span className="font-display text-3xl font-semibold text-white">{levels.length}</span>
-                    <span className="font-mono text-[10px] text-white/30">de 10</span>
+                    <span className="font-mono text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>de 10</span>
                   </div>
                 </div>
               )}
             </div>
-
-            {/* Actions */}
-            <div className="mt-auto flex flex-col gap-2 border-t border-white/[0.07] px-5 py-4">
-              <button
-                disabled={saving}
-                onClick={clickSave}
-                className="w-full rounded-xl bg-blockly-loops py-3 text-sm font-semibold text-white shadow-[0_2px_0_rgb(0_0_0_/_0.25),inset_0_-2px_0_rgb(0_0_0_/_0.18)] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40"
-              >
-                {saving
-                  ? <span className="font-mono text-xs tracking-wide">salvando...</span>
-                  : <span className="flex items-center justify-center gap-2">▣ Salvar jogo</span>
-                }
-              </button>
-              <button
-                disabled={saving}
-                onClick={() => setShowInstructions(true)}
-                className="w-full rounded-xl border border-white/[0.12] py-2 text-xs text-white/35 hover:text-white/65 hover:border-white/25 transition disabled:opacity-40"
-              >
-                ? Ajuda
-              </button>
-            </div>
           </div>
-          </div>{/* flex items-stretch */}
-          </div>{/* card */}
-        </div>{/* flex flex-col gap-5 */}
+
+        </div>
 
         {/* Hidden images */}
         <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
@@ -406,44 +411,31 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
           />
         )}
-      </main>
+      </div>
     </>
   )
 }
 
-function LevelBtn({
-  children,
-  onClick,
-  disabled,
-  title,
-  color,
+function DarkLevelBtn({
+  children, onClick, disabled, title, danger,
 }: {
   children: React.ReactNode
   onClick: () => void
   disabled: boolean
   title: string
-  color: 'motion' | 'danger'
+  danger: boolean
 }) {
-  const hover = color === 'danger'
-    ? 'hover:text-blockly-danger hover:border-blockly-danger/50'
-    : 'hover:text-blockly-motion hover:border-blockly-motion/50'
   return (
     <button
       disabled={disabled}
       onClick={onClick}
       title={title}
-      className={`flex h-6 w-6 items-center justify-center rounded-md border border-border text-ink-3 transition-colors text-xs disabled:opacity-40 ${hover}`}
+      className="flex h-6 w-6 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40"
+      style={{ border: '1px solid rgba(255,255,255,0.1)', color: danger ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.4)' }}
+      onMouseEnter={e => { e.currentTarget.style.color = danger ? 'hsl(var(--cat-danger))' : 'hsl(var(--cat-motion))'; e.currentTarget.style.borderColor = danger ? 'hsl(var(--cat-danger) / 0.5)' : 'hsl(var(--cat-motion) / 0.5)' }}
+      onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.4)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
     >
       {children}
     </button>
-  )
-}
-
-function LegendItem({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {children}
-      <span className="font-mono text-[9px] text-ink/40">{label}</span>
-    </div>
   )
 }
