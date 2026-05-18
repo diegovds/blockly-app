@@ -24,6 +24,7 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
   const delay = `${index * 60}ms`
   const authorName = authorNameProp ?? maze.user?.name ?? 'criador desconhecido'
   const levelCount = getLevelCount(maze)
+  const imageSrc = maze.previewUrl || maze.imageUrl
 
   return (
     <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
@@ -33,7 +34,7 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
           </div>
         )}
-        {imgError ? (
+        {imgError || !imageSrc ? (
           <div
             className="absolute inset-0 flex items-center justify-center"
             style={{ background: CHECKER }}
@@ -42,7 +43,7 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
           </div>
         ) : (
           <Image
-            src={maze.previewUrl ?? maze.imageUrl}
+            src={imageSrc}
             alt={maze.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"

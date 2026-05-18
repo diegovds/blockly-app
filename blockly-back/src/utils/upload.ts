@@ -12,6 +12,7 @@ import {
 import { env } from '../config/env.js'
 
 const CLOUDINARY_PREFIX = 'cloudinary:'
+const PLACEHOLDER_PREFIX = 'seed/artificial-'
 
 export function isLocalStorage(): boolean {
   return env.STORAGE_DRIVER === 'local'
@@ -57,6 +58,10 @@ function cloudinaryFileUrl(filename: string): string {
 export function fileUrl(filename: string): string {
   if (filename.startsWith('http://') || filename.startsWith('https://')) {
     return filename
+  }
+
+  if (filename.startsWith(PLACEHOLDER_PREFIX)) {
+    return ''
   }
 
   return isLocalStorage() ? localFileUrl(filename) : cloudinaryFileUrl(filename)
