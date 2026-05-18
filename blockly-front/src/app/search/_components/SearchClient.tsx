@@ -2,21 +2,30 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import MazeCard from '@/components/MazeCard'
+import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
 import { useSearchMazes } from '@/hooks/use-search-mazes'
 
 type Props = { q: string }
 
 export default function SearchClient({ q }: Props) {
-  const { data: mazes = [], isLoading } = useSearchMazes(q)
+  const [page, setPage] = useState(1)
+  const { data, isLoading } = useSearchMazes(q, page, 12)
+  const mazes = data?.data ?? []
+  const meta = data?.meta
 
   const normalizedQuery = q.toLowerCase()
   const codeResults = mazes.filter((maze) => maze.code.toLowerCase().includes(normalizedQuery))
   const nameResults = mazes.filter(
     (maze) => maze.name.toLowerCase().includes(normalizedQuery) && !codeResults.some((item) => item.id === maze.id),
   )
-  const total = codeResults.length + nameResults.length
+  const total = meta?.totalCategories ?? codeResults.length + nameResults.length
+
+  useEffect(() => {
+    setPage(1)
+  }, [q])
 
   return (
     <>
@@ -82,6 +91,10 @@ export default function SearchClient({ q }: Props) {
             <MazeCard key={maze.id} maze={maze} index={index + codeResults.length} />
           ))}
         </ResultSection>
+      )}
+
+      {!isLoading && q && total > 0 && (
+        <PaginationControls meta={meta} isLoading={isLoading} onPageChange={setPage} />
       )}
     </>
   )

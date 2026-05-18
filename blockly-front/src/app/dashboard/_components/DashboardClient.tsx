@@ -6,20 +6,26 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import toast from 'react-hot-toast'
 import MazeCard from '@/components/MazeCard'
+import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Maze, User } from '@/types'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
+import { useProfile } from '@/hooks/use-profile'
 
 dayjs.locale('pt-br')
 
 type Props = { user: User }
+const PAGE_LIMIT = 12
 
 export default function DashboardClient({ user }: Props) {
-  const [mazes, setMazes] = useState<Maze[]>(user.mazes)
+  const [page, setPage] = useState(1)
   const [toDelete, setToDelete] = useState<Maze | null>(null)
+  const { data: profile = user, isLoading } = useProfile(page, PAGE_LIMIT, user)
   const deleteMaze = useDeleteMaze()
+  const mazes = profile.mazes
+  const meta = profile.meta
 
   const totalExecutions = useMemo(
     () => mazes.reduce((total, maze) => total + maze.executions, 0),
@@ -35,7 +41,6 @@ export default function DashboardClient({ user }: Props) {
     if (!toDelete) return
     deleteMaze.mutate(toDelete.id, {
       onSuccess: () => {
-        setMazes((prev) => prev.filter((maze) => maze.id !== toDelete.id))
         toast.success('Jogo excluido.')
         setToDelete(null)
       },
@@ -51,12 +56,12 @@ export default function DashboardClient({ user }: Props) {
       <section className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-            // {user.name}
+            // {profile.name}
           </div>
           <h1 className="font-display text-3xl font-semibold leading-tight text-ink">Meus jogos</h1>
           <p className="mt-1 text-[13px] text-ink-3">
-            {mazes.length} {mazes.length === 1 ? 'jogo publicado' : 'jogos publicados'} ·{' '}
-            {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'} no total
+            {meta.totalCategories} {meta.totalCategories === 1 ? 'jogo publicado' : 'jogos publicados'} ·{' '}
+            {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'} nesta pagina
           </p>
         </div>
 
@@ -70,14 +75,26 @@ export default function DashboardClient({ user }: Props) {
       </section>
 
       <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="jogos" value={mazes.length} color="motion" />
-        <Stat label="jogadas totais" value={totalExecutions} color="loops" />
-        <Stat label="niveis criados" value={totalLevels} color="funcs" />
+        <Stat label="jogos" value={meta.totalCategories} color="motion" />
+        <Stat label="jogadas na pagina" value={totalExecutions} color="loops" />
+        <Stat label="niveis na pagina" value={totalLevels} color="funcs" />
         <Stat label="ultimo jogo" value={lastMazeDate} color="vars" />
       </section>
 
       <section>
-        {mazes.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+            {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
+              <div key={i} className="maze-card animate-pulse flex flex-col">
+                <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
+                <div className="flex flex-col gap-2 p-3.5">
+                  <div className="h-4 w-3/4 rounded bg-surface-2" />
+                  <div className="h-3 w-1/2 rounded bg-surface-2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : mazes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <h2 className="font-display text-lg font-semibold text-ink">Voce ainda nao criou nenhum jogo.</h2>
             <p className="mt-1 text-sm text-ink-3">Comece criando um labirinto para publicar na comunidade.</p>
@@ -90,17 +107,20 @@ export default function DashboardClient({ user }: Props) {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
-            {mazes.map((maze, index) => (
-              <MazeCard
-                key={maze.id}
-                maze={maze}
-                index={index}
-                authorName={user.name}
-                onDelete={() => setToDelete(maze)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+              {mazes.map((maze, index) => (
+                <MazeCard
+                  key={maze.id}
+                  maze={maze}
+                  index={index}
+                  authorName={profile.name}
+                  onDelete={() => setToDelete(maze)}
+                />
+              ))}
+            </div>
+            <PaginationControls meta={meta} isLoading={isLoading} onPageChange={setPage} />
+          </>
         )}
       </section>
 

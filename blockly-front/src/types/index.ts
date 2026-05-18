@@ -1,12 +1,24 @@
 import type {
-  GetMazes200Item,
-  GetMazesSearch200Item,
+  GetMazes200,
+  GetMazesSearch200,
   GetMazesId200,
   GetUsers200,
   GetUsers200MazesItem,
 } from '@/http/api'
 
-export type Maze = (GetMazes200Item | GetMazesSearch200Item | GetUsers200MazesItem) & {
+export type PaginationMeta = {
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
+
+export type PaginatedMazes = {
+  data: Maze[]
+  meta: PaginationMeta
+}
+
+export type Maze = (GetMazes200['data'][number] | GetMazesSearch200['data'][number] | GetUsers200MazesItem) & {
   user?: GetMazesId200['user']
 }
 
