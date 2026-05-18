@@ -390,8 +390,9 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
       workspaceRef.current = B.inject(editorRef.current, {
         toolbox,
         theme: darkTheme,
-        scrollbars: true,
+        scrollbars: false,
         trashcan: true,
+        move: { scrollbars: false, drag: true, wheel: true },
         zoom: { startScale: 1.0 },
       })
 
@@ -433,10 +434,15 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
         .blocklyToolboxBackground {
           fill: hsl(219,24%,14%) !important;
           fill-opacity: 1 !important;
+          stroke: none !important;
+          stroke-width: 0 !important;
+          filter: none !important;
         }
-        .blocklyScrollbarBackground { fill: hsl(219,18%,18%) !important; }
-        .blocklyScrollbarHandle { fill: hsl(219,18%,30%) !important; }
-        .blocklyScrollbarHandle:hover { fill: hsl(45,90%,44%,0.75) !important; }
+        .blocklyFlyout { filter: none !important; box-shadow: none !important; }
+        .blocklyFlyout > svg { overflow: hidden !important; }
+        .blocklyScrollbarBackground { fill: transparent !important; stroke: none !important; }
+        .blocklyScrollbarHandle { fill: rgba(255,255,255,0.12) !important; }
+        .blocklyScrollbarHandle:hover { fill: rgba(255,255,255,0.25) !important; }
         .blocklyTreeIcon { display: none !important; }
         .blocklyToolboxDiv .blocklyTreeLabel { padding: 4px 8px !important; }
       `
