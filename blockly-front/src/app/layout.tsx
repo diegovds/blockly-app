@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await getSession()
 
   return (
-    <html lang="pt-BR" className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}>
       <body className="font-sans">
         <QueryClientContext>
           <Navbar session={session} />
