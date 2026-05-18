@@ -13,24 +13,24 @@ const pillars = [
   {
     step: '01',
     title: 'Crie o caminho',
-    text: 'Escolha uma imagem de fundo, desenhe os tiles do caminho, marque onde o personagem começa e onde termina. Organize em quantos niveis quiser.',
+    text: 'Escolha uma imagem de fundo, desenhe os tiles do caminho, marque onde o personagem começa e onde termina. Organize em quantos níveis quiser.',
     color: 'motion',
   },
   {
     step: '02',
     title: 'Resolva com blocos',
-    text: 'Quem joga monta a solucao com blocos visuais: move, vira, repete, testa condições. Ao concluir cada nivel corretamente, o codigo JavaScript gerado pelos blocos aparece na tela.',
+    text: 'Quem joga monta a solução com blocos visuais: move, vira, repete, testa condições. Ao concluir cada nível corretamente, o código JavaScript gerado pelos blocos aparece na tela.',
     color: 'loops',
   },
   {
     step: '03',
     title: 'Publique e compartilhe',
-    text: 'Cada jogo recebe um codigo curto e uma pagina propria. Cole o link em qualquer lugar e quem abrir ja pode jogar, sem cadastro.',
+    text: 'Cada jogo recebe um código curto e uma página própria. Cole o link em qualquer lugar e quem abrir já pode jogar, sem cadastro.',
     color: 'funcs',
   },
 ] as const
 
-const features = ['Blockly', 'multiplos niveis', 'codigo publico', 'JavaScript gerado']
+const features = ['Blockly', 'múltiplos níveis', 'código público', 'JavaScript gerado']
 
 export default function About() {
   return (
@@ -47,7 +47,7 @@ export default function About() {
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">
               Crie labirintos, publique com um link e deixe quem jogar resolver usando blocos
-              de codigo. Cada tentativa errada e uma hipotese descartada. Cada nivel concluido
+              de código. Cada tentativa errada é uma hipótese descartada. Cada nível concluído
               mostra o JavaScript que os blocos geraram.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -103,12 +103,12 @@ export default function About() {
           <div>
             <div className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">// PARA QUEM</div>
             <h2 className="font-display text-2xl font-semibold text-ink">
-              Feito para aulas, oficinas e desafios rapidos.
+              Feito para aulas, oficinas e desafios rápidos.
             </h2>
             <p className="mt-3 text-sm leading-6 text-ink-3">
-              O criador define o labirinto e os niveis. Quem joga descobre na pratica como
-              sequencia, repeticao e condicao funcionam, sem precisar digitar uma linha sequer.
-              O codigo JavaScript aparece so depois de resolver, nao antes.
+              O criador define o labirinto e os níveis. Quem joga descobre na prática como
+              sequência, repetição e condição funcionam, sem precisar digitar uma linha sequer.
+              O código JavaScript aparece só depois de resolver, não antes.
             </p>
           </div>
 
