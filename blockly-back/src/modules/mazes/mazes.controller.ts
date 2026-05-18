@@ -3,6 +3,30 @@ import * as service from './mazes.service.js'
 import { saveFile } from '../../utils/upload.js'
 import { AppError } from '../../utils/app-error.js'
 
+async function readMultipart(request: FastifyRequest) {
+  const data: Record<string, string> = {}
+  const fileUploads: Record<string, Promise<string>> = {}
+
+  for await (const part of request.parts()) {
+    if (part.type === 'file') {
+      fileUploads[part.fieldname] = saveFile(part)
+    } else {
+      data[part.fieldname] = part.value as string
+    }
+  }
+
+  const files = Object.fromEntries(
+    await Promise.all(
+      Object.entries(fileUploads).map(async ([fieldname, upload]) => [
+        fieldname,
+        await upload,
+      ]),
+    ),
+  )
+
+  return { data, files }
+}
+
 export async function listAll(_request: FastifyRequest, reply: FastifyReply) {
   const mazes = await service.listAll()
   return reply.send(mazes)
@@ -25,17 +49,7 @@ export async function getById(
 }
 
 export async function create(request: FastifyRequest, reply: FastifyReply) {
-  const parts = request.parts()
-  const data: Record<string, string> = {}
-  const files: Record<string, string> = {}
-
-  for await (const part of parts) {
-    if (part.type === 'file') {
-      files[part.fieldname] = await saveFile(part)
-    } else {
-      data[part.fieldname] = part.value as string
-    }
-  }
+  const { data, files } = await readMultipart(request)
 
   if (!files.image) throw new AppError(400, 'Imagem obrigatória')
   if (!files.preview) throw new AppError(400, 'Preview obrigatório')
@@ -55,17 +69,7 @@ export async function update(
   request: FastifyRequest<{ Params: { id: string } }>,
   reply: FastifyReply,
 ) {
-  const parts = request.parts()
-  const data: Record<string, string> = {}
-  const files: Record<string, string> = {}
-
-  for await (const part of parts) {
-    if (part.type === 'file') {
-      files[part.fieldname] = await saveFile(part)
-    } else {
-      data[part.fieldname] = part.value as string
-    }
-  }
+  const { data, files } = await readMultipart(request)
 
   const maze = await service.update(request.params.id, request.user.sub, {
     name: data.name,
