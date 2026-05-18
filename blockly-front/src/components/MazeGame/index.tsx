@@ -294,7 +294,7 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
           workspaceBackgroundColour: 'hsl(219,46%,10%)',
           toolboxBackgroundColour: 'hsl(219,24%,14%)',
           toolboxForegroundColour: 'hsl(42,28%,91%)',
-          flyoutBackgroundColour: 'hsl(219,46%,10%)',
+          flyoutBackgroundColour: 'hsl(219,24%,14%)',
           flyoutForegroundColour: 'hsl(42,28%,91%)',
           flyoutOpacity: 1,
           scrollbarColour: 'hsl(219,18%,28%)',
@@ -432,7 +432,7 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
         }
         .blocklyFlyoutBackground,
         .blocklyToolboxBackground {
-          fill: hsl(219,46%,10%) !important;
+          fill: hsl(219,24%,14%) !important;
           fill-opacity: 1 !important;
           stroke: none !important;
           stroke-width: 0 !important;
