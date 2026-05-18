@@ -1,18 +1,13 @@
 import { randomBytes } from 'crypto'
 import * as repository from './mazes.repository.js'
 import { AppError } from '../../utils/app-error.js'
-import { deleteFile } from '../../utils/upload.js'
-import { env } from '../../config/env.js'
-
-function imageUrl(filename: string) {
-  return `${env.BASE_URL}/uploads/${filename}`
-}
+import { deleteFile, fileUrl } from '../../utils/upload.js'
 
 function withUrl<T extends { image: string; preview: string }>(maze: T) {
   return {
     ...maze,
-    imageUrl: imageUrl(maze.image),
-    previewUrl: imageUrl(maze.preview),
+    imageUrl: fileUrl(maze.image),
+    previewUrl: fileUrl(maze.preview),
   }
 }
 

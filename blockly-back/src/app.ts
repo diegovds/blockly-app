@@ -15,7 +15,11 @@ import {
 import { env } from './config/env.js'
 import { routes } from './routes/index.js'
 import { AppError } from './utils/app-error.js'
-import { ensureUploadsDir, getUploadsDir } from './utils/upload.js'
+import {
+  ensureUploadsDir,
+  getUploadsDir,
+  isLocalStorage,
+} from './utils/upload.js'
 
 const app = fastify().withTypeProvider<ZodTypeProvider>()
 
@@ -46,10 +50,12 @@ app.register(fastifyMultipart, {
 })
 
 ensureUploadsDir()
-app.register(fastifyStatic, {
-  root: getUploadsDir(),
-  prefix: '/uploads/',
-})
+if (isLocalStorage()) {
+  app.register(fastifyStatic, {
+    root: getUploadsDir(),
+    prefix: '/uploads/',
+  })
+}
 
 app.register(fastifySwagger, {
   openapi: {
