@@ -596,6 +596,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 {
                   key: 'fim',
                   content: (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={markerSrc}
                       alt="fim"
@@ -776,10 +777,12 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           </div>
         </div>
 
-        {/* Hidden images */}
+        {/* Hidden images — refs para canvas drawImage, next/image não é compatível */}
+        {/* eslint-disable @next/next/no-img-element */}
         <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
         <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
         <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
+        {/* eslint-enable @next/next/no-img-element */}
 
         {showInstructions && (
           <InstructionsModal onClose={() => setShowInstructions(false)} />
