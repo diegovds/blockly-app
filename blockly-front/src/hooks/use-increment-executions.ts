@@ -8,7 +8,7 @@ export function useIncrementExecutions() {
     mutationFn: ({ id, executions }) => {
       const body = new FormData()
       body.append('executions', String(executions))
-      return patchMazesId(id, { body }).then(() => undefined)
+      return patchMazesId(id, { body, keepalive: true }).then(() => undefined)
     },
   })
 }
