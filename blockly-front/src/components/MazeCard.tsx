@@ -49,6 +49,8 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
             className={`object-cover transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => setImgLoaded(true)}
             onError={() => { setImgLoaded(true); setImgError(true) }}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            priority={index === 0}
             unoptimized
           />
         )}
