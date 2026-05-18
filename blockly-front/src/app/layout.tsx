@@ -1,5 +1,6 @@
 import Navbar from '@/components/Navbar'
 import { getSession } from '@/lib/auth'
+import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
@@ -35,50 +36,50 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="pt-BR" className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}>
       <body className="font-sans">
-        
-        <Navbar session={session} />
-        <main className="min-h-[calc(100vh-72px)]">
-          {children}
-        </main>
-        <Toaster
-          position="bottom-right"
-          gutter={8}
-          toastOptions={{
-            duration: 3500,
-            style: {
-              background: 'hsl(var(--ink))',
-              color: 'rgba(255,255,255,0.88)',
-              border: '1px solid rgba(255,255,255,0.09)',
-              borderRadius: '10px',
-              padding: '10px 14px',
-              fontSize: '12px',
-              fontFamily: 'var(--font-mono, monospace)',
-              fontWeight: 500,
-              letterSpacing: '0.01em',
-              boxShadow: '0 2px 0 rgba(0,0,0,0.25), 0 16px 40px -8px rgba(0,0,0,0.45)',
-              maxWidth: '340px',
-            },
-            success: {
-              iconTheme: {
-                primary: 'hsl(var(--cat-loops))',
-                secondary: 'hsl(var(--ink))',
-              },
+        <QueryClientContext>
+          <Navbar session={session} />
+          <main className="min-h-[calc(100vh-72px)]">
+            {children}
+          </main>
+          <Toaster
+            position="bottom-right"
+            gutter={8}
+            toastOptions={{
+              duration: 3500,
               style: {
-                borderLeft: '3px solid hsl(var(--cat-loops))',
+                background: 'hsl(var(--ink))',
+                color: 'rgba(255,255,255,0.88)',
+                border: '1px solid rgba(255,255,255,0.09)',
+                borderRadius: '10px',
+                padding: '10px 14px',
+                fontSize: '12px',
+                fontFamily: 'var(--font-mono, monospace)',
+                fontWeight: 500,
+                letterSpacing: '0.01em',
+                boxShadow: '0 2px 0 rgba(0,0,0,0.25), 0 16px 40px -8px rgba(0,0,0,0.45)',
+                maxWidth: '340px',
               },
-            },
-            error: {
-              iconTheme: {
-                primary: 'hsl(var(--cat-danger))',
-                secondary: 'hsl(var(--ink))',
+              success: {
+                iconTheme: {
+                  primary: 'hsl(var(--cat-loops))',
+                  secondary: 'hsl(var(--ink))',
+                },
+                style: {
+                  borderLeft: '3px solid hsl(var(--cat-loops))',
+                },
               },
-              style: {
-                borderLeft: '3px solid hsl(var(--cat-danger))',
+              error: {
+                iconTheme: {
+                  primary: 'hsl(var(--cat-danger))',
+                  secondary: 'hsl(var(--ink))',
+                },
+                style: {
+                  borderLeft: '3px solid hsl(var(--cat-danger))',
+                },
               },
-            },
-          }}
-        />
-        
+            }}
+          />
+        </QueryClientContext>
       </body>
     </html>
   )
