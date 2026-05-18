@@ -1,8 +1,5 @@
 'use client'
 
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { BiImageAdd } from 'react-icons/bi'
-import { FaRegCopy } from 'react-icons/fa'
 import {
   dataURLToBlob,
   dimensions,
@@ -16,9 +13,12 @@ import {
   squareSize,
   tilesSrc,
 } from '@/utils/mazeBuilderUtilities'
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { BiImageAdd } from 'react-icons/bi'
+import { FaRegCopy } from 'react-icons/fa'
 import InstructionsModal from './InstructionsModal'
-import RemoveLevelModal from './RemoveLevelModal'
 import LevelsErrorModal from './LevelsErrorModal'
+import RemoveLevelModal from './RemoveLevelModal'
 
 type Props = {
   insertMaze: (name: string, image: File, preview: File, levels: unknown[]) => void
@@ -335,7 +335,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 </div>
               ))}
 
-              <span className="ml-3 font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>🖱 esq avança · dir volta</span>
             </div>
           </div>
 
