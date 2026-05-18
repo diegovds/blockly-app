@@ -1,20 +1,41 @@
-import { and, desc, eq, ilike, or } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, or } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { mazes } from '../../db/schema/index.js'
 
-export async function findAll() {
+export async function findAll(pagination: { limit: number; offset: number }) {
   return db.query.mazes.findMany({
     orderBy: desc(mazes.createdAt),
+    limit: pagination.limit,
+    offset: pagination.offset,
     with: { user: { columns: { name: true } } },
   })
 }
 
-export async function search(query: string) {
+export async function countAll() {
+  const result = await db.select({ total: count() }).from(mazes)
+  return result[0]?.total ?? 0
+}
+
+export async function search(
+  query: string,
+  pagination: { limit: number; offset: number },
+) {
   return db.query.mazes.findMany({
     where: or(ilike(mazes.name, `%${query}%`), ilike(mazes.code, `%${query}%`)),
     orderBy: desc(mazes.createdAt),
+    limit: pagination.limit,
+    offset: pagination.offset,
     with: { user: { columns: { name: true } } },
   })
+}
+
+export async function countSearch(query: string) {
+  const result = await db
+    .select({ total: count() })
+    .from(mazes)
+    .where(or(ilike(mazes.name, `%${query}%`), ilike(mazes.code, `%${query}%`)))
+
+  return result[0]?.total ?? 0
 }
 
 export async function findById(id: string) {

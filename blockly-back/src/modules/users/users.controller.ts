@@ -6,6 +6,11 @@ import type {
 } from './users.schema.js'
 import * as service from './users.service.js'
 
+type PaginationQuery = {
+  page: number
+  limit: number
+}
+
 export async function login(
   this: FastifyInstance,
   request: FastifyRequest<{ Body: LoginInput }>,
@@ -24,8 +29,11 @@ export async function createUser(
   return reply.status(201).send(user)
 }
 
-export async function getProfile(request: FastifyRequest, reply: FastifyReply) {
-  const user = await service.getProfile(request.user.sub)
+export async function getProfile(
+  request: FastifyRequest<{ Querystring: PaginationQuery }>,
+  reply: FastifyReply,
+) {
+  const user = await service.getProfile(request.user.sub, request.query)
   return reply.send(user)
 }
 

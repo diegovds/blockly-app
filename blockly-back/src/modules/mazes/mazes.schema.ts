@@ -1,5 +1,17 @@
 import z from 'zod'
 
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+})
+
+export const paginationMetaSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  totalCategories: z.number(),
+  totalPages: z.number(),
+})
+
 export const mazeResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -36,4 +48,11 @@ export const mazeIdParamSchema = z.object({
 
 export const searchQuerySchema = z.object({
   q: z.string().min(1),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+})
+
+export const paginatedMazesSchema = z.object({
+  data: z.array(mazeListItemSchema),
+  meta: paginationMetaSchema,
 })

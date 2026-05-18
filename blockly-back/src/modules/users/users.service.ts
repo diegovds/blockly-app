@@ -8,6 +8,32 @@ import type {
   UpdateUserInput,
 } from './users.schema.js'
 
+type PaginationInput = {
+  page: number
+  limit: number
+}
+
+const defaultPagination: PaginationInput = {
+  page: 1,
+  limit: 10,
+}
+
+function pagination(input: PaginationInput) {
+  return {
+    limit: input.limit,
+    offset: (input.page - 1) * input.limit,
+  }
+}
+
+function meta(input: PaginationInput, total: number) {
+  return {
+    page: input.page,
+    limit: input.limit,
+    totalCategories: total,
+    totalPages: Math.ceil(total / input.limit),
+  }
+}
+
 function withImageUrl<T extends { image: string; preview: string }>(maze: T) {
   return {
     ...maze,
@@ -27,10 +53,17 @@ export async function login(app: FastifyInstance, data: LoginInput) {
   return { token }
 }
 
-export async function getProfile(id: string) {
-  const user = await repository.findUserByIdWithMazes(id)
+export async function getProfile(id: string, input = defaultPagination) {
+  const [user, total] = await Promise.all([
+    repository.findUserByIdWithMazes(id, pagination(input)),
+    repository.countMazesByUserId(id),
+  ])
   if (!user) throw new AppError(404, 'Usuário não encontrado')
-  return { ...user, mazes: user.mazes.map(withImageUrl) }
+  return {
+    ...user,
+    mazes: user.mazes.map(withImageUrl),
+    meta: meta(input, total),
+  }
 }
 
 export async function createUser(app: FastifyInstance, data: CreateUserInput) {
@@ -43,7 +76,7 @@ export async function createUser(app: FastifyInstance, data: CreateUserInput) {
     password: hashedPassword,
   })
   const result = await repository.findUserByIdWithMazes(user.id)
-  return { ...result!, mazes: [] }
+  return { ...result!, mazes: [], meta: meta(defaultPagination, 0) }
 }
 
 export async function updateUser(
@@ -78,7 +111,11 @@ export async function updateUser(
   if (!user) throw new AppError(404, 'Usuário não encontrado')
 
   const result = await repository.findUserByIdWithMazes(id)
-  return { ...result!, mazes: result!.mazes.map(withImageUrl) }
+  return {
+    ...result!,
+    mazes: result!.mazes.map(withImageUrl),
+    meta: meta(defaultPagination, result!.mazes.length),
+  }
 }
 
 export async function deleteUser(id: string) {

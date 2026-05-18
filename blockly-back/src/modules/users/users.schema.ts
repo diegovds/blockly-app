@@ -27,6 +27,18 @@ export const updateUserSchema = z
     { message: 'currentPassword e newPassword devem ser informados juntos' },
   )
 
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+})
+
+export const paginationMetaSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  totalCategories: z.number(),
+  totalPages: z.number(),
+})
+
 export const mazeResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -48,6 +60,7 @@ export const userResponseSchema = z.object({
   createdAt: z.date(),
   updatedAt: z.date(),
   mazes: z.array(mazeResponseSchema),
+  meta: paginationMetaSchema,
 })
 
 export const tokenResponseSchema = z.object({

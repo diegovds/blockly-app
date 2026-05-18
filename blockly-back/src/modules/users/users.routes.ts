@@ -6,6 +6,7 @@ import * as controller from './users.controller.js'
 import {
   createUserSchema,
   loginSchema,
+  paginationQuerySchema,
   tokenResponseSchema,
   updateUserSchema,
   userResponseSchema,
@@ -55,6 +56,7 @@ export async function usersRoutes(instance: FastifyInstance) {
       schema: {
         tags: ['Users'],
         summary: 'Perfil do usuário com seus labirintos',
+        querystring: paginationQuerySchema,
         response: {
           200: userResponseSchema,
           404: z.object({ message: z.string() }),

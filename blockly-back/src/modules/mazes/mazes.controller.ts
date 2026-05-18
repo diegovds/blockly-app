@@ -27,16 +27,24 @@ async function readMultipart(request: FastifyRequest) {
   return { data, files }
 }
 
-export async function listAll(_request: FastifyRequest, reply: FastifyReply) {
-  const mazes = await service.listAll()
+type PaginationQuery = {
+  page: number
+  limit: number
+}
+
+export async function listAll(
+  request: FastifyRequest<{ Querystring: PaginationQuery }>,
+  reply: FastifyReply,
+) {
+  const mazes = await service.listAll(request.query)
   return reply.send(mazes)
 }
 
 export async function search(
-  request: FastifyRequest<{ Querystring: { q: string } }>,
+  request: FastifyRequest<{ Querystring: { q: string } & PaginationQuery }>,
   reply: FastifyReply,
 ) {
-  const mazes = await service.searchMazes(request.query.q)
+  const mazes = await service.searchMazes(request.query.q, request.query)
   return reply.send(mazes)
 }
 

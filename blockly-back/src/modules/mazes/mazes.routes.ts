@@ -5,8 +5,9 @@ import { authenticate } from '../../middlewares/authenticate.js'
 import * as controller from './mazes.controller.js'
 import {
   mazeIdParamSchema,
-  mazeListItemSchema,
   mazeResponseSchema,
+  paginatedMazesSchema,
+  paginationQuerySchema,
   searchQuerySchema,
 } from './mazes.schema.js'
 
@@ -20,7 +21,8 @@ export async function mazesRoutes(instance: FastifyInstance) {
         tags: ['Mazes'],
         security: [],
         summary: 'Listar todos os labirintos',
-        response: { 200: z.array(mazeListItemSchema) },
+        querystring: paginationQuerySchema,
+        response: { 200: paginatedMazesSchema },
       },
     },
     controller.listAll,
@@ -34,7 +36,7 @@ export async function mazesRoutes(instance: FastifyInstance) {
         security: [],
         summary: 'Buscar labirintos por nome ou código',
         querystring: searchQuerySchema,
-        response: { 200: z.array(mazeListItemSchema) },
+        response: { 200: paginatedMazesSchema },
       },
     },
     controller.search,

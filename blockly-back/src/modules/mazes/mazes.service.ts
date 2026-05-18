@@ -11,6 +11,27 @@ function withUrl<T extends { image: string; preview: string }>(maze: T) {
   }
 }
 
+export type PaginationInput = {
+  page: number
+  limit: number
+}
+
+function pagination(input: PaginationInput) {
+  return {
+    limit: input.limit,
+    offset: (input.page - 1) * input.limit,
+  }
+}
+
+function meta(input: PaginationInput, total: number) {
+  return {
+    page: input.page,
+    limit: input.limit,
+    totalCategories: total,
+    totalPages: Math.ceil(total / input.limit),
+  }
+}
+
 async function generateUniqueCode(): Promise<string> {
   let code: string
   do {
@@ -19,14 +40,28 @@ async function generateUniqueCode(): Promise<string> {
   return code
 }
 
-export async function listAll() {
-  const result = await repository.findAll()
-  return result.map(withUrl)
+export async function listAll(input: PaginationInput) {
+  const [result, total] = await Promise.all([
+    repository.findAll(pagination(input)),
+    repository.countAll(),
+  ])
+
+  return {
+    data: result.map(withUrl),
+    meta: meta(input, total),
+  }
 }
 
-export async function searchMazes(query: string) {
-  const result = await repository.search(query)
-  return result.map(withUrl)
+export async function searchMazes(query: string, input: PaginationInput) {
+  const [result, total] = await Promise.all([
+    repository.search(query, pagination(input)),
+    repository.countSearch(query),
+  ])
+
+  return {
+    data: result.map(withUrl),
+    meta: meta(input, total),
+  }
 }
 
 export async function getById(id: string) {
