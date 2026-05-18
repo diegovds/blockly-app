@@ -6,13 +6,13 @@ import { useRouter } from 'next/navigation'
 import { Monitor } from 'lucide-react'
 import toast from 'react-hot-toast'
 import MazeBuilder from '@/components/MazeBuilder'
+import { useCreateMaze } from '@/hooks/use-create-maze'
 
 type Props = { token: string }
 
 export default function CreateClient({ token: _token }: Props) {
   const router = useRouter()
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(false)
+  const createMaze = useCreateMaze()
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -22,31 +22,25 @@ export default function CreateClient({ token: _token }: Props) {
     return () => window.removeEventListener('resize', check)
   }, [])
 
-  const insertMaze = async (name: string, imageFile: File, previewFile: File, levels: unknown[]) => {
-    setSaving(true)
-    setError(false)
+  const insertMaze = (name: string, imageFile: File, previewFile: File, levels: unknown[]) => {
+    const formData = new FormData()
+    formData.append('name', name)
+    formData.append('image', imageFile)
+    formData.append('preview', previewFile)
+    formData.append('levels', JSON.stringify(levels))
+
     const toastId = toast.loading('Salvando jogo...')
-
-    try {
-      const formData = new FormData()
-      formData.append('name', name)
-      formData.append('image', imageFile)
-      formData.append('preview', previewFile)
-      formData.append('levels', JSON.stringify(levels))
-
-      const res = await fetch('/api/mazes', { method: 'POST', body: formData })
-      if (!res.ok) throw new Error()
-
-      const maze = await res.json()
-      toast.dismiss(toastId)
-      toast.success('Jogo salvo com sucesso!')
-      router.push(`/mazes/${maze.id}`)
-    } catch {
-      toast.dismiss(toastId)
-      toast.error('Erro ao salvar o jogo')
-      setSaving(false)
-      setError(true)
-    }
+    createMaze.mutate(formData, {
+      onSuccess: (maze) => {
+        toast.dismiss(toastId)
+        toast.success('Jogo salvo com sucesso!')
+        router.push(`/mazes/${maze.id}`)
+      },
+      onError: () => {
+        toast.dismiss(toastId)
+        toast.error('Erro ao salvar o jogo')
+      },
+    })
   }
 
   if (isMobile) {
@@ -71,5 +65,5 @@ export default function CreateClient({ token: _token }: Props) {
     )
   }
 
-  return <MazeBuilder insertMaze={insertMaze} saving={saving} error={error} />
+  return <MazeBuilder insertMaze={insertMaze} saving={createMaze.isPending} error={createMaze.isError} />
 }

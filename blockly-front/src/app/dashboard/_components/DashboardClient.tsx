@@ -10,6 +10,7 @@ import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Maze, User } from '@/types'
+import { useDeleteMaze } from '@/hooks/use-delete-maze'
 
 dayjs.locale('pt-br')
 
@@ -18,7 +19,7 @@ type Props = { user: User }
 export default function DashboardClient({ user }: Props) {
   const [mazes, setMazes] = useState<Maze[]>(user.mazes)
   const [toDelete, setToDelete] = useState<Maze | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const deleteMaze = useDeleteMaze()
 
   const totalExecutions = useMemo(
     () => mazes.reduce((total, maze) => total + maze.executions, 0),
@@ -30,20 +31,19 @@ export default function DashboardClient({ user }: Props) {
   )
   const lastMazeDate = mazes[0]?.createdAt ? dayjs(mazes[0].createdAt).format('DD/MM') : '--'
 
-  const confirmDelete = async () => {
+  const confirmDelete = () => {
     if (!toDelete) return
-    setDeleting(true)
-    try {
-      const res = await fetch(`/api/mazes/${toDelete.id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error()
-      setMazes((prev) => prev.filter((maze) => maze.id !== toDelete.id))
-      toast.success('Jogo excluido.')
-    } catch {
-      toast.error('Erro ao excluir o jogo.')
-    } finally {
-      setDeleting(false)
-      setToDelete(null)
-    }
+    deleteMaze.mutate(toDelete.id, {
+      onSuccess: () => {
+        setMazes((prev) => prev.filter((maze) => maze.id !== toDelete.id))
+        toast.success('Jogo excluido.')
+        setToDelete(null)
+      },
+      onError: () => {
+        toast.error('Erro ao excluir o jogo.')
+        setToDelete(null)
+      },
+    })
   }
 
   return (
@@ -117,8 +117,8 @@ export default function DashboardClient({ user }: Props) {
             <Button variant="outline" onClick={() => setToDelete(null)}>
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
-              {deleting ? 'Excluindo...' : 'Excluir'}
+            <Button variant="destructive" onClick={confirmDelete} disabled={deleteMaze.isPending}>
+              {deleteMaze.isPending ? 'Excluindo...' : 'Excluir'}
             </Button>
           </div>
         </DialogContent>

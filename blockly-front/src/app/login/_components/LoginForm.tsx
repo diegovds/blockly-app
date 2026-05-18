@@ -2,57 +2,39 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { z } from 'zod'
 import { BlockChip } from '@/components/ui/block-chip'
+import { useLogin } from '@/hooks/use-login'
 
 const loginSchema = z.object({
   email: z.email('Informe um e-mail valido.'),
-  password: z.string().min(1, 'Senha obrigatoria.'),
+  password: z.string().min(6, 'Senha obrigatoria.'),
 })
 
 type FormData = z.infer<typeof loginSchema>
 
 export default function LoginForm() {
   const router = useRouter()
-  const [loading, setLoading] = useState(false)
+  const login = useLogin()
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm<FormData>()
 
   const onSubmit = async (data: FormData) => {
-    const parsed = loginSchema.safeParse(data)
-    if (!parsed.success) {
-      parsed.error.issues.forEach((issue) => {
-        const field = issue.path[0]
-        if (field === 'email' || field === 'password') {
-          setError(field, { message: issue.message })
-        }
-      })
-      return
-    }
-
-    setLoading(true)
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
-      })
-      if (!res.ok) throw new Error((await res.json()).message)
-      toast.success('Acesso liberado.')
-      router.push('/dashboard')
-      router.refresh()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Credenciais invalidas.')
-    } finally {
-      setLoading(false)
-    }
+    login.mutate(data, {
+      onSuccess: () => {
+        toast.success('Acesso liberado.')
+        router.push('/dashboard')
+        router.refresh()
+      },
+      onError: (err) => {
+        toast.error(err.message || 'Credenciais invalidas.')
+      },
+    })
   }
 
   return (
@@ -141,10 +123,10 @@ export default function LoginForm() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={login.isPending}
               className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-60"
             >
-              {loading ? 'Entrando...' : 'Entrar'}
+              {login.isPending ? 'Entrando...' : 'Entrar'}
             </button>
 
             <div className="my-5 flex items-center gap-3 text-xs text-ink-3">

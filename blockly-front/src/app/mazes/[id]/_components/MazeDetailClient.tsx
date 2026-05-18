@@ -9,6 +9,7 @@ import 'dayjs/locale/pt-br'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
+import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 
 dayjs.locale('pt-br')
 
@@ -21,14 +22,10 @@ export default function MazeDetailClient({ maze }: Props) {
   const [imgError, setImgError] = useState(false)
   const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
   const levelCount = Math.max(levels.length, 1)
+  const incrementExecutions = useIncrementExecutions()
 
   const handlePlay = () => {
-    fetch(`/api/mazes/${maze.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ executions: maze.executions + 1 }),
-    }).catch(() => {})
-
+    incrementExecutions.mutate({ id: maze.id, executions: maze.executions + 1 })
     window.location.href = `/play/${maze.id}?level=1`
   }
 
