@@ -2,7 +2,7 @@
 
 import { BlockChip } from '@/components/ui/block-chip'
 import { Icon } from '@/components/ui/icon'
-import { FullMaze } from '@/types'
+import type { GetMazesId200 } from '@/http/api'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
@@ -13,7 +13,7 @@ import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 
 dayjs.locale('pt-br')
 
-type Props = { maze: FullMaze }
+type Props = { maze: GetMazesId200 }
 
 const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
 

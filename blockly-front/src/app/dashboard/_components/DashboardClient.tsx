@@ -10,18 +10,18 @@ import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Maze, User } from '@/types'
+import type { GetUsers200, GetUsers200MazesItem } from '@/http/api'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useProfile } from '@/hooks/use-profile'
 
 dayjs.locale('pt-br')
 
-type Props = { user: User }
+type Props = { user: GetUsers200 }
 const PAGE_LIMIT = 12
 
 export default function DashboardClient({ user }: Props) {
   const [page, setPage] = useState(1)
-  const [toDelete, setToDelete] = useState<Maze | null>(null)
+  const [toDelete, setToDelete] = useState<GetUsers200MazesItem | null>(null)
   const { data: profile = user, isLoading } = useProfile(page, PAGE_LIMIT, user)
   const deleteMaze = useDeleteMaze()
   const mazes = profile.mazes
@@ -171,7 +171,7 @@ function Stat({
   )
 }
 
-function getLevelCount(maze: Maze) {
+function getLevelCount(maze: GetUsers200MazesItem) {
   const levels = 'levels' in maze ? maze.levels : undefined
   if (Array.isArray(levels)) return levels.length
   if (typeof levels === 'string') {

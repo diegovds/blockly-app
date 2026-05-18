@@ -1,8 +1,12 @@
 import { cookies } from 'next/headers'
-import { getUsers } from '@/http/api'
-import type { Session } from '@/types'
+import { getUsers, type GetUsers200 } from '@/http/api'
 
 const COOKIE_NAME = 'auth-token'
+
+export type Session = {
+  user: GetUsers200
+  token: string
+}
 
 export async function getToken(): Promise<string | null> {
   const store = await cookies()

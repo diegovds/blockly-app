@@ -2,7 +2,7 @@
 
 import { BrandLogo } from '@/components/ui/logo-mark'
 import { useLogout } from '@/hooks/use-logout'
-import { Session } from '@/types'
+import type { Session } from '@/lib/auth'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'

@@ -1,6 +1,8 @@
 'use client'
 
-import type { PaginationMeta } from '@/types'
+import type { GetMazes200Meta } from '@/http/api'
+
+type PaginationMeta = GetMazes200Meta
 
 type Props = {
   meta?: PaginationMeta

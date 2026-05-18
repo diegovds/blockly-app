@@ -1,6 +1,11 @@
 'use client'
 
-import { Maze } from '@/types'
+import type {
+  GetMazes200,
+  GetMazesId200,
+  GetMazesSearch200,
+  GetUsers200MazesItem,
+} from '@/http/api'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Image from 'next/image'
@@ -8,6 +13,14 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 dayjs.locale('pt-br')
+
+type Maze = (
+  GetMazes200['data'][number] |
+  GetMazesSearch200['data'][number] |
+  GetUsers200MazesItem
+) & {
+  user?: GetMazesId200['user']
+}
 
 type Props = {
   maze: Maze
