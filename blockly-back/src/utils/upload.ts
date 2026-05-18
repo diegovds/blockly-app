@@ -47,6 +47,37 @@ function cloudinaryPublicId(filename: string): string {
     : filename
 }
 
+function cloudinaryPublicIdFromUrl(filename: string): string | null {
+  const url = new URL(filename)
+  if (url.hostname !== 'res.cloudinary.com') return null
+
+  const marker = '/image/upload/'
+  const markerIndex = url.pathname.indexOf(marker)
+  if (markerIndex === -1) return null
+
+  const parts = url.pathname
+    .slice(markerIndex + marker.length)
+    .split('/')
+    .filter((part) => part && !part.match(/^v\d+$/))
+
+  const publicId = parts.join('/').replace(/\.[^.]+$/, '')
+  return publicId || null
+}
+
+function cloudinaryStorageId(filename: string): string | null {
+  if (filename.startsWith(PLACEHOLDER_PREFIX)) return null
+
+  if (filename.startsWith(CLOUDINARY_PREFIX)) {
+    return cloudinaryPublicId(filename)
+  }
+
+  if (filename.startsWith('http://') || filename.startsWith('https://')) {
+    return cloudinaryPublicIdFromUrl(filename)
+  }
+
+  return filename
+}
+
 function cloudinaryFileUrl(filename: string): string {
   configureCloudinary()
   return cloudinary.url(cloudinaryPublicId(filename), {
@@ -115,15 +146,18 @@ export async function saveFile(part: MultipartFile): Promise<string> {
 }
 
 export async function deleteFile(filename: string): Promise<void> {
-  if (filename.startsWith('http://') || filename.startsWith('https://')) return
-
   if (!isLocalStorage()) {
+    const publicId = cloudinaryStorageId(filename)
+    if (!publicId) return
+
     configureCloudinary()
-    await cloudinary.uploader.destroy(cloudinaryPublicId(filename), {
+    await cloudinary.uploader.destroy(publicId, {
       resource_type: 'image',
     })
     return
   }
+
+  if (filename.startsWith('http://') || filename.startsWith('https://')) return
 
   const filepath = path.join(getUploadsDir(), filename)
   await unlink(filepath).catch(() => {})
