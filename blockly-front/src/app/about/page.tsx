@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import MazeSample from '@/components/MazeSample'
+import MazePreview from '@/components/MazePreview'
 import { BlockChip } from '@/components/ui/block-chip'
 import { Icon } from '@/components/ui/icon'
 
@@ -77,7 +77,7 @@ export default function About() {
                   logica
                 </BlockChip>
               </div>
-              <MazeSample size={360} cells={10} seed={9} variant="ink" />
+              <MazePreview />
             </div>
           </div>
         </div>
