@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { getProfile } from './api'
+import { getUsers } from '@/http/api'
 import type { Session } from '@/types'
 
 const COOKIE_NAME = 'auth-token'
@@ -13,7 +13,10 @@ export async function getSession(): Promise<Session | null> {
   const token = await getToken()
   if (!token) return null
   try {
-    const user = await getProfile(token)
+    const user = await getUsers(
+      { page: 1, limit: 12 },
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
     return { user, token }
   } catch {
     return null

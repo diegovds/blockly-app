@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
-import { registerUser } from '@/lib/api'
+import { postUsers } from '@/http/api'
 import MazeSample from '@/components/MazeSample'
 
 const registerSchema = z
@@ -65,7 +65,11 @@ export default function RegisterForm() {
 
     setLoading(true)
     try {
-      await registerUser(parsed.data.name, parsed.data.email, parsed.data.password)
+      await postUsers({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        password: parsed.data.password,
+      })
       toast.success('Conta criada. Faca login.')
       router.push('/login')
     } catch (err) {

@@ -1,4 +1,4 @@
-import { getMaze } from '@/lib/api'
+import { getMazesId } from '@/http/api'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import MazeGame from '@/components/MazeGame'
@@ -10,7 +10,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const maze = await getMaze(id).catch(() => null)
+  const maze = await getMazesId(id).catch(() => null)
   return {
     title: maze ? `Jogar: ${maze.name} — My BLOCKLY Maze` : 'Jogar',
   }
@@ -20,7 +20,7 @@ export default async function PlayPage({ params, searchParams }: Props) {
   const { id } = await params
   const { level } = await searchParams
 
-  const maze = await getMaze(id).catch(() => null)
+  const maze = await getMazesId(id).catch(() => null)
   if (!maze) notFound()
 
   const levels = Array.isArray(maze.levels)
