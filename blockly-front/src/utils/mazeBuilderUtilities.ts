@@ -19,96 +19,96 @@ export const shapes = {
   null2: [3, 1],
   null3: [0, 3],
   null4: [1, 3],
-};
+}
 
-export const tilesSrc = "/tiles.png";
-export const pegmanSrc = "/pegman.png";
-export const markerSrc = "/marker.png";
+export const tilesSrc = '/tiles.png'
+export const pegmanSrc = '/pegman.png'
+export const markerSrc = '/marker.png'
 
 export const dimensions = {
   width: 700,
   height: 600,
-};
+}
 
-export const squareSize = 50;
+export const squareSize = 50
 
-export const levelWidth = Math.floor(dimensions.width / squareSize);
-export const levelHeight = Math.floor(dimensions.height / squareSize);
+export const levelWidth = Math.floor(dimensions.width / squareSize)
+export const levelHeight = Math.floor(dimensions.height / squareSize)
 
 export const imageFileVerification = (fileType: string) => {
-  const typeRegex = /^(image)\/[a-zA-Z]+/;
-  let isValidFileFormat = typeRegex.test(fileType);
+  const typeRegex = /^(image)\/[a-zA-Z]+/
+  const isValidFileFormat = typeRegex.test(fileType)
 
   if (!isValidFileFormat) {
-    return false;
+    return false
   }
 
-  return true;
-};
+  return true
+}
 
 export const dataURLToBlob = (dataUrl: string) => {
-  let BASE64_MARKER = ";base64,";
+  const BASE64_MARKER = ';base64,'
   if (dataUrl.indexOf(BASE64_MARKER) == -1) {
-    let parts = dataUrl.split(",");
-    let contentType = parts[0].split(":")[1];
-    let raw = decodeURIComponent(parts[1]);
-    return new Blob([raw], { type: contentType });
+    const parts = dataUrl.split(',')
+    const contentType = parts[0].split(':')[1]
+    const raw = decodeURIComponent(parts[1])
+    return new Blob([raw], { type: contentType })
   }
-  let parts = dataUrl.split(BASE64_MARKER);
-  let contentType = parts[0].split(":")[1];
-  let raw = window.atob(parts[1]);
-  let rawLength = raw.length;
-  let uInt8Array = new Uint8Array(rawLength);
+  const parts = dataUrl.split(BASE64_MARKER)
+  const contentType = parts[0].split(':')[1]
+  const raw = window.atob(parts[1])
+  const rawLength = raw.length
+  const uInt8Array = new Uint8Array(rawLength)
   for (let i = 0; i < rawLength; ++i) {
-    uInt8Array[i] = raw.charCodeAt(i);
+    uInt8Array[i] = raw.charCodeAt(i)
   }
-  return new Blob([uInt8Array], { type: contentType });
-};
+  return new Blob([uInt8Array], { type: contentType })
+}
 
-export const levelCheck = (levelsCopy: any[]) => {
-  let levelsError: number[] = [];
-  let route = 0;
-  let start = 0;
-  let end = 0;
+export const levelCheck = (levelsCopy: number[][][]) => {
+  const levelsError: number[] = []
+  let route = 0
+  let start = 0
+  let end = 0
 
   for (let i = 0; i < levelsCopy.length; i++) {
-    const level = levelsCopy[i];
+    const level = levelsCopy[i]
 
-    route = 0;
-    start = 0;
-    end = 0;
+    route = 0
+    start = 0
+    end = 0
 
     for (let x = 0; x < levelWidth; x++) {
       for (let y = 0; y < levelHeight; y++) {
         if (level[y][x] === 1) {
-          route++;
+          route++
         }
         if (level[y][x] === 2) {
-          start++;
+          start++
         }
         if (level[y][x] === 3) {
-          end++;
+          end++
         }
       }
     }
 
     if (start !== 1 || end !== 1 || route < 1) {
-      levelsError.push(i + 1);
+      levelsError.push(i + 1)
     }
   }
 
-  return levelsError;
-};
+  return levelsError
+}
 
 export const levelsBackgroundColor = (
   currentLevel: number,
   index: number,
   saving: boolean,
-  levelsError: number[]
+  levelsError: number[],
 ) => {
   return currentLevel === index && !saving
-    ? "btn btn-black"
+    ? 'btn btn-black'
     : levelsError.includes(index + 1)
-    ? "btn btn-danger"
-    : "btn";
-};
+      ? 'btn btn-danger'
+      : 'btn'
+}

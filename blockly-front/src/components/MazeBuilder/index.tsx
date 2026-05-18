@@ -21,7 +21,12 @@ import LevelsErrorModal from './LevelsErrorModal'
 import RemoveLevelModal from './RemoveLevelModal'
 
 type Props = {
-  insertMaze: (name: string, image: File, preview: File, levels: unknown[]) => void
+  insertMaze: (
+    name: string,
+    image: File,
+    preview: File,
+    levels: unknown[],
+  ) => void
   saving: boolean
   error: boolean
 }
@@ -38,7 +43,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const [fileError, setFileError] = useState<FileError>()
   const [showInstructions, setShowInstructions] = useState(false)
   const [showRemoveLevel, setShowRemoveLevel] = useState(false)
-  const [levelsError, setLevelsError] = useState<{ open: boolean; indexes: number[] }>({ open: false, indexes: [] })
+  const [levelsError, setLevelsError] = useState<{
+    open: boolean
+    indexes: number[]
+  }>({ open: false, indexes: [] })
 
   const markerImg = useRef<HTMLImageElement>(null)
   const pegmanImg = useRef<HTMLImageElement>(null)
@@ -49,30 +57,80 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const bgCtx = () => bgCanvas.current?.getContext('2d')
   const mainCtx = () => mainCanvas.current?.getContext('2d')
 
-  const drawTiles = useCallback((which: 'main' | 'bg') => {
-    const ctx = which === 'main' ? mainCtx() : bgCtx()
-    const matrix = levels[which === 'main' ? currentLevel : 0]
-    if (!ctx || !matrix || !tilesImg.current || !pegmanImg.current || !markerImg.current) return
+  const drawTiles = useCallback(
+    (which: 'main' | 'bg') => {
+      const ctx = which === 'main' ? mainCtx() : bgCtx()
+      const matrix = levels[which === 'main' ? currentLevel : 0]
+      if (
+        !ctx ||
+        !matrix ||
+        !tilesImg.current ||
+        !pegmanImg.current ||
+        !markerImg.current
+      )
+        return
 
-    const normalize = (x: number, y: number) => {
-      if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
-      return matrix[y][x] === 0 ? '0' : '1'
-    }
-
-    for (let x = 0; x < levelWidth; x++) {
-      for (let y = 0; y < levelHeight; y++) {
-        let shape = normalize(x, y) + normalize(x, y - 1) + normalize(x - 1, y) + normalize(x, y + 1) + normalize(x + 1, y)
-        if (shape === '10000') shape = '11111'
-        if (!shapes[shape as keyof typeof shapes]) {
-          shape = shape === '00000' && Math.random() > 0.3 ? 'null0' : `null${Math.floor(1 + Math.random() * 4)}`
-        }
-        const [left, top] = shapes[shape as keyof typeof shapes]
-        ctx.drawImage(tilesImg.current, left * squareSize, top * squareSize, squareSize, squareSize, x * squareSize, y * squareSize, squareSize, squareSize)
-        if (matrix[y][x] === 2) ctx.drawImage(pegmanImg.current, 0, 0, 50, 50, x * squareSize + 1.5, y * squareSize - 8, 50, 50)
-        if (matrix[y][x] === 3) ctx.drawImage(markerImg.current, 0, 0, 20, 34, x * squareSize + 15, y * squareSize - 8, 20, 34)
+      const normalize = (x: number, y: number) => {
+        if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
+        return matrix[y][x] === 0 ? '0' : '1'
       }
-    }
-  }, [levels, currentLevel])
+
+      for (let x = 0; x < levelWidth; x++) {
+        for (let y = 0; y < levelHeight; y++) {
+          let shape =
+            normalize(x, y) +
+            normalize(x, y - 1) +
+            normalize(x - 1, y) +
+            normalize(x, y + 1) +
+            normalize(x + 1, y)
+          if (shape === '10000') shape = '11111'
+          if (!shapes[shape as keyof typeof shapes]) {
+            shape =
+              shape === '00000' && Math.random() > 0.3
+                ? 'null0'
+                : `null${Math.floor(1 + Math.random() * 4)}`
+          }
+          const [left, top] = shapes[shape as keyof typeof shapes]
+          ctx.drawImage(
+            tilesImg.current,
+            left * squareSize,
+            top * squareSize,
+            squareSize,
+            squareSize,
+            x * squareSize,
+            y * squareSize,
+            squareSize,
+            squareSize,
+          )
+          if (matrix[y][x] === 2)
+            ctx.drawImage(
+              pegmanImg.current,
+              0,
+              0,
+              50,
+              50,
+              x * squareSize + 1.5,
+              y * squareSize - 8,
+              50,
+              50,
+            )
+          if (matrix[y][x] === 3)
+            ctx.drawImage(
+              markerImg.current,
+              0,
+              0,
+              20,
+              34,
+              x * squareSize + 15,
+              y * squareSize - 8,
+              20,
+              34,
+            )
+        }
+      }
+    },
+    [levels, currentLevel],
+  )
 
   const drawGrid = useCallback(() => {
     const ctx = mainCtx()
@@ -81,8 +139,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     ctx.lineWidth = 1
     ctx.strokeStyle = 'rgba(34,197,94,0.45)'
     ctx.beginPath()
-    for (let i = squareSize; i <= dimensions.width; i += squareSize) { ctx.moveTo(i, 0); ctx.lineTo(i, dimensions.height) }
-    for (let i = squareSize; i <= dimensions.height; i += squareSize) { ctx.moveTo(0, i); ctx.lineTo(dimensions.width, i) }
+    for (let i = squareSize; i <= dimensions.width; i += squareSize) {
+      ctx.moveTo(i, 0)
+      ctx.lineTo(i, dimensions.height)
+    }
+    for (let i = squareSize; i <= dimensions.height; i += squareSize) {
+      ctx.moveTo(0, i)
+      ctx.lineTo(dimensions.width, i)
+    }
     ctx.stroke()
     ctx.translate(-0.5, -0.5)
   }, [])
@@ -92,7 +156,9 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     drawGrid()
   }, [drawGrid])
 
-  useEffect(() => { if (levels.length) drawTiles('main') }, [levels, drawTiles])
+  useEffect(() => {
+    if (levels.length) drawTiles('main')
+  }, [levels, drawTiles])
 
   useEffect(() => {
     const bg = bgCtx()
@@ -102,7 +168,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (bgImage.url) {
       const img = new Image()
       img.src = bgImage.url
-      img.onload = () => bg?.drawImage(img, 0, 0, dimensions.width, dimensions.height)
+      img.onload = () =>
+        bg?.drawImage(img, 0, 0, dimensions.width, dimensions.height)
       drawGrid()
     } else if (bg) {
       const W = dimensions.width
@@ -113,7 +180,12 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         for (let cx2 = 0; cx2 < levelWidth; cx2++) {
           if ((cx2 + cy) % 2 === 0) {
             bg.fillStyle = 'rgba(255,255,255,0.03)'
-            bg.fillRect(cx2 * squareSize, cy * squareSize, squareSize, squareSize)
+            bg.fillRect(
+              cx2 * squareSize,
+              cy * squareSize,
+              squareSize,
+              squareSize,
+            )
           }
         }
       }
@@ -128,13 +200,15 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (error) drawTiles('main')
   }, [error, bgImage, drawGrid, drawTiles])
 
-  const makeMatrix = () => Array.from({ length: levelHeight }, () => Array(levelWidth).fill(0))
+  const makeMatrix = () =>
+    Array.from({ length: levelHeight }, () => Array(levelWidth).fill(0))
 
   const addLevel = (type: 'new' | 'copy') => {
     if (levels.length >= 10) return
-    const newLevels = type === 'new'
-      ? [...levels, makeMatrix()]
-      : [...levels, JSON.parse(JSON.stringify(levels[levels.length - 1]))]
+    const newLevels =
+      type === 'new'
+        ? [...levels, makeMatrix()]
+        : [...levels, JSON.parse(JSON.stringify(levels[levels.length - 1]))]
     setLevels(newLevels)
     setCurrentLevel(newLevels.length - 1)
     refreshMain()
@@ -150,15 +224,25 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (!mainCanvas.current || mainCanvas.current !== e.target || !levels.length) return
+      if (
+        !mainCanvas.current ||
+        mainCanvas.current !== e.target ||
+        !levels.length
+      )
+        return
       mainCanvas.current.oncontextmenu = () => false
       const newLevels = [...levels]
       const matrix = [...levels[currentLevel].map((r) => [...r])]
       const rect = mainCanvas.current.getBoundingClientRect()
       const x = Math.floor((e.clientX - rect.left) / 50)
       const y = Math.floor((e.clientY - rect.top) / 50)
-      if (e.button === 2) { matrix[y][x] = matrix[y][x] - 1; if (matrix[y][x] < 0) matrix[y][x] = 3 }
-      else { matrix[y][x] = matrix[y][x] + 1; if (matrix[y][x] > 3) matrix[y][x] = 0 }
+      if (e.button === 2) {
+        matrix[y][x] = matrix[y][x] - 1
+        if (matrix[y][x] < 0) matrix[y][x] = 3
+      } else {
+        matrix[y][x] = matrix[y][x] + 1
+        if (matrix[y][x] > 3) matrix[y][x] = 0
+      }
       newLevels[currentLevel] = matrix
       setLevels(newLevels)
       refreshMain()
@@ -171,18 +255,36 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     setFileError(undefined)
     const file = e.target.files?.[0]
     if (!file) return
-    if (!imageFileVerification(file.type)) { setFileError('format'); return }
+    if (!imageFileVerification(file.type)) {
+      setFileError('format')
+      return
+    }
     setBgImage({ name: file.name, url: URL.createObjectURL(file) })
-    if (levels.length === 0) { setLevels([makeMatrix()]); setCurrentLevel(0) }
-    else { setLevels([makeMatrix()]); setCurrentLevel(0); refreshMain() }
+    if (levels.length === 0) {
+      setLevels([makeMatrix()])
+      setCurrentLevel(0)
+    } else {
+      setLevels([makeMatrix()])
+      setCurrentLevel(0)
+      refreshMain()
+    }
   }
 
   const clickSave = () => {
     const errors = levelCheck([...levels])
     let ok = true
-    if (errors.length > 0) { setLevelsError({ open: true, indexes: errors }); ok = false }
-    if (!gameName || gameName[0] === ' ') { setNameError(gameName?.[0] === ' ' ? 'startSpace' : 'notFound'); ok = false }
-    if (!bgImage.url) { setFileError('notFound'); ok = false }
+    if (errors.length > 0) {
+      setLevelsError({ open: true, indexes: errors })
+      ok = false
+    }
+    if (!gameName || gameName[0] === ' ') {
+      setNameError(gameName?.[0] === ' ' ? 'startSpace' : 'notFound')
+      ok = false
+    }
+    if (!bgImage.url) {
+      setFileError('notFound')
+      ok = false
+    }
     if (!ok) return
     const bg = bgCanvas.current
     const main = mainCanvas.current
@@ -208,11 +310,21 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       for (let x = 0; x < levelWidth; x++) {
         for (let y = 0; y < levelHeight; y++) {
           if (lvl[y][x] === 0) continue
-          let shape = `${norm(x,y)}${norm(x,y-1)}${norm(x-1,y)}${norm(x,y+1)}${norm(x+1,y)}`
+          let shape = `${norm(x, y)}${norm(x, y - 1)}${norm(x - 1, y)}${norm(x, y + 1)}${norm(x + 1, y)}`
           if (shape === '10000') shape = '11111'
           if (!shapes[shape as keyof typeof shapes]) shape = 'null0'
           const [left, top] = shapes[shape as keyof typeof shapes]
-          ctx.drawImage(tilesImg.current, left * squareSize, top * squareSize, squareSize, squareSize, x * squareSize, y * squareSize, squareSize, squareSize)
+          ctx.drawImage(
+            tilesImg.current,
+            left * squareSize,
+            top * squareSize,
+            squareSize,
+            squareSize,
+            x * squareSize,
+            y * squareSize,
+            squareSize,
+            squareSize,
+          )
         }
       }
     }
@@ -222,36 +334,76 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       for (let x = 0; x < levelWidth; x++) {
         for (let y = 0; y < levelHeight; y++) {
           if (lvl[y][x] === 2 && pegmanImg.current) {
-            ctx.drawImage(pegmanImg.current, 0, 0, 50, 50, x * squareSize + 1.5, y * squareSize - 8, 50, 50)
+            ctx.drawImage(
+              pegmanImg.current,
+              0,
+              0,
+              50,
+              50,
+              x * squareSize + 1.5,
+              y * squareSize - 8,
+              50,
+              50,
+            )
           }
           if (lvl[y][x] === 3 && markerImg.current) {
-            ctx.drawImage(markerImg.current, 0, 0, 20, 34, x * squareSize + 15, y * squareSize - 8, 20, 34)
+            ctx.drawImage(
+              markerImg.current,
+              0,
+              0,
+              20,
+              34,
+              x * squareSize + 15,
+              y * squareSize - 8,
+              20,
+              34,
+            )
           }
         }
       }
     }
 
-    const previewFile = new File([dataURLToBlob(comp.toDataURL())], `preview_${bgImage.name}`)
+    const previewFile = new File(
+      [dataURLToBlob(comp.toDataURL())],
+      `preview_${bgImage.name}`,
+    )
     insertMaze(gameName, imageFile, previewFile, levels)
   }
 
-  useEffect(() => { setLevelsError({ open: false, indexes: levelCheck([...levels]) }) }, [levels])
+  useEffect(() => {
+    setLevelsError({ open: false, indexes: levelCheck([...levels]) })
+  }, [levels])
 
   return (
     <>
       {/* Full-screen dark container — mesma estrutura do MazeGame */}
-      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col" style={{ top: '72px', background: 'hsl(219,46%,7%)' }}>
-
+      <div
+        className="fixed bottom-0 left-0 right-0 z-30 flex flex-col"
+        style={{ top: '72px', background: 'hsl(219,46%,7%)' }}
+      >
         {/* ── Top bar ── */}
-        <div className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
-          <div className="flex-1 min-w-0">
-            <p className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.3)' }}>// editor de labirinto</p>
-            <span className="font-display text-sm font-semibold" style={{ color: 'rgba(255,255,255,0.88)' }}>Criar novo jogo</span>
+        <div
+          className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white"
+          style={{ borderColor: 'rgba(255,255,255,0.07)' }}
+        >
+          <div className="min-w-0 flex-1">
+            <p
+              className="font-mono text-[9px] uppercase tracking-[0.16em]"
+              style={{ color: 'rgba(255,255,255,0.3)' }}
+            >
+              // editor de labirinto
+            </p>
+            <span
+              className="font-display text-sm font-semibold"
+              style={{ color: 'rgba(255,255,255,0.88)' }}
+            >
+              Criar novo jogo
+            </span>
           </div>
 
           {/* Level pills */}
           {levels.length > 0 && (
-            <div className="mx-4 flex items-center gap-1.5 shrink-0">
+            <div className="mx-4 flex shrink-0 items-center gap-1.5">
               {levels.map((_, i) => {
                 const isActive = currentLevel === i && !saving
                 const isError = levelsError.indexes.includes(i + 1)
@@ -259,16 +411,23 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   <button
                     key={i}
                     disabled={saving}
-                    onClick={() => { if (currentLevel !== i) { setCurrentLevel(i); refreshMain() } }}
+                    onClick={() => {
+                      if (currentLevel !== i) {
+                        setCurrentLevel(i)
+                        refreshMain()
+                      }
+                    }}
                     className="h-1.5 rounded-full transition-all duration-300 disabled:opacity-40"
                     style={{
                       width: isActive ? 20 : 6,
                       background: isActive
                         ? 'hsl(var(--cat-events))'
                         : isError
-                        ? 'hsl(var(--cat-danger))'
-                        : 'rgba(255,255,255,0.15)',
-                      boxShadow: isActive ? '0 0 8px hsl(var(--cat-events) / 0.6)' : undefined,
+                          ? 'hsl(var(--cat-danger))'
+                          : 'rgba(255,255,255,0.15)',
+                      boxShadow: isActive
+                        ? '0 0 8px hsl(var(--cat-events) / 0.6)'
+                        : undefined,
                     }}
                   />
                 )
@@ -276,19 +435,45 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             </div>
           )}
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Level actions */}
-            <div className="flex items-center gap-1 mr-2">
-              <DarkLevelBtn disabled={saving} onClick={() => addLevel('new')} title="Novo nível em branco" danger={false}>+</DarkLevelBtn>
-              <DarkLevelBtn disabled={saving} onClick={() => addLevel('copy')} title="Duplicar último nível" danger={false}><FaRegCopy size={9} /></DarkLevelBtn>
-              <DarkLevelBtn disabled={saving} onClick={() => levels.length > 1 ? setShowRemoveLevel(true) : null} title="Remover último nível" danger={true}>−</DarkLevelBtn>
+            <div className="mr-2 flex items-center gap-1">
+              <DarkLevelBtn
+                disabled={saving}
+                onClick={() => addLevel('new')}
+                title="Novo nível em branco"
+                danger={false}
+              >
+                +
+              </DarkLevelBtn>
+              <DarkLevelBtn
+                disabled={saving}
+                onClick={() => addLevel('copy')}
+                title="Duplicar último nível"
+                danger={false}
+              >
+                <FaRegCopy size={9} />
+              </DarkLevelBtn>
+              <DarkLevelBtn
+                disabled={saving}
+                onClick={() =>
+                  levels.length > 1 ? setShowRemoveLevel(true) : null
+                }
+                title="Remover último nível"
+                danger={true}
+              >
+                −
+              </DarkLevelBtn>
             </div>
 
             <button
               disabled={saving}
               onClick={() => setShowInstructions(true)}
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
-              style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' }}
+              style={{
+                border: '1px solid rgba(255,255,255,0.1)',
+                color: 'rgba(255,255,255,0.4)',
+              }}
             >
               ? Ajuda
             </button>
@@ -296,104 +481,299 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               disabled={saving}
               onClick={clickSave}
               className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
-              style={{ background: 'hsl(var(--cat-loops))', boxShadow: '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)' }}
+              style={{
+                background: 'hsl(var(--cat-loops))',
+                boxShadow:
+                  '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
+              }}
             >
-              {saving ? <span className="font-mono tracking-wide">salvando…</span> : '▣ Salvar'}
+              {saving ? (
+                <span className="font-mono tracking-wide">salvando…</span>
+              ) : (
+                '▣ Salvar'
+              )}
             </button>
           </div>
         </div>
 
         {/* ── Main split ── */}
         <div className="flex flex-1 overflow-hidden">
-
           {/* ── Canvas column ── */}
-          <div className="flex shrink-0 flex-col items-center justify-center p-6" style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}>
-
+          <div
+            className="flex shrink-0 flex-col items-center justify-center p-6"
+            style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}
+          >
             {/* Canvas com glow */}
-            <div className="relative overflow-hidden rounded-xl" style={{
-              width: dimensions.width, height: dimensions.height,
-              boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
-            }}>
-              <canvas ref={bgCanvas} width={dimensions.width} height={dimensions.height} className="absolute inset-0" style={{ imageRendering: 'pixelated' }} />
-              <canvas ref={mainCanvas} width={dimensions.width} height={dimensions.height} className="relative cursor-crosshair block" style={{ imageRendering: 'pixelated' }} />
+            <div
+              className="relative overflow-hidden rounded-xl"
+              style={{
+                width: dimensions.width,
+                height: dimensions.height,
+                boxShadow:
+                  '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
+              }}
+            >
+              <canvas
+                ref={bgCanvas}
+                width={dimensions.width}
+                height={dimensions.height}
+                className="absolute inset-0"
+                style={{ imageRendering: 'pixelated' }}
+              />
+              <canvas
+                ref={mainCanvas}
+                width={dimensions.width}
+                height={dimensions.height}
+                className="relative block cursor-crosshair"
+                style={{ imageRendering: 'pixelated' }}
+              />
             </div>
 
             {/* Legend — pill igual ao MazeGame */}
-            <div className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <span className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.3)' }}>legenda</span>
+            <div
+              className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5"
+              style={{
+                background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <span
+                className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+                style={{ color: 'rgba(255,255,255,0.3)' }}
+              >
+                legenda
+              </span>
 
               {[
-                { key: 'vazio', content: <div style={{ width: 16, height: 16, borderRadius: 3, border: '1px dashed rgba(255,255,255,0.25)', flexShrink: 0 }} /> },
-                { key: 'início', content: <div style={{ width: 16, height: 18, backgroundImage: `url(${pegmanSrc})`, backgroundPosition: '0 center', backgroundSize: 'auto 18px', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated', flexShrink: 0 }} /> },
-                { key: 'caminho', content: <div style={{ width: 16, height: 16, backgroundImage: `url(${tilesSrc})`, backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2, flexShrink: 0 }} /> },
-                { key: 'fim', content: <img src={markerSrc} alt="fim" width={9} height={16} style={{ imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} /> },
+                {
+                  key: 'vazio',
+                  content: (
+                    <div
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: 3,
+                        border: '1px dashed rgba(255,255,255,0.25)',
+                        flexShrink: 0,
+                      }}
+                    />
+                  ),
+                },
+                {
+                  key: 'início',
+                  content: (
+                    <div
+                      style={{
+                        width: 16,
+                        height: 18,
+                        backgroundImage: `url(${pegmanSrc})`,
+                        backgroundPosition: '0 center',
+                        backgroundSize: 'auto 18px',
+                        backgroundRepeat: 'no-repeat',
+                        imageRendering: 'pixelated',
+                        flexShrink: 0,
+                      }}
+                    />
+                  ),
+                },
+                {
+                  key: 'caminho',
+                  content: (
+                    <div
+                      style={{
+                        width: 16,
+                        height: 16,
+                        backgroundImage: `url(${tilesSrc})`,
+                        backgroundPosition: '-40px -40px',
+                        backgroundSize: '100px 80px',
+                        imageRendering: 'pixelated',
+                        borderRadius: 2,
+                        flexShrink: 0,
+                      }}
+                    />
+                  ),
+                },
+                {
+                  key: 'fim',
+                  content: (
+                    <img
+                      src={markerSrc}
+                      alt="fim"
+                      width={9}
+                      height={16}
+                      style={{
+                        imageRendering: 'pixelated',
+                        display: 'block',
+                        flexShrink: 0,
+                      }}
+                    />
+                  ),
+                },
               ].map(({ key, content }, i, arr) => (
                 <div key={key} className="flex items-center gap-1.5">
                   {content}
-                  <span className="font-mono text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.72)' }}>{key}</span>
-                  {i < arr.length - 1 && <span className="mx-1.5 text-[9px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>}
+                  <span
+                    className="font-mono text-[10px] font-medium"
+                    style={{ color: 'rgba(255,255,255,0.72)' }}
+                  >
+                    {key}
+                  </span>
+                  {i < arr.length - 1 && (
+                    <span
+                      className="mx-1.5 text-[9px]"
+                      style={{ color: 'rgba(255,255,255,0.15)' }}
+                    >
+                      ·
+                    </span>
+                  )}
                 </div>
               ))}
-
             </div>
           </div>
 
           {/* ── Sidebar (controles) ── */}
-          <div className="flex flex-col w-[260px] shrink-0" style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}>
-            <div className="flex items-center px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <span className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.25)' }}>// controles</span>
+          <div
+            className="flex w-[260px] shrink-0 flex-col"
+            style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}
+          >
+            <div
+              className="flex items-center px-4 py-2.5"
+              style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+            >
+              <span
+                className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                style={{ color: 'rgba(255,255,255,0.25)' }}
+              >
+                // controles
+              </span>
             </div>
 
             <div className="flex flex-col gap-4 px-5 py-5">
               {/* Nome */}
               <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>nome do jogo</label>
+                <label
+                  className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                  style={{ color: 'rgba(255,255,255,0.35)' }}
+                >
+                  nome do jogo
+                </label>
                 <input
                   disabled={saving}
                   type="text"
                   maxLength={24}
                   placeholder="meu labirinto"
                   className="w-full rounded-lg px-3 py-2 text-sm text-white outline-none transition disabled:opacity-40"
-                  style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)' }}
-                  onChange={(e) => { setGameName(e.target.value); setNameError(undefined) }}
+                  style={{
+                    background: 'rgba(255,255,255,0.07)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                  }}
+                  onChange={(e) => {
+                    setGameName(e.target.value)
+                    setNameError(undefined)
+                  }}
                 />
-                {nameError === 'notFound' && <p className="font-mono text-[10px] text-blockly-danger">nome obrigatório</p>}
-                {nameError === 'startSpace' && <p className="font-mono text-[10px] text-blockly-danger">não pode iniciar com espaço</p>}
+                {nameError === 'notFound' && (
+                  <p className="font-mono text-[10px] text-blockly-danger">
+                    nome obrigatório
+                  </p>
+                )}
+                {nameError === 'startSpace' && (
+                  <p className="font-mono text-[10px] text-blockly-danger">
+                    não pode iniciar com espaço
+                  </p>
+                )}
               </div>
 
               {/* Imagem */}
               <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>imagem de fundo</label>
+                <label
+                  className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                  style={{ color: 'rgba(255,255,255,0.35)' }}
+                >
+                  imagem de fundo
+                </label>
                 {!saving ? (
-                  <label htmlFor="bgFile" className="flex items-center gap-2 rounded-lg px-3 py-2 cursor-pointer transition-all"
-                    style={{ border: '1px dashed rgba(255,255,255,0.12)' }}>
-                    <BiImageAdd style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }} />
-                    <span className="truncate font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>{bgImage.name || 'escolher arquivo'}</span>
+                  <label
+                    htmlFor="bgFile"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-all"
+                    style={{ border: '1px dashed rgba(255,255,255,0.12)' }}
+                  >
+                    <BiImageAdd
+                      style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}
+                    />
+                    <span
+                      className="truncate font-mono text-[11px]"
+                      style={{ color: 'rgba(255,255,255,0.4)' }}
+                    >
+                      {bgImage.name || 'escolher arquivo'}
+                    </span>
                   </label>
                 ) : (
-                  <div className="flex items-center gap-2 rounded-lg px-3 py-2 opacity-40" style={{ border: '1px dashed rgba(255,255,255,0.08)' }}>
-                    <BiImageAdd style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }} />
-                    <span className="truncate font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>{bgImage.name}</span>
+                  <div
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 opacity-40"
+                    style={{ border: '1px dashed rgba(255,255,255,0.08)' }}
+                  >
+                    <BiImageAdd
+                      style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}
+                    />
+                    <span
+                      className="truncate font-mono text-[11px]"
+                      style={{ color: 'rgba(255,255,255,0.4)' }}
+                    >
+                      {bgImage.name}
+                    </span>
                   </div>
                 )}
-                <input disabled={saving} type="file" id="bgFile" accept="image/*" className="hidden" onChange={initCanvas} />
-                {fileError === 'notFound' && <p className="font-mono text-[10px] text-blockly-danger">imagem obrigatória</p>}
-                {fileError === 'format' && <p className="font-mono text-[10px] text-blockly-danger">formato inválido</p>}
+                <input
+                  disabled={saving}
+                  type="file"
+                  id="bgFile"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={initCanvas}
+                />
+                {fileError === 'notFound' && (
+                  <p className="font-mono text-[10px] text-blockly-danger">
+                    imagem obrigatória
+                  </p>
+                )}
+                {fileError === 'format' && (
+                  <p className="font-mono text-[10px] text-blockly-danger">
+                    formato inválido
+                  </p>
+                )}
               </div>
 
               {/* Níveis */}
               {levels.length > 0 && (
-                <div className="rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] mb-1" style={{ color: 'rgba(255,255,255,0.25)' }}>níveis criados</p>
+                <div
+                  className="rounded-xl px-4 py-3"
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.07)',
+                  }}
+                >
+                  <p
+                    className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]"
+                    style={{ color: 'rgba(255,255,255,0.25)' }}
+                  >
+                    níveis criados
+                  </p>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-display text-3xl font-semibold text-white">{levels.length}</span>
-                    <span className="font-mono text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>de 10</span>
+                    <span className="font-display text-3xl font-semibold text-white">
+                      {levels.length}
+                    </span>
+                    <span
+                      className="font-mono text-[10px]"
+                      style={{ color: 'rgba(255,255,255,0.3)' }}
+                    >
+                      de 10
+                    </span>
                   </div>
                 </div>
               )}
             </div>
           </div>
-
         </div>
 
         {/* Hidden images */}
@@ -401,13 +781,29 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
         <img ref={markerImg} src={markerSrc} alt="" className="hidden" />
 
-        {showInstructions && <InstructionsModal onClose={() => setShowInstructions(false)} />}
-        {showRemoveLevel && <RemoveLevelModal onClose={() => setShowRemoveLevel(false)} onConfirm={() => { removeLevel(); setShowRemoveLevel(false) }} />}
+        {showInstructions && (
+          <InstructionsModal onClose={() => setShowInstructions(false)} />
+        )}
+        {showRemoveLevel && (
+          <RemoveLevelModal
+            onClose={() => setShowRemoveLevel(false)}
+            onConfirm={() => {
+              removeLevel()
+              setShowRemoveLevel(false)
+            }}
+          />
+        )}
         {levelsError.open && (
           <LevelsErrorModal
             indexes={levelsError.indexes}
-            onClose={() => setLevelsError({ open: false, indexes: levelsError.indexes })}
-            onGoTo={(i) => { setCurrentLevel(i - 1); refreshMain(); setLevelsError({ open: false, indexes: levelsError.indexes }) }}
+            onClose={() =>
+              setLevelsError({ open: false, indexes: levelsError.indexes })
+            }
+            onGoTo={(i) => {
+              setCurrentLevel(i - 1)
+              refreshMain()
+              setLevelsError({ open: false, indexes: levelsError.indexes })
+            }}
           />
         )}
       </div>
@@ -416,7 +812,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 }
 
 function DarkLevelBtn({
-  children, onClick, disabled, title, danger,
+  children,
+  onClick,
+  disabled,
+  title,
+  danger,
 }: {
   children: React.ReactNode
   onClick: () => void
@@ -430,9 +830,22 @@ function DarkLevelBtn({
       onClick={onClick}
       title={title}
       className="flex h-6 w-6 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40"
-      style={{ border: '1px solid rgba(255,255,255,0.1)', color: danger ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.4)' }}
-      onMouseEnter={e => { e.currentTarget.style.color = danger ? 'hsl(var(--cat-danger))' : 'hsl(var(--cat-motion))'; e.currentTarget.style.borderColor = danger ? 'hsl(var(--cat-danger) / 0.5)' : 'hsl(var(--cat-motion) / 0.5)' }}
-      onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.4)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
+      style={{
+        border: '1px solid rgba(255,255,255,0.1)',
+        color: danger ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.4)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = danger
+          ? 'hsl(var(--cat-danger))'
+          : 'hsl(var(--cat-motion))'
+        e.currentTarget.style.borderColor = danger
+          ? 'hsl(var(--cat-danger) / 0.5)'
+          : 'hsl(var(--cat-motion) / 0.5)'
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = 'rgba(255,255,255,0.4)'
+        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+      }}
     >
       {children}
     </button>

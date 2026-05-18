@@ -1,7 +1,14 @@
 import type React from 'react'
 import { cn } from '@/lib/utils'
 
-type BlockChipColor = 'motion' | 'loops' | 'logic' | 'funcs' | 'vars' | 'events' | 'danger'
+type BlockChipColor =
+  | 'motion'
+  | 'loops'
+  | 'logic'
+  | 'funcs'
+  | 'vars'
+  | 'events'
+  | 'danger'
 type BlockChipSize = 'sm' | 'md' | 'lg'
 
 const colors: Record<BlockChipColor, string> = {
@@ -27,7 +34,12 @@ type BlockChipProps = {
   className?: string
 }
 
-export function BlockChip({ children, color = 'motion', size = 'md', className }: BlockChipProps) {
+export function BlockChip({
+  children,
+  color = 'motion',
+  size = 'md',
+  className,
+}: BlockChipProps) {
   return (
     <span
       className={cn(

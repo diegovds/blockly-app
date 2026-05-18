@@ -15,8 +15,8 @@ export function HomeHero({ totalMazes }: { totalMazes: number }) {
             Resolva. Crie. Compartilhe.
           </h1>
           <p className="mt-2 max-w-[480px] text-sm leading-6 text-white/85">
-            Encontre labirintos criados pela comunidade ou monte o seu para uma turma,
-            oficina ou amigo.
+            Encontre labirintos criados pela comunidade ou monte o seu para uma
+            turma, oficina ou amigo.
           </p>
         </div>
 

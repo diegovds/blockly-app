@@ -10,7 +10,10 @@ type SearchMazesPagination = {
   nameLimit?: number
 }
 
-export function useSearchMazes(q: string, pagination: SearchMazesPagination = {}) {
+export function useSearchMazes(
+  q: string,
+  pagination: SearchMazesPagination = {},
+) {
   const codePage = pagination.codePage ?? 1
   const namePage = pagination.namePage ?? 1
   const codeLimit = pagination.codeLimit ?? 12
@@ -18,7 +21,8 @@ export function useSearchMazes(q: string, pagination: SearchMazesPagination = {}
 
   return useQuery<GetMazesSearch200>({
     queryKey: ['mazes', 'search', q, codePage, namePage, codeLimit, nameLimit],
-    queryFn: () => getMazesSearch({ q, codePage, namePage, codeLimit, nameLimit }),
+    queryFn: () =>
+      getMazesSearch({ q, codePage, namePage, codeLimit, nameLimit }),
     enabled: q.trim().length > 0,
     staleTime: 30_000,
   })

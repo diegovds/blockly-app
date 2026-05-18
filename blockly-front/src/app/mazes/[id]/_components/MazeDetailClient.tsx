@@ -15,7 +15,8 @@ dayjs.locale('pt-br')
 
 type Props = { maze: GetMazesId200 }
 
-const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
+const CHECKER =
+  'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
 
 export default function MazeDetailClient({ maze }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
@@ -63,31 +64,41 @@ export default function MazeDetailClient({ maze }: Props) {
               className="relative flex max-w-full items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface"
               title="Clique para jogar"
             >
-            {!imgLoaded && !imgError && (
-              <div className="absolute inset-0 z-10 grid min-h-[240px] min-w-[320px] place-items-center bg-surface">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
-              </div>
-            )}
+              {!imgLoaded && !imgError && (
+                <div className="absolute inset-0 z-10 grid min-h-[240px] min-w-[320px] place-items-center bg-surface">
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
+                </div>
+              )}
 
-            {imgError ? (
-              <div
-                className="flex items-center justify-center"
-                style={{ width: 700, height: 600, maxHeight: 560, maxWidth: '100%', background: CHECKER }}
-              >
-                <span className="font-mono text-xs text-ink/30">sem imagem de fundo</span>
-              </div>
-            ) : (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                ref={imgRef}
-                src={maze.previewUrl || maze.imageUrl || undefined}
-                alt={maze.name}
-                className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                onLoad={() => setImgLoaded(true)}
-                onError={() => { setImgLoaded(true); setImgError(true) }}
-              />
-            )}
-
+              {imgError ? (
+                <div
+                  className="flex items-center justify-center"
+                  style={{
+                    width: 700,
+                    height: 600,
+                    maxHeight: 560,
+                    maxWidth: '100%',
+                    background: CHECKER,
+                  }}
+                >
+                  <span className="font-mono text-xs text-ink/30">
+                    sem imagem de fundo
+                  </span>
+                </div>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  ref={imgRef}
+                  src={maze.previewUrl || maze.imageUrl || undefined}
+                  alt={maze.name}
+                  className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => {
+                    setImgLoaded(true)
+                    setImgError(true)
+                  }}
+                />
+              )}
             </button>
           </div>
         </section>
@@ -101,7 +112,10 @@ export default function MazeDetailClient({ maze }: Props) {
               {maze.name}
             </h1>
             <div className="mt-2 flex items-center gap-2 text-[13px] text-ink-3">
-              por <span className="font-medium text-ink-2">{maze.user?.name ?? 'Anonimo'}</span>
+              por{' '}
+              <span className="font-medium text-ink-2">
+                {maze.user?.name ?? 'Anonimo'}
+              </span>
               <span>·</span>
               <span>{dayjs(maze.createdAt).format('DD/MM/YYYY')}</span>
             </div>
@@ -116,7 +130,7 @@ export default function MazeDetailClient({ maze }: Props) {
             <button
               type="button"
               onClick={handlePlay}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 sm:flex-1 sm:w-auto"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 sm:w-auto sm:flex-1"
             >
               <Icon name="play" className="h-4 w-4" />
               Jogar agora
@@ -130,7 +144,6 @@ export default function MazeDetailClient({ maze }: Props) {
               Copiar link
             </button>
           </div>
-
         </aside>
       </div>
     </main>
@@ -152,9 +165,15 @@ function Stat({
   }[color]
 
   return (
-    <div className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}>
-      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">{label}</div>
-      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">{value}</div>
+    <div
+      className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}
+    >
+      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">
+        {label}
+      </div>
+      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">
+        {value}
+      </div>
     </div>
   )
 }
@@ -171,4 +190,3 @@ function getLevels(levels: unknown): unknown[] {
   }
   return []
 }
-

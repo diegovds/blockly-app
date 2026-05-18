@@ -27,7 +27,11 @@ export async function getSession(): Promise<Session | null> {
   }
 }
 
-export function setTokenCookie(token: string): { name: string; value: string; options: object } {
+export function setTokenCookie(token: string): {
+  name: string
+  value: string
+  options: object
+} {
   return {
     name: COOKIE_NAME,
     value: token,

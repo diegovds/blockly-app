@@ -4,7 +4,6 @@ import Link from 'next/link'
 export default function NotFound() {
   return (
     <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-background px-6">
-
       {/* 404 fantasma de fundo */}
       <span
         className="pointer-events-none absolute select-none font-mono font-bold leading-none text-ink"
@@ -16,23 +15,35 @@ export default function NotFound() {
 
       {/* Blocos decorativos — esquerda */}
       <div className="pointer-events-none absolute left-8 top-16 hidden flex-col gap-1.5 opacity-40 lg:flex">
-        <BlockChip color="events" size="lg">quando começar</BlockChip>
+        <BlockChip color="events" size="lg">
+          quando começar
+        </BlockChip>
         <div className="pl-[18px]">
-          <BlockChip color="motion" size="lg">mover para frente</BlockChip>
+          <BlockChip color="motion" size="lg">
+            mover para frente
+          </BlockChip>
         </div>
         <div className="pl-9">
-          <BlockChip color="loops" size="lg">repetir 3 vezes</BlockChip>
+          <BlockChip color="loops" size="lg">
+            repetir 3 vezes
+          </BlockChip>
         </div>
         <div className="pl-[18px]">
-          <BlockChip color="vars" size="lg">virar à esquerda</BlockChip>
+          <BlockChip color="vars" size="lg">
+            virar à esquerda
+          </BlockChip>
         </div>
       </div>
 
       {/* Blocos decorativos — direita */}
       <div className="pointer-events-none absolute bottom-16 right-8 hidden flex-col items-end gap-1.5 opacity-25 lg:flex">
-        <BlockChip color="funcs" size="lg">minha função</BlockChip>
+        <BlockChip color="funcs" size="lg">
+          minha função
+        </BlockChip>
         <div className="pr-[18px]">
-          <BlockChip color="motion" size="lg">mover para frente</BlockChip>
+          <BlockChip color="motion" size="lg">
+            mover para frente
+          </BlockChip>
         </div>
       </div>
 
@@ -45,7 +56,8 @@ export default function NotFound() {
           Labirinto não encontrado
         </h1>
         <p className="mt-4 text-[14px] leading-relaxed text-ink/50">
-          Esta página não existe — talvez o link esteja errado ou o conteúdo foi removido.
+          Esta página não existe — talvez o link esteja errado ou o conteúdo foi
+          removido.
         </p>
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">

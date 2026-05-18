@@ -5,480 +5,464 @@
  * API da plataforma My Blockly Maze
  * OpenAPI spec version: 2.0.0
  */
-import { customFetch } from '../lib/fetch-client';
+import { customFetch } from '../lib/fetch-client'
 export type Get200 = {
-  api: string;
-};
+  api: string
+}
 
 export type PostUsersBody = {
   /** @minLength 2 */
-  name: string;
+  name: string
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
-  email: string;
+  email: string
   /** @minLength 6 */
-  password: string;
-};
+  password: string
+}
 
 export type PostUsers201MazesItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  updatedAt: string;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  updatedAt: string
+}
 
 export type PostUsers201Meta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type PostUsers201 = {
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-  mazes: PostUsers201MazesItem[];
-  meta: PostUsers201Meta;
-};
+  id: string
+  name: string
+  email: string
+  createdAt: string
+  updatedAt: string
+  mazes: PostUsers201MazesItem[]
+  meta: PostUsers201Meta
+}
 
 export type PostUsers409 = {
-  message: string;
-};
+  message: string
+}
 
 export type GetUsersParams = {
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-};
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  page?: number
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
 
 export type GetUsers200MazesItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  updatedAt: string;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  updatedAt: string
+}
 
 export type GetUsers200Meta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type GetUsers200 = {
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-  mazes: GetUsers200MazesItem[];
-  meta: GetUsers200Meta;
-};
+  id: string
+  name: string
+  email: string
+  createdAt: string
+  updatedAt: string
+  mazes: GetUsers200MazesItem[]
+  meta: GetUsers200Meta
+}
 
 export type GetUsers404 = {
-  message: string;
-};
+  message: string
+}
 
 export type PatchUsersBody = {
   /** @minLength 2 */
-  name?: string;
+  name?: string
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
-  email?: string;
+  email?: string
   /** @minLength 6 */
-  currentPassword?: string;
+  currentPassword?: string
   /** @minLength 6 */
-  newPassword?: string;
-};
+  newPassword?: string
+}
 
 export type PatchUsers200MazesItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  updatedAt: string;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  updatedAt: string
+}
 
 export type PatchUsers200Meta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type PatchUsers200 = {
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-  mazes: PatchUsers200MazesItem[];
-  meta: PatchUsers200Meta;
-};
+  id: string
+  name: string
+  email: string
+  createdAt: string
+  updatedAt: string
+  mazes: PatchUsers200MazesItem[]
+  meta: PatchUsers200Meta
+}
 
 export type PatchUsers404 = {
-  message: string;
-};
+  message: string
+}
 
 export type PatchUsers409 = {
-  message: string;
-};
+  message: string
+}
 
 /**
  * Conta deletada
  * @nullable
  */
-export type DeleteUsers204 = typeof DeleteUsers204[keyof typeof DeleteUsers204] | null;
+export type DeleteUsers204 =
+  | (typeof DeleteUsers204)[keyof typeof DeleteUsers204]
+  | null
 
-
-export const DeleteUsers204 = {
-} as const;
+export const DeleteUsers204 = {} as const
 
 export type DeleteUsers404 = {
-  message: string;
-};
+  message: string
+}
 
 export type PostUsersLoginBody = {
   /** @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$ */
-  email: string;
+  email: string
   /** @minLength 6 */
-  password: string;
-};
+  password: string
+}
 
 export type PostUsersLogin200 = {
-  token: string;
-};
+  token: string
+}
 
 export type PostUsersLogin401 = {
-  message: string;
-};
+  message: string
+}
 
 export type GetMazesParams = {
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-};
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  page?: number
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+}
 
 export type GetMazes200DataItemUser = {
-  name: string;
-};
+  name: string
+}
 
 export type GetMazes200DataItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  user: GetMazes200DataItemUser;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  user: GetMazes200DataItemUser
+}
 
 export type GetMazes200Meta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type GetMazes200 = {
-  data: GetMazes200DataItem[];
-  meta: GetMazes200Meta;
-};
+  data: GetMazes200DataItem[]
+  meta: GetMazes200Meta
+}
 
 export type PostMazes201User = {
-  name: string;
-};
+  name: string
+}
 
 export type PostMazes201 = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  userId: string;
-  executions: number;
-  code: string;
-  createdAt: string;
-  updatedAt: string;
-  user?: PostMazes201User;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  userId: string
+  executions: number
+  code: string
+  createdAt: string
+  updatedAt: string
+  user?: PostMazes201User
+}
 
 export type PostMazes400 = {
-  message: string;
-};
+  message: string
+}
 
 export type GetMazesSearchParams = {
-/**
- * @minLength 1
- */
-q: string;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-codePage?: number;
-/**
- * @minimum 1
- * @maximum 9007199254740991
- */
-namePage?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-codeLimit?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-nameLimit?: number;
-};
+  /**
+   * @minLength 1
+   */
+  q: string
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  page?: number
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  codePage?: number
+  /**
+   * @minimum 1
+   * @maximum 9007199254740991
+   */
+  namePage?: number
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  codeLimit?: number
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  nameLimit?: number
+}
 
 export type GetMazesSearch200CodeDataItemUser = {
-  name: string;
-};
+  name: string
+}
 
 export type GetMazesSearch200CodeDataItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  user: GetMazesSearch200CodeDataItemUser;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  user: GetMazesSearch200CodeDataItemUser
+}
 
 export type GetMazesSearch200CodeMeta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type GetMazesSearch200Code = {
-  data: GetMazesSearch200CodeDataItem[];
-  meta: GetMazesSearch200CodeMeta;
-};
+  data: GetMazesSearch200CodeDataItem[]
+  meta: GetMazesSearch200CodeMeta
+}
 
 export type GetMazesSearch200NameDataItemUser = {
-  name: string;
-};
+  name: string
+}
 
 export type GetMazesSearch200NameDataItem = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  code: string;
-  executions: number;
-  createdAt: string;
-  user: GetMazesSearch200NameDataItemUser;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  code: string
+  executions: number
+  createdAt: string
+  user: GetMazesSearch200NameDataItemUser
+}
 
 export type GetMazesSearch200NameMeta = {
-  page: number;
-  limit: number;
-  totalCategories: number;
-  totalPages: number;
-};
+  page: number
+  limit: number
+  totalCategories: number
+  totalPages: number
+}
 
 export type GetMazesSearch200Name = {
-  data: GetMazesSearch200NameDataItem[];
-  meta: GetMazesSearch200NameMeta;
-};
+  data: GetMazesSearch200NameDataItem[]
+  meta: GetMazesSearch200NameMeta
+}
 
 export type GetMazesSearch200 = {
-  code: GetMazesSearch200Code;
-  name: GetMazesSearch200Name;
-};
+  code: GetMazesSearch200Code
+  name: GetMazesSearch200Name
+}
 
 export type GetMazesId200User = {
-  name: string;
-};
+  name: string
+}
 
 export type GetMazesId200 = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  userId: string;
-  executions: number;
-  code: string;
-  createdAt: string;
-  updatedAt: string;
-  user?: GetMazesId200User;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  userId: string
+  executions: number
+  code: string
+  createdAt: string
+  updatedAt: string
+  user?: GetMazesId200User
+}
 
 export type GetMazesId404 = {
-  message: string;
-};
+  message: string
+}
 
 export type PatchMazesId200User = {
-  name: string;
-};
+  name: string
+}
 
 export type PatchMazesId200 = {
-  id: string;
-  name: string;
-  image: string;
-  imageUrl: string;
-  preview: string;
-  previewUrl: string;
-  levels: unknown;
-  userId: string;
-  executions: number;
-  code: string;
-  createdAt: string;
-  updatedAt: string;
-  user?: PatchMazesId200User;
-};
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  preview: string
+  previewUrl: string
+  levels: unknown
+  userId: string
+  executions: number
+  code: string
+  createdAt: string
+  updatedAt: string
+  user?: PatchMazesId200User
+}
 
 export type PatchMazesId403 = {
-  message: string;
-};
+  message: string
+}
 
 export type PatchMazesId404 = {
-  message: string;
-};
+  message: string
+}
 
 /**
  * Deletado com sucesso
  * @nullable
  */
-export type DeleteMazesId204 = typeof DeleteMazesId204[keyof typeof DeleteMazesId204] | null;
+export type DeleteMazesId204 =
+  | (typeof DeleteMazesId204)[keyof typeof DeleteMazesId204]
+  | null
 
-
-export const DeleteMazesId204 = {
-} as const;
+export const DeleteMazesId204 = {} as const
 
 export type DeleteMazesId403 = {
-  message: string;
-};
+  message: string
+}
 
 export type DeleteMazesId404 = {
-  message: string;
-};
+  message: string
+}
 
 export const getGetUrl = () => {
-
-
-
-
   return `/`
 }
 
 /**
  * @summary Página inicial da API
  */
-export const get = async ( options?: RequestInit): Promise<Get200> => {
-
-  return customFetch<Get200>(getGetUrl(),
-  {
+export const get = async (options?: RequestInit): Promise<Get200> => {
+  return customFetch<Get200>(getGetUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
+    method: 'GET',
+  })
+}
 
 export const getPostUsersUrl = () => {
-
-
-
-
   return `/users`
 }
 
 /**
  * @summary Criar conta
  */
-export const postUsers = async (postUsersBody: PostUsersBody, options?: RequestInit): Promise<PostUsers201> => {
-
-  return customFetch<PostUsers201>(getPostUsersUrl(),
-  {
+export const postUsers = async (
+  postUsersBody: PostUsersBody,
+  options?: RequestInit,
+): Promise<PostUsers201> => {
+  return customFetch<PostUsers201>(getPostUsersUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(postUsersBody)
-  }
-);}
+    body: JSON.stringify(postUsersBody),
+  })
+}
 
-
-
-export const getGetUsersUrl = (params?: GetUsersParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getGetUsersUrl = (params?: GetUsersParams) => {
+  const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : value.toString())
     }
-  });
+  })
 
-  const stringifiedParams = normalizedParams.toString();
+  const stringifiedParams = normalizedParams.toString()
 
   return stringifiedParams.length > 0 ? `/users?${stringifiedParams}` : `/users`
 }
@@ -486,102 +470,80 @@ export const getGetUsersUrl = (params?: GetUsersParams,) => {
 /**
  * @summary Perfil do usuário com seus labirintos
  */
-export const getUsers = async (params?: GetUsersParams, options?: RequestInit): Promise<GetUsers200> => {
-
-  return customFetch<GetUsers200>(getGetUsersUrl(params),
-  {
+export const getUsers = async (
+  params?: GetUsersParams,
+  options?: RequestInit,
+): Promise<GetUsers200> => {
+  return customFetch<GetUsers200>(getGetUsersUrl(params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
+    method: 'GET',
+  })
+}
 
 export const getPatchUsersUrl = () => {
-
-
-
-
   return `/users`
 }
 
 /**
  * @summary Atualizar perfil
  */
-export const patchUsers = async (patchUsersBody: PatchUsersBody, options?: RequestInit): Promise<PatchUsers200> => {
-
-  return customFetch<PatchUsers200>(getPatchUsersUrl(),
-  {
+export const patchUsers = async (
+  patchUsersBody: PatchUsersBody,
+  options?: RequestInit,
+): Promise<PatchUsers200> => {
+  return customFetch<PatchUsers200>(getPatchUsersUrl(), {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(patchUsersBody)
-  }
-);}
-
-
+    body: JSON.stringify(patchUsersBody),
+  })
+}
 
 export const getDeleteUsersUrl = () => {
-
-
-
-
   return `/users`
 }
 
 /**
  * @summary Deletar conta
  */
-export const deleteUsers = async ( options?: RequestInit): Promise<DeleteUsers204> => {
-
-  return customFetch<DeleteUsers204>(getDeleteUsersUrl(),
-  {
+export const deleteUsers = async (
+  options?: RequestInit,
+): Promise<DeleteUsers204> => {
+  return customFetch<DeleteUsers204>(getDeleteUsersUrl(), {
     ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
+    method: 'DELETE',
+  })
+}
 
 export const getPostUsersLoginUrl = () => {
-
-
-
-
   return `/users/login`
 }
 
 /**
  * @summary Login
  */
-export const postUsersLogin = async (postUsersLoginBody: PostUsersLoginBody, options?: RequestInit): Promise<PostUsersLogin200> => {
-
-  return customFetch<PostUsersLogin200>(getPostUsersLoginUrl(),
-  {
+export const postUsersLogin = async (
+  postUsersLoginBody: PostUsersLoginBody,
+  options?: RequestInit,
+): Promise<PostUsersLogin200> => {
+  return customFetch<PostUsersLogin200>(getPostUsersLoginUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(postUsersLoginBody)
-  }
-);}
+    body: JSON.stringify(postUsersLoginBody),
+  })
+}
 
-
-
-export const getGetMazesUrl = (params?: GetMazesParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getGetMazesUrl = (params?: GetMazesParams) => {
+  const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : value.toString())
     }
-  });
+  })
 
-  const stringifiedParams = normalizedParams.toString();
+  const stringifiedParams = normalizedParams.toString()
 
   return stringifiedParams.length > 0 ? `/mazes?${stringifiedParams}` : `/mazes`
 }
@@ -589,140 +551,108 @@ export const getGetMazesUrl = (params?: GetMazesParams,) => {
 /**
  * @summary Listar todos os labirintos
  */
-export const getMazes = async (params?: GetMazesParams, options?: RequestInit): Promise<GetMazes200> => {
-
-  return customFetch<GetMazes200>(getGetMazesUrl(params),
-  {
+export const getMazes = async (
+  params?: GetMazesParams,
+  options?: RequestInit,
+): Promise<GetMazes200> => {
+  return customFetch<GetMazes200>(getGetMazesUrl(params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
+    method: 'GET',
+  })
+}
 
 export const getPostMazesUrl = () => {
-
-
-
-
   return `/mazes`
 }
 
 /**
  * @summary Criar labirinto (multipart/form-data)
  */
-export const postMazes = async ( options?: RequestInit): Promise<PostMazes201> => {
-
-  return customFetch<PostMazes201>(getPostMazesUrl(),
-  {
+export const postMazes = async (
+  options?: RequestInit,
+): Promise<PostMazes201> => {
+  return customFetch<PostMazes201>(getPostMazesUrl(), {
     ...options,
-    method: 'POST'
+    method: 'POST',
+  })
+}
 
-
-  }
-);}
-
-
-
-export const getGetMazesSearchUrl = (params: GetMazesSearchParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getGetMazesSearchUrl = (params: GetMazesSearchParams) => {
+  const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : value.toString())
     }
-  });
+  })
 
-  const stringifiedParams = normalizedParams.toString();
+  const stringifiedParams = normalizedParams.toString()
 
-  return stringifiedParams.length > 0 ? `/mazes/search?${stringifiedParams}` : `/mazes/search`
+  return stringifiedParams.length > 0
+    ? `/mazes/search?${stringifiedParams}`
+    : `/mazes/search`
 }
 
 /**
  * @summary Buscar labirintos por nome ou código
  */
-export const getMazesSearch = async (params: GetMazesSearchParams, options?: RequestInit): Promise<GetMazesSearch200> => {
-
-  return customFetch<GetMazesSearch200>(getGetMazesSearchUrl(params),
-  {
+export const getMazesSearch = async (
+  params: GetMazesSearchParams,
+  options?: RequestInit,
+): Promise<GetMazesSearch200> => {
+  return customFetch<GetMazesSearch200>(getGetMazesSearchUrl(params), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  })
+}
 
-
-  }
-);}
-
-
-
-export const getGetMazesIdUrl = (id: string,) => {
-
-
-
-
+export const getGetMazesIdUrl = (id: string) => {
   return `/mazes/${id}`
 }
 
 /**
  * @summary Buscar labirinto por ID
  */
-export const getMazesId = async (id: string, options?: RequestInit): Promise<GetMazesId200> => {
-
-  return customFetch<GetMazesId200>(getGetMazesIdUrl(id),
-  {
+export const getMazesId = async (
+  id: string,
+  options?: RequestInit,
+): Promise<GetMazesId200> => {
+  return customFetch<GetMazesId200>(getGetMazesIdUrl(id), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  })
+}
 
-
-  }
-);}
-
-
-
-export const getPatchMazesIdUrl = (id: string,) => {
-
-
-
-
+export const getPatchMazesIdUrl = (id: string) => {
   return `/mazes/${id}`
 }
 
 /**
  * @summary Atualizar labirinto (multipart/form-data)
  */
-export const patchMazesId = async (id: string, options?: RequestInit): Promise<PatchMazesId200> => {
-
-  return customFetch<PatchMazesId200>(getPatchMazesIdUrl(id),
-  {
+export const patchMazesId = async (
+  id: string,
+  options?: RequestInit,
+): Promise<PatchMazesId200> => {
+  return customFetch<PatchMazesId200>(getPatchMazesIdUrl(id), {
     ...options,
-    method: 'PATCH'
+    method: 'PATCH',
+  })
+}
 
-
-  }
-);}
-
-
-
-export const getDeleteMazesIdUrl = (id: string,) => {
-
-
-
-
+export const getDeleteMazesIdUrl = (id: string) => {
   return `/mazes/${id}`
 }
 
 /**
  * @summary Deletar labirinto
  */
-export const deleteMazesId = async (id: string, options?: RequestInit): Promise<DeleteMazesId204> => {
-
-  return customFetch<DeleteMazesId204>(getDeleteMazesIdUrl(id),
-  {
+export const deleteMazesId = async (
+  id: string,
+  options?: RequestInit,
+): Promise<DeleteMazesId204> => {
+  return customFetch<DeleteMazesId204>(getDeleteMazesIdUrl(id), {
     ...options,
-    method: 'DELETE'
-
-
-  }
-);}
+    method: 'DELETE',
+  })
+}

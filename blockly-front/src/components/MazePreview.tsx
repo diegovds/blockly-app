@@ -5,11 +5,26 @@ import { useEffect, useRef } from 'react'
 const SQ = 46
 
 const SHAPES: Record<string, [number, number]> = {
-  10010: [4, 0], 10100: [3, 3], 11000: [0, 1], 10001: [0, 2],
-  11010: [4, 1], 10101: [3, 2], 10011: [0, 0], 10110: [2, 0],
-  11100: [4, 2], 11001: [2, 3], 11011: [1, 1], 10111: [1, 0],
-  11110: [2, 1], 11101: [1, 2], 11111: [2, 2],
-  null0: [4, 3], null1: [3, 0], null2: [3, 1], null3: [0, 3], null4: [1, 3],
+  10010: [4, 0],
+  10100: [3, 3],
+  11000: [0, 1],
+  10001: [0, 2],
+  11010: [4, 1],
+  10101: [3, 2],
+  10011: [0, 0],
+  10110: [2, 0],
+  11100: [4, 2],
+  11001: [2, 3],
+  11011: [1, 1],
+  10111: [1, 0],
+  11110: [2, 1],
+  11101: [1, 2],
+  11111: [2, 2],
+  null0: [4, 3],
+  null1: [3, 0],
+  null2: [3, 1],
+  null3: [0, 3],
+  null4: [1, 3],
 }
 
 // Labirinto demo: 8 cols × 7 rows
@@ -30,9 +45,14 @@ const H = ROWS * SQ
 
 function tileCode(x: number, y: number) {
   const g = (tx: number, ty: number) =>
-    tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS ? '0' : MAZE[ty][tx] === 0 ? '0' : '1'
+    tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS
+      ? '0'
+      : MAZE[ty][tx] === 0
+        ? '0'
+        : '1'
   const self = g(x, y)
-  if (self === '0') return (x + y) % 3 === 0 ? 'null0' : `null${((x * 3 + y * 7) % 4) + 1}`
+  if (self === '0')
+    return (x + y) % 3 === 0 ? 'null0' : `null${((x * 3 + y * 7) % 4) + 1}`
   const code = `${g(x, y)}${g(x, y - 1)}${g(x - 1, y)}${g(x, y + 1)}${g(x + 1, y)}`
   return code === '10000' ? '11111' : code
 }
@@ -80,10 +100,30 @@ export default function MazePreview({ className }: { className?: string }) {
           const [sc, sr] = SHAPES[code] ?? [4, 3]
           ctx.drawImage(tiles, sc * 50, sr * 50, 50, 50, x * SQ, y * SQ, SQ, SQ)
           if (MAZE[y][x] === 2) {
-            ctx.drawImage(pegman, 0, 0, 49, 51, x * SQ + 1, y * SQ - Math.round(SQ * 0.15), SQ, Math.round(SQ * 1.1))
+            ctx.drawImage(
+              pegman,
+              0,
+              0,
+              49,
+              51,
+              x * SQ + 1,
+              y * SQ - Math.round(SQ * 0.15),
+              SQ,
+              Math.round(SQ * 1.1),
+            )
           }
           if (MAZE[y][x] === 3) {
-            ctx.drawImage(marker, 0, 0, 20, 34, x * SQ + Math.round(SQ * 0.3), y * SQ - Math.round(SQ * 0.1), Math.round(SQ * 0.43), Math.round(SQ * 0.73))
+            ctx.drawImage(
+              marker,
+              0,
+              0,
+              20,
+              34,
+              x * SQ + Math.round(SQ * 0.3),
+              y * SQ - Math.round(SQ * 0.1),
+              Math.round(SQ * 0.43),
+              Math.round(SQ * 0.73),
+            )
           }
         }
       }
@@ -92,8 +132,18 @@ export default function MazePreview({ className }: { className?: string }) {
       ctx.strokeStyle = 'rgba(34,197,94,0.3)'
       ctx.lineWidth = 0.5
       ctx.translate(0.5, 0.5)
-      for (let i = SQ; i < W; i += SQ) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke() }
-      for (let i = SQ; i < H; i += SQ) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke() }
+      for (let i = SQ; i < W; i += SQ) {
+        ctx.beginPath()
+        ctx.moveTo(i, 0)
+        ctx.lineTo(i, H)
+        ctx.stroke()
+      }
+      for (let i = SQ; i < H; i += SQ) {
+        ctx.beginPath()
+        ctx.moveTo(0, i)
+        ctx.lineTo(W, i)
+        ctx.stroke()
+      }
     })
   }, [])
 

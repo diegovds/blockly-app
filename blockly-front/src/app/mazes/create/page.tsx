@@ -9,5 +9,5 @@ export default async function Create() {
   const session = await getSession()
   if (!session) redirect('/login')
 
-  return <CreateClient token={session.token} />
+  return <CreateClient />
 }

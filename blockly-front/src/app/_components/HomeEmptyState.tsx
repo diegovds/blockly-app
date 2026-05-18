@@ -9,12 +9,15 @@ export function HomeEmptyState() {
         <MazeSample size={230} variant="sun" />
       </div>
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">nenhum jogo encontrado</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">
+          nenhum jogo encontrado
+        </p>
         <h3 className="mt-3 font-display text-4xl font-black leading-tight text-ink">
           Seja a primeira pessoa a publicar um labirinto.
         </h3>
         <p className="mt-4 max-w-xl text-sm leading-6 text-ink-3">
-          Crie uma fase, defina o caminho e deixe a comunidade tentar resolver com blocos.
+          Crie uma fase, defina o caminho e deixe a comunidade tentar resolver
+          com blocos.
         </p>
         <Link
           href="/mazes/create"

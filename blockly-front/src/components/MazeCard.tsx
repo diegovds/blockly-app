@@ -16,10 +16,10 @@ import { useState } from 'react'
 dayjs.locale('pt-br')
 
 type Maze = (
-  GetMazes200['data'][number] |
-  GetMazesSearch200CodeDataItem |
-  GetMazesSearch200NameDataItem |
-  GetUsers200MazesItem
+  | GetMazes200['data'][number]
+  | GetMazesSearch200CodeDataItem
+  | GetMazesSearch200NameDataItem
+  | GetUsers200MazesItem
 ) & {
   user?: GetMazesId200['user']
 }
@@ -31,9 +31,15 @@ type Props = {
   authorName?: string
 }
 
-const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
+const CHECKER =
+  'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
 
-export default function MazeCard({ maze, onDelete, index = 0, authorName: authorNameProp }: Props) {
+export default function MazeCard({
+  maze,
+  onDelete,
+  index = 0,
+  authorName: authorNameProp,
+}: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
   const delay = `${index * 60}ms`
@@ -42,8 +48,14 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
   const imageSrc = maze.previewUrl || maze.imageUrl
 
   return (
-    <article className="maze-card animate-fade-up flex flex-col" style={{ animationDelay: delay }}>
-      <div className="relative overflow-hidden bg-[#d8d2bf]" style={{ aspectRatio: '4 / 3' }}>
+    <article
+      className="maze-card flex animate-fade-up flex-col"
+      style={{ animationDelay: delay }}
+    >
+      <div
+        className="relative overflow-hidden bg-[#d8d2bf]"
+        style={{ aspectRatio: '4 / 3' }}
+      >
         {!imgLoaded && !imgError && (
           <div className="absolute inset-0 grid place-items-center">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/20 border-t-ink" />
@@ -54,7 +66,9 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
             className="absolute inset-0 flex items-center justify-center"
             style={{ background: CHECKER }}
           >
-            <span className="font-mono text-[10px] text-ink/30">sem imagem</span>
+            <span className="font-mono text-[10px] text-ink/30">
+              sem imagem
+            </span>
           </div>
         ) : (
           <Image
@@ -64,7 +78,10 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"
             className={`object-cover transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => setImgLoaded(true)}
-            onError={() => { setImgLoaded(true); setImgError(true) }}
+            onError={() => {
+              setImgLoaded(true)
+              setImgError(true)
+            }}
             loading={index === 0 ? 'eager' : 'lazy'}
             priority={index === 0}
             unoptimized
@@ -80,7 +97,9 @@ export default function MazeCard({ maze, onDelete, index = 0, authorName: author
           {maze.name}
         </h3>
         <div className="flex items-center gap-2 text-[11px] text-ink-3">
-          <span>{levelCount} {levelCount === 1 ? 'nivel' : 'niveis'}</span>
+          <span>
+            {levelCount} {levelCount === 1 ? 'nivel' : 'niveis'}
+          </span>
           <span className="h-1 w-1 rounded-full bg-border" />
           <span>{maze.executions} jogadas</span>
         </div>

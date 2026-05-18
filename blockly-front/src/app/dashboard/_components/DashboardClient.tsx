@@ -9,7 +9,13 @@ import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import type { GetUsers200, GetUsers200MazesItem } from '@/http/api'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useProfile } from '@/hooks/use-profile'
@@ -35,7 +41,9 @@ export default function DashboardClient({ user }: Props) {
     () => mazes.reduce((total, maze) => total + getLevelCount(maze), 0),
     [mazes],
   )
-  const lastMazeDate = mazes[0]?.createdAt ? dayjs(mazes[0].createdAt).format('DD/MM') : '--'
+  const lastMazeDate = mazes[0]?.createdAt
+    ? dayjs(mazes[0].createdAt).format('DD/MM')
+    : '--'
 
   const confirmDelete = () => {
     if (!toDelete) return
@@ -58,10 +66,14 @@ export default function DashboardClient({ user }: Props) {
           <div className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
             // {profile.name}
           </div>
-          <h1 className="font-display text-3xl font-semibold leading-tight text-ink">Meus jogos</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-ink">
+            Meus jogos
+          </h1>
           <p className="mt-1 text-[13px] text-ink-3">
-            {meta.totalCategories} {meta.totalCategories === 1 ? 'jogo publicado' : 'jogos publicados'} ·{' '}
-            {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'} nesta pagina
+            {meta.totalCategories}{' '}
+            {meta.totalCategories === 1 ? 'jogo publicado' : 'jogos publicados'}{' '}
+            · {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'}{' '}
+            nesta pagina
           </p>
         </div>
 
@@ -85,7 +97,7 @@ export default function DashboardClient({ user }: Props) {
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
             {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
-              <div key={i} className="maze-card animate-pulse flex flex-col">
+              <div key={i} className="maze-card flex animate-pulse flex-col">
                 <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
                 <div className="flex flex-col gap-2 p-3.5">
                   <div className="h-4 w-3/4 rounded bg-surface-2" />
@@ -96,8 +108,12 @@ export default function DashboardClient({ user }: Props) {
           </div>
         ) : mazes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
-            <h2 className="font-display text-lg font-semibold text-ink">Voce ainda nao criou nenhum jogo.</h2>
-            <p className="mt-1 text-sm text-ink-3">Comece criando um labirinto para publicar na comunidade.</p>
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Voce ainda nao criou nenhum jogo.
+            </h2>
+            <p className="mt-1 text-sm text-ink-3">
+              Comece criando um labirinto para publicar na comunidade.
+            </p>
             <Link
               href="/mazes/create"
               className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-semibold text-white"
@@ -119,17 +135,27 @@ export default function DashboardClient({ user }: Props) {
                 />
               ))}
             </div>
-            <PaginationControls meta={meta} isLoading={isLoading} onPageChange={setPage} />
+            <PaginationControls
+              meta={meta}
+              isLoading={isLoading}
+              onPageChange={setPage}
+            />
           </>
         )}
       </section>
 
-      <Dialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
+      <Dialog
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
+      >
         <DialogContent className="border-blockly-danger/30 bg-surface">
           <DialogHeader>
-            <DialogTitle className="font-display text-ink">Excluir jogo</DialogTitle>
+            <DialogTitle className="font-display text-ink">
+              Excluir jogo
+            </DialogTitle>
             <DialogDescription className="text-sm text-ink-3">
-              Confirma exclusao de <span className="font-medium text-ink">{toDelete?.name}</span>?
+              Confirma exclusao de{' '}
+              <span className="font-medium text-ink">{toDelete?.name}</span>?
               Essa acao nao pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
@@ -137,7 +163,11 @@ export default function DashboardClient({ user }: Props) {
             <Button variant="outline" onClick={() => setToDelete(null)}>
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={deleteMaze.isPending}>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleteMaze.isPending}
+            >
               {deleteMaze.isPending ? 'Excluindo...' : 'Excluir'}
             </Button>
           </div>
@@ -164,9 +194,15 @@ function Stat({
   }[color]
 
   return (
-    <div className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}>
-      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">{label}</div>
-      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">{value}</div>
+    <div
+      className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}
+    >
+      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">
+        {label}
+      </div>
+      <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">
+        {value}
+      </div>
     </div>
   )
 }

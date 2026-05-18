@@ -10,7 +10,11 @@ type Props = {
   onPageChange: (page: number) => void
 }
 
-export function PaginationControls({ meta, isLoading = false, onPageChange }: Props) {
+export function PaginationControls({
+  meta,
+  isLoading = false,
+  onPageChange,
+}: Props) {
   if (!meta || meta.totalPages <= 1) return null
 
   const previousPage = Math.max(1, meta.page - 1)

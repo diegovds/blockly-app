@@ -26,21 +26,28 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'My BLOCKLY Maze',
-  description: 'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
+  description:
+    'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
   icons: { icon: '/favicon.ico' },
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   const session = await getSession()
 
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}>
+    <html
+      lang="pt-BR"
+      data-scroll-behavior="smooth"
+      className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}
+    >
       <body className="font-sans">
         <QueryClientContext>
           <Navbar session={session} />
-          <main className="min-h-[calc(100vh-72px)]">
-            {children}
-          </main>
+          <main className="min-h-[calc(100vh-72px)]">{children}</main>
           <Toaster
             position="bottom-right"
             gutter={8}
@@ -56,7 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 fontFamily: 'var(--font-mono, monospace)',
                 fontWeight: 500,
                 letterSpacing: '0.01em',
-                boxShadow: '0 2px 0 rgba(0,0,0,0.25), 0 16px 40px -8px rgba(0,0,0,0.45)',
+                boxShadow:
+                  '0 2px 0 rgba(0,0,0,0.25), 0 16px 40px -8px rgba(0,0,0,0.45)',
                 maxWidth: '340px',
               },
               success: {

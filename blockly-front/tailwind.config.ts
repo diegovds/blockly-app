@@ -4,7 +4,11 @@ const config: Config = {
   darkMode: ['class'],
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    container: { center: true, padding: '1.5rem', screens: { '2xl': '1400px' } },
+    container: {
+      center: true,
+      padding: '1.5rem',
+      screens: { '2xl': '1400px' },
+    },
     extend: {
       colors: {
         border: 'hsl(var(--border))',

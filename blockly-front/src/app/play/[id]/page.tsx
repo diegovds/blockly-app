@@ -27,7 +27,10 @@ export default async function PlayPage({ params, searchParams }: Props) {
     ? (maze.levels as number[][][])
     : (JSON.parse(JSON.stringify(maze.levels)) as number[][][])
 
-  const startIndex = Math.max(0, Math.min(parseInt(level ?? '1') - 1, levels.length - 1))
+  const startIndex = Math.max(
+    0,
+    Math.min(parseInt(level ?? '1') - 1, levels.length - 1),
+  )
 
   return (
     <MazeGame

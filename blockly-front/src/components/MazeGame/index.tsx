@@ -3,7 +3,14 @@
 import Link from 'next/link'
 import Script from 'next/script'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FiArrowLeft, FiAward, FiCheckCircle, FiPlay, FiRotateCcw, FiXCircle } from 'react-icons/fi'
+import {
+  FiArrowLeft,
+  FiAward,
+  FiCheckCircle,
+  FiPlay,
+  FiRotateCcw,
+  FiXCircle,
+} from 'react-icons/fi'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -12,11 +19,26 @@ const PEGMAN_FRAME_W = 49
 const PEGMAN_FRAME_H = 51
 
 const SHAPES: Record<string, [number, number]> = {
-  10010: [4, 0], 10100: [3, 3], 11000: [0, 1], 10001: [0, 2],
-  11010: [4, 1], 10101: [3, 2], 10011: [0, 0], 10110: [2, 0],
-  11100: [4, 2], 11001: [2, 3], 11011: [1, 1], 10111: [1, 0],
-  11110: [2, 1], 11101: [1, 2], 11111: [2, 2],
-  null0: [4, 3], null1: [3, 0], null2: [3, 1], null3: [0, 3], null4: [1, 3],
+  10010: [4, 0],
+  10100: [3, 3],
+  11000: [0, 1],
+  10001: [0, 2],
+  11010: [4, 1],
+  10101: [3, 2],
+  10011: [0, 0],
+  10110: [2, 0],
+  11100: [4, 2],
+  11001: [2, 3],
+  11011: [1, 1],
+  10111: [1, 0],
+  11110: [2, 1],
+  11101: [1, 2],
+  11111: [2, 2],
+  null0: [4, 3],
+  null1: [3, 0],
+  null2: [3, 1],
+  null3: [0, 3],
+  null4: [1, 3],
 }
 
 // N, E, S, W
@@ -37,9 +59,14 @@ type LogEntry =
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function tileShape(level: Level, x: number, y: number, seed: number): string {
-  const R = level.length, C = level[0].length
+  const R = level.length,
+    C = level[0].length
   const g = (tx: number, ty: number) =>
-    tx < 0 || ty < 0 || tx >= C || ty >= R ? '0' : level[ty][tx] === 0 ? '0' : '1'
+    tx < 0 || ty < 0 || tx >= C || ty >= R
+      ? '0'
+      : level[ty][tx] === 0
+        ? '0'
+        : '1'
   if (g(x, y) === '0') return seed % 5 === 0 ? 'null0' : `null${(seed % 4) + 1}`
   const code = `${g(x, y)}${g(x, y - 1)}${g(x - 1, y)}${g(x, y + 1)}${g(x + 1, y)}`
   return code === '10000' ? '11111' : code
@@ -54,7 +81,11 @@ function loadImg(src: string): Promise<HTMLImageElement> {
   })
 }
 
-function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number) {
+function drawGrid(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+) {
   ctx.save()
   ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
   ctx.lineWidth = 1
@@ -88,9 +119,17 @@ interface Props {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, backUrl }: Props) {
+export default function MazeGame({
+  mazeName,
+  imageUrl,
+  levels,
+  startLevelIndex,
+  backUrl,
+}: Props) {
   const [levelIdx, setLevelIdx] = useState(startLevelIndex)
-  const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'fail' | 'complete'>('idle')
+  const [status, setStatus] = useState<
+    'idle' | 'running' | 'success' | 'fail' | 'complete'
+  >('idle')
   const [editorReady, setEditorReady] = useState(false)
   const [interpreterReady, setInterpreterReady] = useState(false)
   const [interpreterError, setInterpreterError] = useState(false)
@@ -106,8 +145,12 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
   // Stable refs (no re-render on change)
   const workspaceRef = useRef<any>(null)
   const generatorRef = useRef<any>(null)
-  const imgs = useRef<{ tiles: HTMLImageElement | null; pegman: HTMLImageElement | null; marker: HTMLImageElement | null; bg: HTMLImageElement | null }>
-    ({ tiles: null, pegman: null, marker: null, bg: null })
+  const imgs = useRef<{
+    tiles: HTMLImageElement | null
+    pegman: HTMLImageElement | null
+    marker: HTMLImageElement | null
+    bg: HTMLImageElement | null
+  }>({ tiles: null, pegman: null, marker: null, bg: null })
   const pegman = useRef({ x: 0, y: 0, d: 1 })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const shapes = useRef<string[][]>([])
@@ -120,27 +163,28 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
   const startPos = useMemo(() => {
     for (let y = 0; y < rows; y++)
-      for (let x = 0; x < cols; x++)
-        if (level[y][x] === 2) return { x, y }
+      for (let x = 0; x < cols; x++) if (level[y][x] === 2) return { x, y }
     return { x: 0, y: 0 }
   }, [level, rows, cols])
 
   const finishPos = useMemo(() => {
     for (let y = 0; y < rows; y++)
-      for (let x = 0; x < cols; x++)
-        if (level[y][x] === 3) return { x, y }
+      for (let x = 0; x < cols; x++) if (level[y][x] === 3) return { x, y }
     return { x: cols - 1, y: rows - 1 }
   }, [level, rows, cols])
 
   const startDir = useMemo(() => {
-    const inBounds = (x: number, y: number) => x >= 0 && y >= 0 && y < rows && x < cols
+    const inBounds = (x: number, y: number) =>
+      x >= 0 && y >= 0 && y < rows && x < cols
     const pathAt = (x: number, y: number) => inBounds(x, y) && level[y][x] !== 0
     const preferredDirs = [1, 2, 3, 0]
 
-    return preferredDirs.find((dir) => {
-      const { dx, dy } = DIRS[dir]
-      return pathAt(startPos.x + dx, startPos.y + dy)
-    }) ?? 1
+    return (
+      preferredDirs.find((dir) => {
+        const { dx, dy } = DIRS[dir]
+        return pathAt(startPos.x + dx, startPos.y + dy)
+      }) ?? 1
+    )
   }, [level, rows, cols, startPos])
 
   // Mobile detection
@@ -153,7 +197,9 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
   // Pre-compute tile shapes deterministically
   useEffect(() => {
-    shapes.current = level.map((row, y) => row.map((_, x) => tileShape(level, x, y, (x * 17 + y * 31) % 5)))
+    shapes.current = level.map((row, y) =>
+      row.map((_, x) => tileShape(level, x, y, (x * 17 + y * 31) % 5)),
+    )
   }, [level])
 
   // ── Image loading ───────────────────────────────────────────────────────────
@@ -221,49 +267,77 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
     ctx.strokeStyle = 'rgba(34,197,94,0.45)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    for (let i = SQ; i <= W; i += SQ) { ctx.moveTo(i, 0); ctx.lineTo(i, H) }
-    for (let i = SQ; i <= H; i += SQ) { ctx.moveTo(0, i); ctx.lineTo(W, i) }
+    for (let i = SQ; i <= W; i += SQ) {
+      ctx.moveTo(i, 0)
+      ctx.lineTo(i, H)
+    }
+    for (let i = SQ; i <= H; i += SQ) {
+      ctx.moveTo(0, i)
+      ctx.lineTo(W, i)
+    }
     ctx.stroke()
     ctx.translate(-0.5, -0.5)
-
   }, [W, H, rows, cols, level])
 
-  const drawFg = useCallback((px: number, py: number, pd: number) => {
-    const ctx = fgRef.current?.getContext('2d')
-    const { pegman: pImg, marker } = imgs.current
-    if (!ctx) return
-    ctx.clearRect(0, 0, W, H)
-    drawGrid(ctx, W, H)
-    if (marker) {
-      ctx.drawImage(marker, 0, 0, 20, 34, finishPos.x * SQ + 15, finishPos.y * SQ - 8, 20, 34)
-    }
-    // Draw pegman at position (original orientation, sprite handles its own facing)
-    if (pImg) {
-      ctx.drawImage(pImg, 0, 0, PEGMAN_FRAME_W, PEGMAN_FRAME_H, px * SQ + 1, py * SQ - 7, PEGMAN_FRAME_W, PEGMAN_FRAME_H)
-    }
+  const drawFg = useCallback(
+    (px: number, py: number, pd: number) => {
+      const ctx = fgRef.current?.getContext('2d')
+      const { pegman: pImg, marker } = imgs.current
+      if (!ctx) return
+      ctx.clearRect(0, 0, W, H)
+      drawGrid(ctx, W, H)
+      if (marker) {
+        ctx.drawImage(
+          marker,
+          0,
+          0,
+          20,
+          34,
+          finishPos.x * SQ + 15,
+          finishPos.y * SQ - 8,
+          20,
+          34,
+        )
+      }
+      // Draw pegman at position (original orientation, sprite handles its own facing)
+      if (pImg) {
+        ctx.drawImage(
+          pImg,
+          0,
+          0,
+          PEGMAN_FRAME_W,
+          PEGMAN_FRAME_H,
+          px * SQ + 1,
+          py * SQ - 7,
+          PEGMAN_FRAME_W,
+          PEGMAN_FRAME_H,
+        )
+      }
 
-    // Direction indicator: yellow triangle pointing where pegman will move next
-    // d=0 N, d=1 E, d=2 S, d=3 W
-    const cx = px * SQ + SQ / 2
-    const cy = py * SQ + SQ / 2
-    const R = 20 // distance from center to arrow tip
-    const B = 11  // half-width of arrow base
+      // Direction indicator: yellow triangle pointing where pegman will move next
+      // d=0 N, d=1 E, d=2 S, d=3 W
+      const cx = px * SQ + SQ / 2
+      const cy = py * SQ + SQ / 2
+      const R = 20 // distance from center to arrow tip
+      const B = 11 // half-width of arrow base
 
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.rotate(pd * Math.PI / 2)
-    ctx.beginPath()
-    ctx.moveTo(0, -(R + B))
-    ctx.lineTo(-B, -R + B)
-    ctx.lineTo(B, -R + B)
-    ctx.closePath()
-    ctx.fillStyle = 'rgba(220, 38, 38, 0.95)'
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'
-    ctx.lineWidth = 2.5
-    ctx.fill()
-    ctx.stroke()
-    ctx.restore()
-  }, [W, H, finishPos])
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate((pd * Math.PI) / 2)
+      ctx.beginPath()
+      ctx.moveTo(0, -(R + B))
+      ctx.lineTo(-B, -R + B)
+      ctx.lineTo(B, -R + B)
+      ctx.closePath()
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.95)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'
+      ctx.lineWidth = 2.5
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+    },
+    [W, H, finishPos],
+  )
 
   // Redraw when images load or level changes
   useEffect(() => {
@@ -279,7 +353,6 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
   useEffect(() => {
     if (workspaceRef.current || !editorRef.current) return
-
     ;(async () => {
       const [BlocklyMod, { javascriptGenerator }] = await Promise.all([
         import('blockly'),
@@ -303,61 +376,131 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
       })
 
       // ── Block definitions ──
-      const defs: Array<{ type: string; json: object; gen: (b: any, g: any) => string }> = [
+      const defs: Array<{
+        type: string
+        json: object
+        gen: (b: any, g: any) => string
+      }> = [
         {
           type: 'maze_move',
-          json: { type: 'maze_move', message0: 'mover para frente', previousStatement: null, nextStatement: null, colour: 290 },
+          json: {
+            type: 'maze_move',
+            message0: 'mover para frente',
+            previousStatement: null,
+            nextStatement: null,
+            colour: 290,
+          },
           gen: () => `moveForward();\n`,
         },
         {
           type: 'maze_turn',
           json: {
-            type: 'maze_turn', message0: 'virar %1',
-            args0: [{ type: 'field_dropdown', name: 'DIR', options: [['⬅ esquerda', 'L'], ['direita ➡', 'R']] }],
-            previousStatement: null, nextStatement: null, colour: 290,
+            type: 'maze_turn',
+            message0: 'virar %1',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'DIR',
+                options: [
+                  ['⬅ esquerda', 'L'],
+                  ['direita ➡', 'R'],
+                ],
+              },
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: 290,
           },
-          gen: (b) => b.getFieldValue('DIR') === 'L' ? `turnLeft();\n` : `turnRight();\n`,
+          gen: (b) =>
+            b.getFieldValue('DIR') === 'L' ? `turnLeft();\n` : `turnRight();\n`,
         },
         {
           type: 'maze_if',
           json: {
-            type: 'maze_if', message0: 'se caminho %1', message1: 'fazer %1',
-            args0: [{ type: 'field_dropdown', name: 'DIR', options: [['à frente', 'F'], ['à esquerda', 'L'], ['à direita', 'R']] }],
+            type: 'maze_if',
+            message0: 'se caminho %1',
+            message1: 'fazer %1',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'DIR',
+                options: [
+                  ['à frente', 'F'],
+                  ['à esquerda', 'L'],
+                  ['à direita', 'R'],
+                ],
+              },
+            ],
             args1: [{ type: 'input_statement', name: 'DO' }],
-            previousStatement: null, nextStatement: null, colour: 150,
+            previousStatement: null,
+            nextStatement: null,
+            colour: 150,
           },
           gen: (b, g) => {
-            const fn = b.getFieldValue('DIR') === 'F' ? 'isPathForward' : b.getFieldValue('DIR') === 'L' ? 'isPathLeft' : 'isPathRight'
+            const fn =
+              b.getFieldValue('DIR') === 'F'
+                ? 'isPathForward'
+                : b.getFieldValue('DIR') === 'L'
+                  ? 'isPathLeft'
+                  : 'isPathRight'
             return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}}\n`
           },
         },
         {
           type: 'maze_ifelse',
           json: {
-            type: 'maze_ifelse', message0: 'se caminho %1', message1: 'fazer %1', message2: 'senão %1',
-            args0: [{ type: 'field_dropdown', name: 'DIR', options: [['à frente', 'F'], ['à esquerda', 'L'], ['à direita', 'R']] }],
+            type: 'maze_ifelse',
+            message0: 'se caminho %1',
+            message1: 'fazer %1',
+            message2: 'senão %1',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'DIR',
+                options: [
+                  ['à frente', 'F'],
+                  ['à esquerda', 'L'],
+                  ['à direita', 'R'],
+                ],
+              },
+            ],
             args1: [{ type: 'input_statement', name: 'DO' }],
             args2: [{ type: 'input_statement', name: 'ELSE' }],
-            previousStatement: null, nextStatement: null, colour: 150,
+            previousStatement: null,
+            nextStatement: null,
+            colour: 150,
           },
           gen: (b, g) => {
-            const fn = b.getFieldValue('DIR') === 'F' ? 'isPathForward' : b.getFieldValue('DIR') === 'L' ? 'isPathLeft' : 'isPathRight'
+            const fn =
+              b.getFieldValue('DIR') === 'F'
+                ? 'isPathForward'
+                : b.getFieldValue('DIR') === 'L'
+                  ? 'isPathLeft'
+                  : 'isPathRight'
             return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}} else {\n${g.statementToCode(b, 'ELSE')}}\n`
           },
         },
         {
           type: 'maze_forever',
           json: {
-            type: 'maze_forever', message0: 'repetir até chegar', message1: 'fazer %1',
+            type: 'maze_forever',
+            message0: 'repetir até chegar',
+            message1: 'fazer %1',
             args1: [{ type: 'input_statement', name: 'DO' }],
-            previousStatement: null, colour: 120,
+            previousStatement: null,
+            colour: 120,
           },
-          gen: (b, g) => `while (notDone()) {\n${g.statementToCode(b, 'DO')}}\n`,
+          gen: (b, g) =>
+            `while (notDone()) {\n${g.statementToCode(b, 'DO')}}\n`,
         },
       ]
 
       defs.forEach(({ type, json, gen }) => {
-        B.Blocks[type] = { init() { (this as any).jsonInit(json) } }
+        B.Blocks[type] = {
+          init() {
+            ;(this as any).jsonInit(json)
+          },
+        }
         ;(javascriptGenerator as any).forBlock[type] = gen
       })
 
@@ -366,7 +509,9 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
         kind: 'categoryToolbox',
         contents: [
           {
-            kind: 'category', name: 'Movimento', colour: '290',
+            kind: 'category',
+            name: 'Movimento',
+            colour: '290',
             contents: [
               { kind: 'block', type: 'maze_move' },
               { kind: 'block', type: 'maze_turn', fields: { DIR: 'L' } },
@@ -374,14 +519,18 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
             ],
           },
           {
-            kind: 'category', name: 'Lógica', colour: '150',
+            kind: 'category',
+            name: 'Lógica',
+            colour: '150',
             contents: [
               { kind: 'block', type: 'maze_if' },
               { kind: 'block', type: 'maze_ifelse' },
             ],
           },
           {
-            kind: 'category', name: 'Repetição', colour: '120',
+            kind: 'category',
+            name: 'Repetição',
+            colour: '120',
             contents: [{ kind: 'block', type: 'maze_forever' }],
           },
         ],
@@ -454,10 +603,13 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
     })()
   }, [])
 
-  useEffect(() => () => {
-    workspaceRef.current?.dispose()
-    document.getElementById('blockly-dark')?.remove()
-  }, [])
+  useEffect(
+    () => () => {
+      workspaceRef.current?.dispose()
+      document.getElementById('blockly-dark')?.remove()
+    },
+    [],
+  )
 
   useEffect(() => {
     if ((window as any).Interpreter) {
@@ -478,7 +630,10 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
   // ── Game execution ──────────────────────────────────────────────────────────
 
-  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
 
   const resetPegman = useCallback(() => {
     clearTimers()
@@ -508,7 +663,8 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
     const s = { x: startPos.x, y: startPos.y, d: startDir }
     const log: LogEntry[] = []
 
-    const inBounds = (x: number, y: number) => x >= 0 && y >= 0 && y < rows && x < cols
+    const inBounds = (x: number, y: number) =>
+      x >= 0 && y >= 0 && y < rows && x < cols
     const pathAt = (x: number, y: number) => inBounds(x, y) && level[y][x] !== 0
     const pathDir = (offset: number) => {
       const dir = DIRS[(s.d + offset + 4) % 4]
@@ -526,54 +682,133 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
     const interp = new Interp(code, (i: any, scope: any) => {
       const fn = (f: Function) => i.createNativeFunction(f)
 
-      i.setProperty(scope, 'moveForward', fn(() => {
-        const { dx, dy } = DIRS[s.d]
-        const nx = s.x + dx, ny = s.y + dy
-        if (!pathAt(nx, ny)) { log.push({ t: 'fail' }); throw false }
-        s.x = nx; s.y = ny
-        log.push({ t: 'move', x: s.x, y: s.y, d: s.d })
-      }))
-      i.setProperty(scope, 'turnLeft', fn(() => { s.d = (s.d + 3) % 4; log.push({ t: 'turn', d: s.d }) }))
-      i.setProperty(scope, 'turnRight', fn(() => { s.d = (s.d + 1) % 4; log.push({ t: 'turn', d: s.d }) }))
-      i.setProperty(scope, 'isPathForward', fn(() => pathDir(0)))
-      i.setProperty(scope, 'isPathLeft', fn(() => pathDir(-1)))
-      i.setProperty(scope, 'isPathRight', fn(() => pathDir(1)))
-      i.setProperty(scope, 'notDone', fn(() => s.x !== finishPos.x || s.y !== finishPos.y))
+      i.setProperty(
+        scope,
+        'moveForward',
+        fn(() => {
+          const { dx, dy } = DIRS[s.d]
+          const nx = s.x + dx,
+            ny = s.y + dy
+          if (!pathAt(nx, ny)) {
+            log.push({ t: 'fail' })
+            throw false
+          }
+          s.x = nx
+          s.y = ny
+          log.push({ t: 'move', x: s.x, y: s.y, d: s.d })
+        }),
+      )
+      i.setProperty(
+        scope,
+        'turnLeft',
+        fn(() => {
+          s.d = (s.d + 3) % 4
+          log.push({ t: 'turn', d: s.d })
+        }),
+      )
+      i.setProperty(
+        scope,
+        'turnRight',
+        fn(() => {
+          s.d = (s.d + 1) % 4
+          log.push({ t: 'turn', d: s.d })
+        }),
+      )
+      i.setProperty(
+        scope,
+        'isPathForward',
+        fn(() => pathDir(0)),
+      )
+      i.setProperty(
+        scope,
+        'isPathLeft',
+        fn(() => pathDir(-1)),
+      )
+      i.setProperty(
+        scope,
+        'isPathRight',
+        fn(() => pathDir(1)),
+      )
+      i.setProperty(
+        scope,
+        'notDone',
+        fn(() => s.x !== finishPos.x || s.y !== finishPos.y),
+      )
     })
 
     let ticks = 10_000
     let outcome: 'success' | 'fail' = 'fail'
     try {
-      while (interp.step()) { if (--ticks <= 0) break }
-      if (s.x === finishPos.x && s.y === finishPos.y) { outcome = 'success'; log.push({ t: 'done' }) }
-    } catch { /* fail already logged */ }
+      while (interp.step()) {
+        if (--ticks <= 0) break
+      }
+      if (s.x === finishPos.x && s.y === finishPos.y) {
+        outcome = 'success'
+        log.push({ t: 'done' })
+      }
+    } catch {
+      /* fail already logged */
+    }
 
     // Cap animation to avoid blocking UI for long loops
     const MAX_ANIM = 150
-    const animLog = log.length > MAX_ANIM
-      ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
-      : log
+    const animLog =
+      log.length > MAX_ANIM
+        ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
+        : log
 
     const DELAY = 220
-    let curX = startPos.x, curY = startPos.y, curD = startDir
+    let curX = startPos.x,
+      curY = startPos.y,
+      curD = startDir
 
     animLog.forEach((entry, i) => {
-      timers.current.push(setTimeout(() => {
-        if (entry.t === 'move') { curX = entry.x; curY = entry.y; curD = entry.d; drawFg(curX, curY, curD) }
-        else if (entry.t === 'turn') { curD = entry.d; drawFg(curX, curY, curD) }
-        else if (entry.t === 'fail') { setTimeout(() => setStatus('fail'), 200) }
-        else if (entry.t === 'done') { setTimeout(() => setStatus('success'), 200) }
-      }, i * DELAY))
+      timers.current.push(
+        setTimeout(() => {
+          if (entry.t === 'move') {
+            curX = entry.x
+            curY = entry.y
+            curD = entry.d
+            drawFg(curX, curY, curD)
+          } else if (entry.t === 'turn') {
+            curD = entry.d
+            drawFg(curX, curY, curD)
+          } else if (entry.t === 'fail') {
+            setTimeout(() => setStatus('fail'), 200)
+          } else if (entry.t === 'done') {
+            setTimeout(() => setStatus('success'), 200)
+          }
+        }, i * DELAY),
+      )
     })
 
-    if (outcome === 'fail' && !animLog.find(e => e.t === 'fail' || e.t === 'done')) {
-      timers.current.push(setTimeout(() => setStatus('fail'), animLog.length * DELAY + 300))
+    if (
+      outcome === 'fail' &&
+      !animLog.find((e) => e.t === 'fail' || e.t === 'done')
+    ) {
+      timers.current.push(
+        setTimeout(() => setStatus('fail'), animLog.length * DELAY + 300),
+      )
     }
-  }, [status, interpreterReady, startPos, startDir, finishPos, rows, cols, level, resetPegman, drawFg])
+  }, [
+    status,
+    interpreterReady,
+    startPos,
+    startDir,
+    finishPos,
+    rows,
+    cols,
+    level,
+    resetPegman,
+    drawFg,
+  ])
 
   const handleNextLevel = useCallback(() => {
-    if (levelIdx + 1 >= levels.length) { setStatus('complete'); return }
-    setLevelIdx(i => i + 1)
+    if (levelIdx + 1 >= levels.length) {
+      setStatus('complete')
+      return
+    }
+    setLevelIdx((i) => i + 1)
     setStatus('idle')
     setGeneratedCode('')
     workspaceRef.current?.clear()
@@ -590,15 +825,32 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
       <main className="flex min-h-[calc(100vh-72px)] items-center justify-center bg-background px-6">
         <div className="max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
           <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-ink text-white">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
             </svg>
           </div>
-          <h1 className="font-display text-xl font-semibold text-ink">Abra no computador</h1>
+          <h1 className="font-display text-xl font-semibold text-ink">
+            Abra no computador
+          </h1>
           <p className="mt-2 text-sm leading-6 text-ink-3">
-            O jogo usa um editor de blocos e canvas interativo que precisam de uma tela maior para funcionar corretamente.
+            O jogo usa um editor de blocos e canvas interativo que precisam de
+            uma tela maior para funcionar corretamente.
           </p>
-          <Link href={backUrl} className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2">
+          <Link
+            href={backUrl}
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+          >
             ← Voltar
           </Link>
         </div>
@@ -629,112 +881,315 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
         }
       `}</style>
 
-      <div className="fixed left-0 right-0 bottom-0 z-30 flex flex-col" style={{ top: '72px', background: 'hsl(219,46%,7%)' }}>
-
+      <div
+        className="fixed bottom-0 left-0 right-0 z-30 flex flex-col"
+        style={{ top: '72px', background: 'hsl(219,46%,7%)' }}
+      >
         {/* ── Top bar ── */}
-        <div className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
-
-          <Link href={backUrl} className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[11px] text-white/40 transition hover:bg-white/[0.06] hover:text-white/80">
-            <FiArrowLeft className="w-3.5 h-3.5" /> voltar
+        <div
+          className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white"
+          style={{ borderColor: 'rgba(255,255,255,0.07)' }}
+        >
+          <Link
+            href={backUrl}
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[11px] text-white/40 transition hover:bg-white/[0.06] hover:text-white/80"
+          >
+            <FiArrowLeft className="h-3.5 w-3.5" /> voltar
           </Link>
 
-          <div className="mx-3 h-4 w-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
+          <div
+            className="mx-3 h-4 w-px"
+            style={{ background: 'rgba(255,255,255,0.08)' }}
+          />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
-              <span className="font-display text-sm font-semibold text-white/90 truncate max-w-[200px]">{mazeName}</span>
-              <span className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider" style={{ background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.4)' }}>
+              <span className="max-w-[200px] truncate font-display text-sm font-semibold text-white/90">
+                {mazeName}
+              </span>
+              <span
+                className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider"
+                style={{
+                  background: 'rgba(255,255,255,0.07)',
+                  color: 'rgba(255,255,255,0.4)',
+                }}
+              >
                 {levelIdx + 1} / {levels.length}
               </span>
             </div>
           </div>
 
           {/* Progress pills */}
-          <div className="mx-4 flex items-center gap-1.5 shrink-0">
+          <div className="mx-4 flex shrink-0 items-center gap-1.5">
             {levels.map((_, i) => (
-              <div key={i} className="h-1.5 rounded-full transition-all duration-300" style={{
-                width: i === levelIdx ? 20 : 6,
-                background: i === levelIdx
-                  ? 'hsl(var(--cat-events))'
-                  : i < levelIdx
-                  ? 'hsl(var(--cat-loops))'
-                  : 'rgba(255,255,255,0.1)',
-                boxShadow: i === levelIdx ? '0 0 8px hsl(var(--cat-events) / 0.6)' : undefined,
-              }} />
+              <div
+                key={i}
+                className="h-1.5 rounded-full transition-all duration-300"
+                style={{
+                  width: i === levelIdx ? 20 : 6,
+                  background:
+                    i === levelIdx
+                      ? 'hsl(var(--cat-events))'
+                      : i < levelIdx
+                        ? 'hsl(var(--cat-loops))'
+                        : 'rgba(255,255,255,0.1)',
+                  boxShadow:
+                    i === levelIdx
+                      ? '0 0 8px hsl(var(--cat-events) / 0.6)'
+                      : undefined,
+                }}
+              />
             ))}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={handleReset}
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
-              style={{ border: '1px solid rgba(255,255,255,0.1)', color: busy ? 'hsl(var(--cat-danger))' : 'rgba(255,255,255,0.5)' }}
+              style={{
+                border: '1px solid rgba(255,255,255,0.1)',
+                color: busy
+                  ? 'hsl(var(--cat-danger))'
+                  : 'rgba(255,255,255,0.5)',
+              }}
               title={busy ? 'Parar execução' : 'Resetar'}
             >
-              <FiRotateCcw className="w-3 h-3" /> {busy ? 'Parar' : 'Resetar'}
+              <FiRotateCcw className="h-3 w-3" /> {busy ? 'Parar' : 'Resetar'}
             </button>
             <button
               disabled={!canRun}
               onClick={handleRun}
               className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
-              style={{ background: 'hsl(var(--cat-loops))', boxShadow: '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)' }}
+              style={{
+                background: 'hsl(var(--cat-loops))',
+                boxShadow:
+                  '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
+              }}
             >
-              <FiPlay className="w-3 h-3" />
-              {busy ? 'Executando…' : interpreterError ? 'Erro' : !editorReady || !interpreterReady ? 'Carregando…' : 'Executar'}
+              <FiPlay className="h-3 w-3" />
+              {busy
+                ? 'Executando…'
+                : interpreterError
+                  ? 'Erro'
+                  : !editorReady || !interpreterReady
+                    ? 'Carregando…'
+                    : 'Executar'}
             </button>
           </div>
         </div>
 
         {/* ── Main split ── */}
         <div className="flex flex-1 overflow-hidden">
-
           {/* ── Canvas column ── */}
-          <div className="flex shrink-0 flex-col items-center justify-center p-6" style={{ borderRight: '1px solid rgba(255,255,255,0.06)', minWidth: W + 48 }}>
-
+          <div
+            className="flex shrink-0 flex-col items-center justify-center p-6"
+            style={{
+              borderRight: '1px solid rgba(255,255,255,0.06)',
+              minWidth: W + 48,
+            }}
+          >
             {/* Canvas */}
-            <div className="relative overflow-hidden rounded-xl" style={{
-              width: W, height: H,
-              boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
-            }}>
-              <canvas ref={bgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
-              <canvas ref={fgRef} width={W} height={H} className="absolute inset-0 block" style={{ imageRendering: 'pixelated' }} />
+            <div
+              className="relative overflow-hidden rounded-xl"
+              style={{
+                width: W,
+                height: H,
+                boxShadow:
+                  '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
+              }}
+            >
+              <canvas
+                ref={bgRef}
+                width={W}
+                height={H}
+                className="absolute inset-0 block"
+                style={{ imageRendering: 'pixelated' }}
+              />
+              <canvas
+                ref={fgRef}
+                width={W}
+                height={H}
+                className="absolute inset-0 block"
+                style={{ imageRendering: 'pixelated' }}
+              />
 
               {/* ── SUCCESS overlay ── */}
               {status === 'success' && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.78)', backdropFilter: 'blur(3px)' }}>
-                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(125,32%,42%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)', padding: '28px 28px 24px', width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125,32%,42%,0.12)', border: '1px solid hsl(125,32%,42%,0.25)', display: 'grid', placeItems: 'center' }}>
-                      <FiCheckCircle style={{ width: 26, height: 26, color: 'hsl(125,32%,52%)' }} />
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{
+                    background: 'rgba(10,17,32,0.78)',
+                    backdropFilter: 'blur(3px)',
+                  }}
+                >
+                  <div
+                    style={{
+                      animation:
+                        'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
+                      background: 'hsl(219,46%,11%)',
+                      borderRadius: 18,
+                      border: '1px solid rgba(255,255,255,0.09)',
+                      borderTop: '3px solid hsl(125,32%,42%)',
+                      boxShadow:
+                        '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)',
+                      padding: '28px 28px 24px',
+                      width: '100%',
+                      maxWidth: 420,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 14,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: '50%',
+                        background: 'hsl(125,32%,42%,0.12)',
+                        border: '1px solid hsl(125,32%,42%,0.25)',
+                        display: 'grid',
+                        placeItems: 'center',
+                      }}
+                    >
+                      <FiCheckCircle
+                        style={{
+                          width: 26,
+                          height: 26,
+                          color: 'hsl(125,32%,52%)',
+                        }}
+                      />
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 20, color: 'rgba(255,255,255,0.92)', margin: 0, lineHeight: 1.2 }}>
-                        {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
+                      <p
+                        style={{
+                          fontFamily: 'var(--font-display,sans-serif)',
+                          fontWeight: 700,
+                          fontSize: 20,
+                          color: 'rgba(255,255,255,0.92)',
+                          margin: 0,
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {levelIdx + 1 < levels.length
+                          ? `Nível ${levelIdx + 1} concluído!`
+                          : 'Todos os níveis completos!'}
                       </p>
-                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                        {levelIdx + 1 < levels.length ? `${levels.length - levelIdx - 1} nível(is) restante(s)` : 'desafio completo'}
+                      <p
+                        style={{
+                          fontFamily: 'var(--font-mono,monospace)',
+                          fontSize: 10,
+                          color: 'rgba(255,255,255,0.4)',
+                          margin: '4px 0 0',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.1em',
+                        }}
+                      >
+                        {levelIdx + 1 < levels.length
+                          ? `${levels.length - levelIdx - 1} nível(is) restante(s)`
+                          : 'desafio completo'}
                       </p>
                     </div>
                     {generatedCode && (
-                      <div style={{ width: '100%', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 12px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-mono,monospace)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                          <span style={{ color: 'hsl(125,32%,52%)', fontWeight: 700 }}>código gerado</span>
-                          <span style={{ color: 'rgba(255,255,255,0.35)' }}>{generatedCode.trim().split('\n').length} linhas</span>
+                      <div
+                        style={{
+                          width: '100%',
+                          borderRadius: 10,
+                          border: '1px solid rgba(255,255,255,0.08)',
+                          background: 'rgba(255,255,255,0.04)',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '5px 12px',
+                            borderBottom: '1px solid rgba(255,255,255,0.08)',
+                            fontFamily: 'var(--font-mono,monospace)',
+                            fontSize: 9,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.1em',
+                          }}
+                        >
+                          <span
+                            style={{
+                              color: 'hsl(125,32%,52%)',
+                              fontWeight: 700,
+                            }}
+                          >
+                            código gerado
+                          </span>
+                          <span style={{ color: 'rgba(255,255,255,0.35)' }}>
+                            {generatedCode.trim().split('\n').length} linhas
+                          </span>
                         </div>
-                        <div style={{ maxHeight: 100, overflow: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono,monospace)', fontSize: 11, lineHeight: 1.6 }}>
-                          {generatedCode.trim().split('\n').map((line, i) => (
-                            <div key={i} style={{ display: 'grid', gridTemplateColumns: '2ch 1fr', gap: 10 }}>
-                              <span style={{ color: 'rgba(255,255,255,0.25)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
-                              <code style={{ color: 'rgba(255,255,255,0.75)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
-                            </div>
-                          ))}
+                        <div
+                          style={{
+                            maxHeight: 100,
+                            overflow: 'auto',
+                            padding: '10px 12px',
+                            fontFamily: 'var(--font-mono,monospace)',
+                            fontSize: 11,
+                            lineHeight: 1.6,
+                          }}
+                        >
+                          {generatedCode
+                            .trim()
+                            .split('\n')
+                            .map((line, i) => (
+                              <div
+                                key={i}
+                                style={{
+                                  display: 'grid',
+                                  gridTemplateColumns: '2ch 1fr',
+                                  gap: 10,
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    color: 'rgba(255,255,255,0.25)',
+                                    textAlign: 'right',
+                                    userSelect: 'none',
+                                  }}
+                                >
+                                  {i + 1}
+                                </span>
+                                <code
+                                  style={{
+                                    color: 'rgba(255,255,255,0.75)',
+                                    whiteSpace: 'pre-wrap',
+                                    wordBreak: 'break-word',
+                                  }}
+                                >
+                                  {line || ' '}
+                                </code>
+                              </div>
+                            ))}
                         </div>
                       </div>
                     )}
                     <button
                       onClick={handleNextLevel}
-                      style={{ width: '100%', background: 'hsl(125,32%,42%)', color: '#fff', border: 'none', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, cursor: 'pointer', boxShadow: '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)' }}
+                      style={{
+                        width: '100%',
+                        background: 'hsl(125,32%,42%)',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 11,
+                        padding: '11px 0',
+                        fontFamily: 'var(--font-display,sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 15,
+                        cursor: 'pointer',
+                        boxShadow:
+                          '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
+                      }}
                     >
-                      {levelIdx + 1 < levels.length ? 'Próximo nível →' : '🏆 Ver resultados'}
+                      {levelIdx + 1 < levels.length
+                        ? 'Próximo nível →'
+                        : '🏆 Ver resultados'}
                     </button>
                   </div>
                 </div>
@@ -742,18 +1197,91 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
               {/* ── FAIL overlay ── */}
               {status === 'fail' && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.72)', backdropFilter: 'blur(3px)' }}>
-                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(5,55%,45%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)', padding: '28px 28px 24px', width: '100%', maxWidth: 340, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5,55%,45%,0.12)', border: '1px solid hsl(5,55%,45%,0.25)', display: 'grid', placeItems: 'center' }}>
-                      <FiXCircle style={{ width: 26, height: 26, color: 'hsl(5,65%,60%)' }} />
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{
+                    background: 'rgba(10,17,32,0.72)',
+                    backdropFilter: 'blur(3px)',
+                  }}
+                >
+                  <div
+                    style={{
+                      animation:
+                        'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
+                      background: 'hsl(219,46%,11%)',
+                      borderRadius: 18,
+                      border: '1px solid rgba(255,255,255,0.09)',
+                      borderTop: '3px solid hsl(5,55%,45%)',
+                      boxShadow:
+                        '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)',
+                      padding: '28px 28px 24px',
+                      width: '100%',
+                      maxWidth: 340,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 14,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: '50%',
+                        background: 'hsl(5,55%,45%,0.12)',
+                        border: '1px solid hsl(5,55%,45%,0.25)',
+                        display: 'grid',
+                        placeItems: 'center',
+                      }}
+                    >
+                      <FiXCircle
+                        style={{
+                          width: 26,
+                          height: 26,
+                          color: 'hsl(5,65%,60%)',
+                        }}
+                      />
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 18, color: 'rgba(255,255,255,0.92)', margin: 0 }}>Caminho bloqueado!</p>
-                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', letterSpacing: '0.06em' }}>tente uma sequência diferente</p>
+                      <p
+                        style={{
+                          fontFamily: 'var(--font-display,sans-serif)',
+                          fontWeight: 700,
+                          fontSize: 18,
+                          color: 'rgba(255,255,255,0.92)',
+                          margin: 0,
+                        }}
+                      >
+                        Caminho bloqueado!
+                      </p>
+                      <p
+                        style={{
+                          fontFamily: 'var(--font-mono,monospace)',
+                          fontSize: 10,
+                          color: 'rgba(255,255,255,0.4)',
+                          margin: '4px 0 0',
+                          letterSpacing: '0.06em',
+                        }}
+                      >
+                        tente uma sequência diferente
+                      </p>
                     </div>
                     <button
                       onClick={handleReset}
-                      style={{ width: '100%', background: 'hsl(5,55%,45%)', color: '#fff', border: 'none', borderRadius: 11, padding: '10px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 14, cursor: 'pointer', boxShadow: '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)' }}
+                      style={{
+                        width: '100%',
+                        background: 'hsl(5,55%,45%)',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 11,
+                        padding: '10px 0',
+                        fontFamily: 'var(--font-display,sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        cursor: 'pointer',
+                        boxShadow:
+                          '0 2px 0 rgba(14,22,38,0.18), inset 0 -2px 0 rgba(0,0,0,0.15)',
+                      }}
                     >
                       ↺ Tentar novamente
                     </button>
@@ -763,18 +1291,94 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
               {/* ── COMPLETE overlay ── */}
               {status === 'complete' && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.82)', backdropFilter: 'blur(4px)' }}>
-                  <div style={{ animation: 'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(45,90%,44%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 32px 64px -12px rgba(0,0,0,0.7)', padding: '32px 28px 28px', width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-                    <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'hsl(45,90%,44%,0.12)', border: '1px solid hsl(45,90%,44%,0.25)', display: 'grid', placeItems: 'center' }}>
-                      <FiAward style={{ width: 30, height: 30, color: 'hsl(45,90%,54%)' }} />
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  style={{
+                    background: 'rgba(10,17,32,0.82)',
+                    backdropFilter: 'blur(4px)',
+                  }}
+                >
+                  <div
+                    style={{
+                      animation:
+                        'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both',
+                      background: 'hsl(219,46%,11%)',
+                      borderRadius: 18,
+                      border: '1px solid rgba(255,255,255,0.09)',
+                      borderTop: '3px solid hsl(45,90%,44%)',
+                      boxShadow:
+                        '0 2px 0 rgba(0,0,0,0.3), 0 32px 64px -12px rgba(0,0,0,0.7)',
+                      padding: '32px 28px 28px',
+                      width: '100%',
+                      maxWidth: 360,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 12,
+                      textAlign: 'center',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 60,
+                        height: 60,
+                        borderRadius: '50%',
+                        background: 'hsl(45,90%,44%,0.12)',
+                        border: '1px solid hsl(45,90%,44%,0.25)',
+                        display: 'grid',
+                        placeItems: 'center',
+                      }}
+                    >
+                      <FiAward
+                        style={{
+                          width: 30,
+                          height: 30,
+                          color: 'hsl(45,90%,54%)',
+                        }}
+                      />
                     </div>
-                    <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 22, color: 'rgba(255,255,255,0.92)', margin: 0, lineHeight: 1.2 }}>Jogo concluído!</p>
-                    <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                      {levels.length} {levels.length === 1 ? 'nível' : 'níveis'} resolvidos
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-display,sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 22,
+                        color: 'rgba(255,255,255,0.92)',
+                        margin: 0,
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      Jogo concluído!
+                    </p>
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-mono,monospace)',
+                        fontSize: 10,
+                        color: 'rgba(255,255,255,0.4)',
+                        margin: 0,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {levels.length} {levels.length === 1 ? 'nível' : 'níveis'}{' '}
+                      resolvidos
                     </p>
                     <Link
                       href={backUrl}
-                      style={{ display: 'block', width: '100%', background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.88)', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.12)', marginTop: 8, textAlign: 'center' }}
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        background: 'rgba(255,255,255,0.1)',
+                        color: 'rgba(255,255,255,0.88)',
+                        borderRadius: 11,
+                        padding: '11px 0',
+                        fontFamily: 'var(--font-display,sans-serif)',
+                        fontWeight: 700,
+                        fontSize: 15,
+                        textDecoration: 'none',
+                        border: '1px solid rgba(255,255,255,0.12)',
+                        marginTop: 8,
+                        textAlign: 'center',
+                      }}
                     >
                       ← Voltar ao jogo
                     </Link>
@@ -784,46 +1388,121 @@ export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, 
 
               {/* Loading */}
               {(!imagesLoaded || !editorReady) && status === 'idle' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ background: 'rgba(10,17,32,0.75)' }}>
-                  <div className="w-7 h-7 rounded-full border-2 animate-spin" style={{ borderColor: 'rgba(255,255,255,0.15)', borderTopColor: 'rgba(255,255,255,0.7)' }} />
-                  <p className="font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.4)' }}>carregando…</p>
+                <div
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                  style={{ background: 'rgba(10,17,32,0.75)' }}
+                >
+                  <div
+                    className="h-7 w-7 animate-spin rounded-full border-2"
+                    style={{
+                      borderColor: 'rgba(255,255,255,0.15)',
+                      borderTopColor: 'rgba(255,255,255,0.7)',
+                    }}
+                  />
+                  <p
+                    className="font-mono text-[11px]"
+                    style={{ color: 'rgba(255,255,255,0.4)' }}
+                  >
+                    carregando…
+                  </p>
                 </div>
               )}
             </div>
 
             {/* Legend */}
-            <div className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <span className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.35)' }}>legenda</span>
+            <div
+              className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5"
+              style={{
+                background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <span
+                className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+                style={{ color: 'rgba(255,255,255,0.35)' }}
+              >
+                legenda
+              </span>
               {[
                 { src: 'sprite', label: 'início' },
                 { src: 'tile', label: 'caminho' },
                 { src: 'marker', label: 'fim' },
               ].map(({ src, label }, i, arr) => (
                 <div key={label} className="flex items-center gap-1.5">
-                  {src === 'tile' && <div style={{ width: 16, height: 16, backgroundImage: 'url(/tiles.png)', backgroundPosition: '-40px -40px', backgroundSize: '100px 80px', imageRendering: 'pixelated', borderRadius: 2 }} />}
-                  {src === 'sprite' && <div style={{ width: 16, height: 18, backgroundImage: 'url(/pegman.png)', backgroundPosition: '0 0', backgroundRepeat: 'no-repeat', backgroundSize: 'auto 18px', imageRendering: 'pixelated' }} />}
+                  {src === 'tile' && (
+                    <div
+                      style={{
+                        width: 16,
+                        height: 16,
+                        backgroundImage: 'url(/tiles.png)',
+                        backgroundPosition: '-40px -40px',
+                        backgroundSize: '100px 80px',
+                        imageRendering: 'pixelated',
+                        borderRadius: 2,
+                      }}
+                    />
+                  )}
+                  {src === 'sprite' && (
+                    <div
+                      style={{
+                        width: 16,
+                        height: 18,
+                        backgroundImage: 'url(/pegman.png)',
+                        backgroundPosition: '0 0',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundSize: 'auto 18px',
+                        imageRendering: 'pixelated',
+                      }}
+                    />
+                  )}
                   {/* eslint-disable-next-line */}
                   {src === 'marker' && <img src="/marker.png" alt="" style={{ height: 16, width: 9, objectFit: 'contain', imageRendering: 'pixelated' }} />}
-                  <span className="font-mono text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.72)' }}>{label}</span>
-                  {i < arr.length - 1 && <span className="mx-2 text-[9px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>}
+                  <span
+                    className="font-mono text-[10px] font-medium"
+                    style={{ color: 'rgba(255,255,255,0.72)' }}
+                  >
+                    {label}
+                  </span>
+                  {i < arr.length - 1 && (
+                    <span
+                      className="mx-2 text-[9px]"
+                      style={{ color: 'rgba(255,255,255,0.15)' }}
+                    >
+                      ·
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
           </div>
 
           {/* ── Blockly column ── */}
-          <div className="flex flex-col flex-1 overflow-hidden">
-            <div className="flex shrink-0 items-center px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <span className="font-mono text-[9px] uppercase tracking-[0.16em]" style={{ color: 'rgba(255,255,255,0.25)' }}>// editor de blocos</span>
-              <span className="ml-auto font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
-                {!editorReady ? 'inicializando…' : interpreterError ? 'interpretador indisponível' : 'arraste blocos para programar'}
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <div
+              className="flex shrink-0 items-center px-4 py-2.5"
+              style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+            >
+              <span
+                className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                style={{ color: 'rgba(255,255,255,0.25)' }}
+              >
+                // editor de blocos
+              </span>
+              <span
+                className="ml-auto font-mono text-[9px]"
+                style={{ color: 'rgba(255,255,255,0.2)' }}
+              >
+                {!editorReady
+                  ? 'inicializando…'
+                  : interpreterError
+                    ? 'interpretador indisponível'
+                    : 'arraste blocos para programar'}
               </span>
             </div>
             <div className="relative flex-1">
               <div ref={editorRef} style={{ position: 'absolute', inset: 0 }} />
             </div>
           </div>
-
         </div>
       </div>
     </>

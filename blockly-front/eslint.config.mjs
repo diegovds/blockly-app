@@ -21,6 +21,16 @@ const eslintConfig = defineConfig([
           endOfLine: 'auto',
         },
       ],
+      // // labels são padrão visual intencional da plataforma
+      'react/jsx-no-comment-textnodes': 'off',
+      // setState em effect é válido nos casos presentes (reset de página, carregamento de imagens)
+      'react-hooks/set-state-in-effect': 'off',
+      // Avisos do React Compiler sobre memoização manual — não aplicável aqui
+      'react-hooks/preserve-manual-memoization': 'off',
+      'react-hooks/incompatible-library': 'off',
+      // Blockly não tem tipos perfeitos — any é necessário na integração
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-function-type': 'off',
     },
   },
   globalIgnores([
@@ -29,6 +39,8 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'design_handoff_navalha/**',
+    'blockly-2/**',
+    'public/**',
   ]),
 ])
 

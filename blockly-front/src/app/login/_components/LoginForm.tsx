@@ -4,16 +4,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
-import { z } from 'zod'
+import type { PostUsersLoginBody } from '@/http/api'
 import { BlockChip } from '@/components/ui/block-chip'
 import { useLogin } from '@/hooks/use-login'
 
-const loginSchema = z.object({
-  email: z.email('Informe um e-mail valido.'),
-  password: z.string().min(6, 'Senha obrigatoria.'),
-})
-
-type FormData = z.infer<typeof loginSchema>
+type FormData = PostUsersLoginBody
 
 export default function LoginForm() {
   const router = useRouter()
@@ -50,7 +45,8 @@ export default function LoginForm() {
             Programe a saida do labirinto.
           </h1>
           <p className="mt-3 text-[15px] leading-6 text-white/70">
-            Crie, jogue e compartilhe desafios de logica com blocos. Sem instalacao.
+            Crie, jogue e compartilhe desafios de logica com blocos. Sem
+            instalacao.
           </p>
         </div>
 
@@ -81,10 +77,15 @@ export default function LoginForm() {
           <div className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
             BEM-VINDO DE VOLTA
           </div>
-          <h2 className="font-display text-3xl font-semibold text-ink">Entrar na sua conta</h2>
+          <h2 className="font-display text-3xl font-semibold text-ink">
+            Entrar na sua conta
+          </h2>
           <p className="mb-7 mt-1 text-sm text-ink-3">
             Nao tem conta?{' '}
-            <Link href="/register" className="font-semibold text-blockly-motion hover:underline">
+            <Link
+              href="/register"
+              className="font-semibold text-blockly-motion hover:underline"
+            >
               Cadastre-se gratis
             </Link>
             .
@@ -92,32 +93,48 @@ export default function LoginForm() {
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <label className="mb-3.5 block">
-              <div className="mb-1.5 text-[13px] font-medium text-ink-2">E-mail</div>
+              <div className="mb-1.5 text-[13px] font-medium text-ink-2">
+                E-mail
+              </div>
               <input
                 type="email"
                 placeholder="voce@email.com"
-                className="h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 font-ui text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
+                className="font-ui h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
                 {...register('email')}
               />
-              {errors.email && <p className="mt-1 font-mono text-xs text-blockly-danger">{errors.email.message}</p>}
+              {errors.email && (
+                <p className="mt-1 font-mono text-xs text-blockly-danger">
+                  {errors.email.message}
+                </p>
+              )}
             </label>
 
             <label className="mb-2 block">
               <div className="mb-1.5 flex justify-between text-[13px] font-medium text-ink-2">
                 <span>Senha</span>
-                <span className="text-xs font-semibold text-blockly-motion">Esqueci minha senha</span>
+                <span className="text-xs font-semibold text-blockly-motion">
+                  Esqueci minha senha
+                </span>
               </div>
               <input
                 type="password"
                 placeholder="********"
-                className="h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 font-ui text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
+                className="font-ui h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
                 {...register('password')}
               />
-              {errors.password && <p className="mt-1 font-mono text-xs text-blockly-danger">{errors.password.message}</p>}
+              {errors.password && (
+                <p className="mt-1 font-mono text-xs text-blockly-danger">
+                  {errors.password.message}
+                </p>
+              )}
             </label>
 
             <label className="mb-6 mt-2 flex items-center gap-2 text-[13px] text-ink-2">
-              <input type="checkbox" defaultChecked className="accent-blockly-motion" />
+              <input
+                type="checkbox"
+                defaultChecked
+                className="accent-blockly-motion"
+              />
               Manter-me conectado
             </label>
 

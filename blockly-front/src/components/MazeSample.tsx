@@ -33,13 +33,26 @@ type Props = {
   className?: string
 }
 
-export default function MazeSample({ size = 120, cells = 8, seed = 0, variant = 'ink', className }: Props) {
+export default function MazeSample({
+  size = 120,
+  cells = 8,
+  seed = 0,
+  variant = 'ink',
+  className,
+}: Props) {
   const grid = makeMaze(cells, seed)
   const cellSize = size / cells
-  const background = variant === 'sun' ? 'hsl(var(--cat-events) / 0.18)' : '#dbd5c2'
+  const background =
+    variant === 'sun' ? 'hsl(var(--cat-events) / 0.18)' : '#dbd5c2'
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={className} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className={className}
+      aria-hidden="true"
+    >
       <rect width={size} height={size} fill={background} />
       {grid.map((row, y) =>
         row.map((value, x) => {
@@ -50,13 +63,36 @@ export default function MazeSample({ size = 120, cells = 8, seed = 0, variant = 
               : value === 3
                 ? 'hsl(var(--cat-danger))'
                 : 'hsl(var(--cat-events))'
-          return <rect key={`${x}-${y}`} x={x * cellSize} y={y * cellSize} width={cellSize} height={cellSize} fill={fill} />
+          return (
+            <rect
+              key={`${x}-${y}`}
+              x={x * cellSize}
+              y={y * cellSize}
+              width={cellSize}
+              height={cellSize}
+              fill={fill}
+            />
+          )
         }),
       )}
       {Array.from({ length: cells + 1 }).map((_, i) => (
         <g key={i}>
-          <line x1={0} y1={i * cellSize} x2={size} y2={i * cellSize} stroke="rgba(14,22,38,0.08)" strokeWidth="0.5" />
-          <line x1={i * cellSize} y1={0} x2={i * cellSize} y2={size} stroke="rgba(14,22,38,0.08)" strokeWidth="0.5" />
+          <line
+            x1={0}
+            y1={i * cellSize}
+            x2={size}
+            y2={i * cellSize}
+            stroke="rgba(14,22,38,0.08)"
+            strokeWidth="0.5"
+          />
+          <line
+            x1={i * cellSize}
+            y1={0}
+            x2={i * cellSize}
+            y2={size}
+            stroke="rgba(14,22,38,0.08)"
+            strokeWidth="0.5"
+          />
         </g>
       ))}
     </svg>

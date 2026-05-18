@@ -3,12 +3,19 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 
-export default function Error({ error, reset }: { error: Error; reset: () => void }) {
-  useEffect(() => { console.error(error) }, [error])
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error
+  reset: () => void
+}) {
+  useEffect(() => {
+    console.error(error)
+  }, [error])
 
   return (
     <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-background px-6">
-
       {/* 500 fantasma de fundo */}
       <span
         className="pointer-events-none absolute select-none font-mono font-bold leading-none text-ink"
@@ -21,9 +28,19 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
       {/* Conteúdo */}
       <div className="relative z-10 max-w-[440px] text-center">
         <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
         </div>
 
@@ -34,7 +51,8 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
           Algo deu errado
         </h1>
         <p className="mt-4 text-[14px] leading-relaxed text-ink/50">
-          Ocorreu um erro inesperado. Tente novamente — se o problema persistir, volte ao início.
+          Ocorreu um erro inesperado. Tente novamente — se o problema persistir,
+          volte ao início.
         </p>
 
         {error.message && (

@@ -36,5 +36,11 @@ type IconProps = {
 
 export function Icon({ name, className, size = 16 }: IconProps) {
   const Component = icons[name]
-  return <Component aria-hidden="true" className={cn('shrink-0', className)} size={size} />
+  return (
+    <Component
+      aria-hidden="true"
+      className={cn('shrink-0', className)}
+      size={size}
+    />
+  )
 }

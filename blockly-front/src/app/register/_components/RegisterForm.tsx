@@ -86,10 +86,15 @@ export default function RegisterForm() {
           <div className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
             NOVA CONTA · GRATIS
           </div>
-          <h1 className="font-display text-3xl font-semibold text-ink">Comece a criar labirintos</h1>
+          <h1 className="font-display text-3xl font-semibold text-ink">
+            Comece a criar labirintos
+          </h1>
           <p className="mb-7 mt-1 text-sm text-ink-3">
             Ja tem conta?{' '}
-            <Link href="/login" className="font-semibold text-blockly-motion hover:underline">
+            <Link
+              href="/login"
+              className="font-semibold text-blockly-motion hover:underline"
+            >
               Entrar
             </Link>
             .
@@ -99,33 +104,62 @@ export default function RegisterForm() {
             <Field
               label="Nome de usuario"
               error={errors.name?.message}
-              inputProps={{ type: 'text', placeholder: 'diego_v', autoComplete: 'username', ...register('name') }}
+              inputProps={{
+                type: 'text',
+                placeholder: 'diego_v',
+                autoComplete: 'username',
+                ...register('name'),
+              }}
             />
             <Field
               label="E-mail"
               error={errors.email?.message}
-              inputProps={{ type: 'email', placeholder: 'voce@email.com', autoComplete: 'email', ...register('email') }}
+              inputProps={{
+                type: 'email',
+                placeholder: 'voce@email.com',
+                autoComplete: 'email',
+                ...register('email'),
+              }}
             />
             <Field
               label="Senha"
               error={errors.password?.message}
-              inputProps={{ type: 'password', placeholder: 'minimo 8 caracteres', autoComplete: 'new-password', ...register('password') }}
+              inputProps={{
+                type: 'password',
+                placeholder: 'minimo 8 caracteres',
+                autoComplete: 'new-password',
+                ...register('password'),
+              }}
             />
             <PasswordStrength strength={strength} />
             <Field
               label="Confirmar senha"
               error={errors.confirmPassword?.message}
-              inputProps={{ type: 'password', placeholder: 'repita a senha', autoComplete: 'new-password', ...register('confirmPassword') }}
+              inputProps={{
+                type: 'password',
+                placeholder: 'repita a senha',
+                autoComplete: 'new-password',
+                ...register('confirmPassword'),
+              }}
             />
 
             <label className="mb-5 mt-3 flex items-start gap-2.5 text-xs leading-5 text-ink-3">
-              <input type="checkbox" className="mt-0.5 accent-blockly-motion" {...register('terms')} />
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-blockly-motion"
+                {...register('terms')}
+              />
               <span>
-                Concordo com os <a className="text-blockly-motion">termos de uso</a> e a{' '}
+                Concordo com os{' '}
+                <a className="text-blockly-motion">termos de uso</a> e a{' '}
                 <a className="text-blockly-motion">politica de privacidade</a>.
               </span>
             </label>
-            {errors.terms?.message && <p className="-mt-3 mb-3 font-mono text-xs text-blockly-danger">{errors.terms.message}</p>}
+            {errors.terms?.message && (
+              <p className="-mt-3 mb-3 font-mono text-xs text-blockly-danger">
+                {errors.terms.message}
+              </p>
+            )}
 
             <button
               type="submit"
@@ -170,10 +204,12 @@ function Field({
     <label className="mb-3.5 block">
       <div className="mb-1.5 text-[13px] font-medium text-ink-2">{label}</div>
       <input
-        className="h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 font-ui text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
+        className="font-ui h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
         {...inputProps}
       />
-      {error && <p className="mt-1 font-mono text-xs text-blockly-danger">{error}</p>}
+      {error && (
+        <p className="mt-1 font-mono text-xs text-blockly-danger">{error}</p>
+      )}
     </label>
   )
 }
@@ -185,7 +221,11 @@ function PasswordStrength({ strength }: { strength: number }) {
         <div
           key={index}
           className={`h-1 flex-1 rounded-full ${
-            index < strength ? (index < 2 ? 'bg-blockly-loops' : 'bg-blockly-events') : 'bg-border'
+            index < strength
+              ? index < 2
+                ? 'bg-blockly-loops'
+                : 'bg-blockly-events'
+              : 'bg-border'
           }`}
         />
       ))}
