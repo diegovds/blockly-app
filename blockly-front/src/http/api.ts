@@ -33,6 +33,13 @@ export type PostUsers201MazesItem = {
   updatedAt: string;
 };
 
+export type PostUsers201Meta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
 export type PostUsers201 = {
   id: string;
   name: string;
@@ -40,10 +47,24 @@ export type PostUsers201 = {
   createdAt: string;
   updatedAt: string;
   mazes: PostUsers201MazesItem[];
+  meta: PostUsers201Meta;
 };
 
 export type PostUsers409 = {
   message: string;
+};
+
+export type GetUsersParams = {
+/**
+ * @minimum 1
+ * @maximum 9007199254740991
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
 };
 
 export type GetUsers200MazesItem = {
@@ -60,6 +81,13 @@ export type GetUsers200MazesItem = {
   updatedAt: string;
 };
 
+export type GetUsers200Meta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
 export type GetUsers200 = {
   id: string;
   name: string;
@@ -67,6 +95,7 @@ export type GetUsers200 = {
   createdAt: string;
   updatedAt: string;
   mazes: GetUsers200MazesItem[];
+  meta: GetUsers200Meta;
 };
 
 export type GetUsers404 = {
@@ -98,6 +127,13 @@ export type PatchUsers200MazesItem = {
   updatedAt: string;
 };
 
+export type PatchUsers200Meta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
 export type PatchUsers200 = {
   id: string;
   name: string;
@@ -105,6 +141,7 @@ export type PatchUsers200 = {
   createdAt: string;
   updatedAt: string;
   mazes: PatchUsers200MazesItem[];
+  meta: PatchUsers200Meta;
 };
 
 export type PatchUsers404 = {
@@ -144,11 +181,24 @@ export type PostUsersLogin401 = {
   message: string;
 };
 
-export type GetMazes200ItemUser = {
+export type GetMazesParams = {
+/**
+ * @minimum 1
+ * @maximum 9007199254740991
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type GetMazes200DataItemUser = {
   name: string;
 };
 
-export type GetMazes200Item = {
+export type GetMazes200DataItem = {
   id: string;
   name: string;
   image: string;
@@ -159,7 +209,19 @@ export type GetMazes200Item = {
   code: string;
   executions: number;
   createdAt: string;
-  user: GetMazes200ItemUser;
+  user: GetMazes200DataItemUser;
+};
+
+export type GetMazes200Meta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
+export type GetMazes200 = {
+  data: GetMazes200DataItem[];
+  meta: GetMazes200Meta;
 };
 
 export type PostMazes201User = {
@@ -191,13 +253,23 @@ export type GetMazesSearchParams = {
  * @minLength 1
  */
 q: string;
+/**
+ * @minimum 1
+ * @maximum 9007199254740991
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
 };
 
-export type GetMazesSearch200ItemUser = {
+export type GetMazesSearch200DataItemUser = {
   name: string;
 };
 
-export type GetMazesSearch200Item = {
+export type GetMazesSearch200DataItem = {
   id: string;
   name: string;
   image: string;
@@ -208,7 +280,19 @@ export type GetMazesSearch200Item = {
   code: string;
   executions: number;
   createdAt: string;
-  user: GetMazesSearch200ItemUser;
+  user: GetMazesSearch200DataItemUser;
+};
+
+export type GetMazesSearch200Meta = {
+  page: number;
+  limit: number;
+  totalCategories: number;
+  totalPages: number;
+};
+
+export type GetMazesSearch200 = {
+  data: GetMazesSearch200DataItem[];
+  meta: GetMazesSearch200Meta;
 };
 
 export type GetMazesId200User = {
@@ -329,20 +413,27 @@ export const postUsers = async (postUsersBody: PostUsersBody, options?: RequestI
 
 
 
-export const getGetUsersUrl = () => {
+export const getGetUsersUrl = (params?: GetUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/users`
+  return stringifiedParams.length > 0 ? `/users?${stringifiedParams}` : `/users`
 }
 
 /**
  * @summary Perfil do usuário com seus labirintos
  */
-export const getUsers = async ( options?: RequestInit): Promise<GetUsers200> => {
+export const getUsers = async (params?: GetUsersParams, options?: RequestInit): Promise<GetUsers200> => {
 
-  return customFetch<GetUsers200>(getGetUsersUrl(),
+  return customFetch<GetUsers200>(getGetUsersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -425,20 +516,27 @@ export const postUsersLogin = async (postUsersLoginBody: PostUsersLoginBody, opt
 
 
 
-export const getGetMazesUrl = () => {
+export const getGetMazesUrl = (params?: GetMazesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/mazes`
+  return stringifiedParams.length > 0 ? `/mazes?${stringifiedParams}` : `/mazes`
 }
 
 /**
  * @summary Listar todos os labirintos
  */
-export const getMazes = async ( options?: RequestInit): Promise<GetMazes200Item[]> => {
+export const getMazes = async (params?: GetMazesParams, options?: RequestInit): Promise<GetMazes200> => {
 
-  return customFetch<GetMazes200Item[]>(getGetMazesUrl(),
+  return customFetch<GetMazes200>(getGetMazesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -491,9 +589,9 @@ export const getGetMazesSearchUrl = (params: GetMazesSearchParams,) => {
 /**
  * @summary Buscar labirintos por nome ou código
  */
-export const getMazesSearch = async (params: GetMazesSearchParams, options?: RequestInit): Promise<GetMazesSearch200Item[]> => {
+export const getMazesSearch = async (params: GetMazesSearchParams, options?: RequestInit): Promise<GetMazesSearch200> => {
 
-  return customFetch<GetMazesSearch200Item[]>(getGetMazesSearchUrl(params),
+  return customFetch<GetMazesSearch200>(getGetMazesSearchUrl(params),
   {
     ...options,
     method: 'GET'
