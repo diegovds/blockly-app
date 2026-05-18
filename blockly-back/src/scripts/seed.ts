@@ -1,6 +1,7 @@
 import { AppError } from '../utils/app-error.js'
 import { app } from '../app.js'
-import { pool } from '../db/client.js'
+import { db, pool } from '../db/client.js'
+import { mazes, users } from '../db/schema/index.js'
 import * as mazesService from '../modules/mazes/mazes.service.js'
 import * as usersRepository from '../modules/users/users.repository.js'
 import * as usersService from '../modules/users/users.service.js'
@@ -181,8 +182,14 @@ async function getOrCreateSeedUser() {
   }
 }
 
+async function clearTables() {
+  await db.delete(mazes)
+  await db.delete(users)
+}
+
 async function main() {
   await app.ready()
+  await clearTables()
 
   const user = await getOrCreateSeedUser()
   const profile = await usersService.getProfile(user.id)
