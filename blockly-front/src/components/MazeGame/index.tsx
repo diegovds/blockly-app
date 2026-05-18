@@ -79,7 +79,6 @@ function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number) 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface Props {
-  mazeId: string
   mazeName: string
   imageUrl: string
   levels: Level[]
@@ -89,7 +88,7 @@ interface Props {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLevelIndex, backUrl }: Props) {
+export default function MazeGame({ mazeName, imageUrl, levels, startLevelIndex, backUrl }: Props) {
   const [levelIdx, setLevelIdx] = useState(startLevelIndex)
   const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'fail' | 'complete'>('idle')
   const [editorReady, setEditorReady] = useState(false)
@@ -695,29 +694,29 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
               {/* ── SUCCESS overlay ── */}
               {status === 'success' && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.78)', backdropFilter: 'blur(3px)' }}>
-                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(125,32%,42%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 28px 56px -12px rgba(0,0,0,0.5)', padding: '28px 28px 24px', width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125,32%,42%,0.1)', border: '1px solid hsl(125,32%,42%,0.2)', display: 'grid', placeItems: 'center' }}>
-                      <FiCheckCircle style={{ width: 26, height: 26, color: 'hsl(125,32%,42%)' }} />
+                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(125,32%,42%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)', padding: '28px 28px 24px', width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(125,32%,42%,0.12)', border: '1px solid hsl(125,32%,42%,0.25)', display: 'grid', placeItems: 'center' }}>
+                      <FiCheckCircle style={{ width: 26, height: 26, color: 'hsl(125,32%,52%)' }} />
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 20, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>
+                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 20, color: 'rgba(255,255,255,0.92)', margin: 0, lineHeight: 1.2 }}>
                         {levelIdx + 1 < levels.length ? `Nível ${levelIdx + 1} concluído!` : 'Todos os níveis completos!'}
                       </p>
-                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                         {levelIdx + 1 < levels.length ? `${levels.length - levelIdx - 1} nível(is) restante(s)` : 'desafio completo'}
                       </p>
                     </div>
                     {generatedCode && (
-                      <div style={{ width: '100%', borderRadius: 10, border: '1px solid hsl(46,21%,88%)', background: 'hsl(60,33%,97%)', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 12px', borderBottom: '1px solid hsl(46,21%,88%)', fontFamily: 'var(--font-mono,monospace)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                          <span style={{ color: 'hsl(125,32%,42%)', fontWeight: 700 }}>código gerado</span>
-                          <span style={{ color: 'hsl(219,11%,55%)' }}>{generatedCode.trim().split('\n').length} linhas</span>
+                      <div style={{ width: '100%', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 12px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-mono,monospace)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                          <span style={{ color: 'hsl(125,32%,52%)', fontWeight: 700 }}>código gerado</span>
+                          <span style={{ color: 'rgba(255,255,255,0.35)' }}>{generatedCode.trim().split('\n').length} linhas</span>
                         </div>
                         <div style={{ maxHeight: 100, overflow: 'auto', padding: '10px 12px', fontFamily: 'var(--font-mono,monospace)', fontSize: 11, lineHeight: 1.6 }}>
                           {generatedCode.trim().split('\n').map((line, i) => (
                             <div key={i} style={{ display: 'grid', gridTemplateColumns: '2ch 1fr', gap: 10 }}>
-                              <span style={{ color: 'hsl(219,11%,72%)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
-                              <code style={{ color: 'hsl(219,46%,12%)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
+                              <span style={{ color: 'rgba(255,255,255,0.25)', textAlign: 'right', userSelect: 'none' }}>{i + 1}</span>
+                              <code style={{ color: 'rgba(255,255,255,0.75)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{line || ' '}</code>
                             </div>
                           ))}
                         </div>
@@ -736,13 +735,13 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
               {/* ── FAIL overlay ── */}
               {status === 'fail' && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.72)', backdropFilter: 'blur(3px)' }}>
-                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(5,55%,45%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 28px 56px -12px rgba(0,0,0,0.5)', padding: '28px 28px 24px', width: '100%', maxWidth: 340, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5,55%,45%,0.1)', border: '1px solid hsl(5,55%,45%,0.2)', display: 'grid', placeItems: 'center' }}>
-                      <FiXCircle style={{ width: 26, height: 26, color: 'hsl(5,55%,45%)' }} />
+                  <div style={{ animation: 'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(5,55%,45%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 28px 56px -12px rgba(0,0,0,0.7)', padding: '28px 28px 24px', width: '100%', maxWidth: 340, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'hsl(5,55%,45%,0.12)', border: '1px solid hsl(5,55%,45%,0.25)', display: 'grid', placeItems: 'center' }}>
+                      <FiXCircle style={{ width: 26, height: 26, color: 'hsl(5,65%,60%)' }} />
                     </div>
                     <div style={{ textAlign: 'center' }}>
-                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 18, color: 'hsl(219,46%,10%)', margin: 0 }}>Caminho bloqueado!</p>
-                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: '4px 0 0', letterSpacing: '0.06em' }}>tente uma sequência diferente</p>
+                      <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 18, color: 'rgba(255,255,255,0.92)', margin: 0 }}>Caminho bloqueado!</p>
+                      <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', letterSpacing: '0.06em' }}>tente uma sequência diferente</p>
                     </div>
                     <button
                       onClick={handleReset}
@@ -757,17 +756,17 @@ export default function MazeGame({ mazeId, mazeName, imageUrl, levels, startLeve
               {/* ── COMPLETE overlay ── */}
               {status === 'complete' && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center p-6" style={{ background: 'rgba(10,17,32,0.82)', backdropFilter: 'blur(4px)' }}>
-                  <div style={{ animation: 'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both', background: '#fff', borderRadius: 18, border: '1px solid hsl(46,21%,87%)', borderTop: '3px solid hsl(45,90%,44%)', boxShadow: '0 2px 0 rgba(14,22,38,0.12), 0 32px 64px -12px rgba(0,0,0,0.6)', padding: '32px 28px 28px', width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-                    <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'hsl(45,90%,44%,0.1)', border: '1px solid hsl(45,90%,44%,0.25)', display: 'grid', placeItems: 'center' }}>
-                      <FiAward style={{ width: 30, height: 30, color: 'hsl(45,90%,44%)' }} />
+                  <div style={{ animation: 'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both', background: 'hsl(219,46%,11%)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.09)', borderTop: '3px solid hsl(45,90%,44%)', boxShadow: '0 2px 0 rgba(0,0,0,0.3), 0 32px 64px -12px rgba(0,0,0,0.7)', padding: '32px 28px 28px', width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+                    <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'hsl(45,90%,44%,0.12)', border: '1px solid hsl(45,90%,44%,0.25)', display: 'grid', placeItems: 'center' }}>
+                      <FiAward style={{ width: 30, height: 30, color: 'hsl(45,90%,54%)' }} />
                     </div>
-                    <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 22, color: 'hsl(219,46%,10%)', margin: 0, lineHeight: 1.2 }}>Jogo concluído!</p>
-                    <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'hsl(219,11%,55%)', margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                    <p style={{ fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 22, color: 'rgba(255,255,255,0.92)', margin: 0, lineHeight: 1.2 }}>Jogo concluído!</p>
+                    <p style={{ fontFamily: 'var(--font-mono,monospace)', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                       {levels.length} {levels.length === 1 ? 'nível' : 'níveis'} resolvidos
                     </p>
                     <Link
                       href={backUrl}
-                      style={{ display: 'block', width: '100%', background: 'hsl(219,46%,10%)', color: '#fff', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, textDecoration: 'none', boxShadow: '0 2px 0 rgba(14,22,38,0.22), inset 0 -2px 0 rgba(0,0,0,0.18)', marginTop: 8, textAlign: 'center' }}
+                      style={{ display: 'block', width: '100%', background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.88)', borderRadius: 11, padding: '11px 0', fontFamily: 'var(--font-display,sans-serif)', fontWeight: 700, fontSize: 15, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.12)', marginTop: 8, textAlign: 'center' }}
                     >
                       ← Voltar ao jogo
                     </Link>
