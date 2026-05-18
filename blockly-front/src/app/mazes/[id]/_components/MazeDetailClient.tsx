@@ -7,7 +7,7 @@ import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 
@@ -20,7 +20,17 @@ const CHECKER = 'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%
 export default function MazeDetailClient({ maze }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
   const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
+
+  useEffect(() => {
+    const img = imgRef.current
+    if (!img) return
+    if (img.complete) {
+      if (img.naturalWidth === 0) setImgError(true)
+      else setImgLoaded(true)
+    }
+  }, [])
   const levelCount = Math.max(levels.length, 1)
   const incrementExecutions = useIncrementExecutions()
 
@@ -69,6 +79,7 @@ export default function MazeDetailClient({ maze }: Props) {
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
+                ref={imgRef}
                 src={maze.previewUrl ?? maze.imageUrl}
                 alt={maze.name}
                 className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
