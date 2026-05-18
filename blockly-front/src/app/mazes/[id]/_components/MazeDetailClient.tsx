@@ -80,7 +80,7 @@ export default function MazeDetailClient({ maze }: Props) {
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 ref={imgRef}
-                src={maze.previewUrl ?? maze.imageUrl}
+                src={maze.previewUrl || maze.imageUrl || undefined}
                 alt={maze.name}
                 className={`block h-auto max-h-[560px] max-w-full transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                 onLoad={() => setImgLoaded(true)}
@@ -172,13 +172,3 @@ function getLevels(levels: unknown): unknown[] {
   return []
 }
 
-function getLevelSize(level: unknown, index: number) {
-  if (level && typeof level === 'object') {
-    const record = level as Record<string, unknown>
-    const width = record.width ?? record.cols ?? record.columns
-    const height = record.height ?? record.rows
-    if (typeof width === 'number' && typeof height === 'number') return `${width}x${height}`
-  }
-
-  return index === 0 ? '8x8' : index === 1 ? '10x10' : '12x12'
-}
