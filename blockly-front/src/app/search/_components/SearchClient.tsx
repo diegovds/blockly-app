@@ -14,6 +14,7 @@ import type {
 
 type Props = { q: string }
 type SearchMeta = GetMazesSearch200CodeMeta | GetMazesSearch200NameMeta
+const PAGE_LIMIT = 10
 
 export default function SearchClient({ q }: Props) {
   const [codePage, setCodePage] = useState(1)
@@ -21,8 +22,8 @@ export default function SearchClient({ q }: Props) {
   const { data, isLoading } = useSearchMazes(q, {
     codePage,
     namePage,
-    codeLimit: 12,
-    nameLimit: 12,
+    codeLimit: PAGE_LIMIT,
+    nameLimit: PAGE_LIMIT,
   })
   const codeResults = data?.code.data ?? []
   const nameResults = data?.name.data ?? []
@@ -63,7 +64,7 @@ export default function SearchClient({ q }: Props) {
 
       {isLoading && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
             <div key={i} className="maze-card flex animate-pulse flex-col">
               <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
               <div className="flex flex-col gap-2 p-3.5">

@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { useMazes } from '@/hooks/use-mazes'
+import { useState } from 'react'
 import { HomeEmptyState } from './HomeEmptyState'
 import { HomeHero } from './HomeHero'
 
-const PAGE_LIMIT = 12
+const PAGE_LIMIT = 10
 
 export function HomeClient() {
   const [page, setPage] = useState(1)

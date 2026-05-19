@@ -16,7 +16,7 @@ import toast from 'react-hot-toast'
 dayjs.locale('pt-br')
 
 type Props = { user: GetUsers200 }
-const PAGE_LIMIT = 12
+const PAGE_LIMIT = 10
 
 export default function DashboardClient({ user }: Props) {
   const [page, setPage] = useState(1)
