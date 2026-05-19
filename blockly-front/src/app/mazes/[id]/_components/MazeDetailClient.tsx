@@ -87,120 +87,124 @@ export default function MazeDetailClient({ maze }: Props) {
         </Link>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
+      <div className="grid max-w-[1100px] gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
         {/* ── Coluna esquerda: imagem + meta ── */}
-        <div className="flex flex-col gap-5">
-          {/* Terminal frame */}
-          <div
-            className="w-fit max-w-full overflow-hidden rounded-xl"
-            style={{ border: `1px solid ${BORDER}`, background: SURFACE }}
-          >
-            {/* Barra de título estilo terminal */}
+        <div className="flex flex-col gap-3">
+          {/* Wrapper w-fit: terminal + meta terão a mesma largura */}
+          <div className="flex w-fit max-w-full flex-col gap-3">
+            {/* Terminal frame */}
             <div
-              className="flex h-9 items-center gap-2 px-4"
-              style={{ borderBottom: `1px solid ${BORDER}` }}
+              className="w-full overflow-hidden rounded-xl"
+              style={{ border: `1px solid ${BORDER}`, background: SURFACE }}
             >
-              <div className="flex gap-1.5">
-                <div
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: 'rgba(255,255,255,0.1)' }}
-                />
-                <div
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: 'rgba(255,255,255,0.1)' }}
-                />
-                <div
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: 'rgba(255,255,255,0.1)' }}
-                />
+              {/* Barra de título estilo terminal */}
+              <div
+                className="flex h-9 items-center gap-2 px-4"
+                style={{ borderBottom: `1px solid ${BORDER}` }}
+              >
+                <div className="flex gap-1.5">
+                  <div
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: 'rgba(255,255,255,0.1)' }}
+                  />
+                  <div
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: 'rgba(255,255,255,0.1)' }}
+                  />
+                  <div
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: 'rgba(255,255,255,0.1)' }}
+                  />
+                </div>
+                <span
+                  className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em]"
+                  style={{ color: 'rgba(255,255,255,0.2)' }}
+                >
+                  maze.preview
+                </span>
+                <span
+                  className="ml-auto rounded px-1.5 py-0.5 font-mono text-[9px]"
+                  style={{
+                    background: 'hsl(var(--cat-funcs)/0.15)',
+                    color: 'hsl(var(--cat-funcs))',
+                    border: '1px solid hsl(var(--cat-funcs)/0.25)',
+                  }}
+                >
+                  #{maze.code}
+                </span>
               </div>
-              <span
-                className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em]"
-                style={{ color: 'rgba(255,255,255,0.2)' }}
-              >
-                maze.preview
-              </span>
-              <span
-                className="ml-auto rounded px-1.5 py-0.5 font-mono text-[9px]"
-                style={{
-                  background: 'hsl(var(--cat-funcs)/0.15)',
-                  color: 'hsl(var(--cat-funcs))',
-                  border: '1px solid hsl(var(--cat-funcs)/0.25)',
-                }}
-              >
-                #{maze.code}
-              </span>
-            </div>
 
-            {/* Imagem */}
-            <div className="p-4">
-              <div className="overflow-hidden rounded-lg">
-                {!imgLoaded && !imgError && (
-                  <div className="grid h-48 w-64 place-items-center">
+              {/* Imagem */}
+              <div className="p-4">
+                <div className="overflow-hidden rounded-lg">
+                  {!imgLoaded && !imgError && (
+                    <div className="grid h-48 w-64 place-items-center">
+                      <div
+                        className="h-7 w-7 animate-spin rounded-full border-2"
+                        style={{
+                          borderColor: 'rgba(255,255,255,0.08)',
+                          borderTopColor: 'rgba(255,255,255,0.4)',
+                        }}
+                      />
+                    </div>
+                  )}
+                  {imgError && (
                     <div
-                      className="h-7 w-7 animate-spin rounded-full border-2"
-                      style={{
-                        borderColor: 'rgba(255,255,255,0.08)',
-                        borderTopColor: 'rgba(255,255,255,0.4)',
+                      className="flex h-48 w-64 items-center justify-center"
+                      style={{ background: CHECKER }}
+                    >
+                      <span
+                        className="font-mono text-xs"
+                        style={{ color: 'rgba(255,255,255,0.18)' }}
+                      >
+                        sem imagem de fundo
+                      </span>
+                    </div>
+                  )}
+                  {!imgError && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      ref={imgRef}
+                      src={maze.previewUrl || maze.imageUrl || undefined}
+                      alt={maze.name}
+                      className={`block h-auto max-h-[480px] max-w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                      onLoad={() => setImgLoaded(true)}
+                      onError={() => {
+                        setImgLoaded(true)
+                        setImgError(true)
                       }}
                     />
-                  </div>
-                )}
-                {imgError && (
-                  <div
-                    className="flex h-48 w-64 items-center justify-center"
-                    style={{ background: CHECKER }}
-                  >
-                    <span
-                      className="font-mono text-xs"
-                      style={{ color: 'rgba(255,255,255,0.18)' }}
-                    >
-                      sem imagem de fundo
-                    </span>
-                  </div>
-                )}
-                {!imgError && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    ref={imgRef}
-                    src={maze.previewUrl || maze.imageUrl || undefined}
-                    alt={maze.name}
-                    className={`block h-auto max-h-[480px] max-w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                    onLoad={() => setImgLoaded(true)}
-                    onError={() => {
-                      setImgLoaded(true)
-                      setImgError(true)
-                    }}
-                  />
-                )}
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Meta em estilo comentário de código */}
-          <div
-            className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg px-4 py-3"
-            style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
-          >
-            <span
-              className="font-mono text-[11px]"
-              style={{ color: 'rgba(255,255,255,0.28)' }}
+            {/* Meta em estilo comentário de código */}
+            <div
+              className="flex w-full flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg px-4 py-3"
+              style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
             >
-              <span style={{ color: 'rgba(255,255,255,0.18)' }}>// </span>
-              por{' '}
               <span
-                style={{ color: 'hsl(var(--cat-events))', fontWeight: 600 }}
+                className="font-mono text-[11px]"
+                style={{ color: 'rgba(255,255,255,0.28)' }}
               >
-                {maze.user?.name ?? 'Anônimo'}
+                <span style={{ color: 'rgba(255,255,255,0.18)' }}>// </span>
+                por{' '}
+                <span
+                  style={{ color: 'hsl(var(--cat-events))', fontWeight: 600 }}
+                >
+                  {maze.user?.name ?? 'Anônimo'}
+                </span>
               </span>
-            </span>
-            <span
-              className="font-mono text-[11px]"
-              style={{ color: 'rgba(255,255,255,0.18)' }}
-            >
-              {dayjs(maze.createdAt).format('DD/MM/YYYY')}
-            </span>
+              <span
+                className="font-mono text-[11px]"
+                style={{ color: 'rgba(255,255,255,0.18)' }}
+              >
+                {dayjs(maze.createdAt).format('DD/MM/YYYY')}
+              </span>
+            </div>
           </div>
+          {/* fim wrapper w-fit */}
         </div>
 
         {/* ── Coluna direita: info + CTAs ── */}
