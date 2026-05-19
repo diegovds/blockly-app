@@ -158,8 +158,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   }, [drawGrid])
 
   useEffect(() => {
-    if (levels.length) drawTiles('main')
-  }, [levels, drawTiles])
+    if (!levels.length) return
+    mainCtx()?.clearRect(0, 0, dimensions.width, dimensions.height)
+    drawGrid()
+    drawTiles('main')
+  }, [currentLevel, levels, drawGrid, drawTiles])
 
   useEffect(() => {
     const bg = bgCtx()
@@ -850,7 +853,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             }
             onGoTo={(i) => {
               setCurrentLevel(i - 1)
-              refreshMain()
               setLevelsError({ open: false, indexes: levelsError.indexes })
             }}
           />
