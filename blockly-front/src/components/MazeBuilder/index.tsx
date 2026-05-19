@@ -319,7 +319,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!bg || !main) return
 
     // image: background only (no grid)
-    const imageFile = new File([dataURLToBlob(bg.toDataURL())], bgImage.name)
+    const imageBlob = dataURLToBlob(bg.toDataURL())
+    const imageFile = new File([imageBlob], bgImage.name, {
+      type: imageBlob.type,
+    })
 
     // preview: background + level[0] tiles + grid (composited)
     const comp = document.createElement('canvas')
@@ -391,10 +394,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       }
     }
 
-    const previewFile = new File(
-      [dataURLToBlob(comp.toDataURL())],
-      `preview_${bgImage.name}`,
-    )
+    const previewBlob = dataURLToBlob(comp.toDataURL())
+    const previewFile = new File([previewBlob], `preview_${bgImage.name}`, {
+      type: previewBlob.type,
+    })
 
     const parsed = createMazeSchema.safeParse({
       name: gameName,
