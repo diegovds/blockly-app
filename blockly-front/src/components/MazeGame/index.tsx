@@ -882,11 +882,8 @@ export default function MazeGame({
       `}</style>
 
       <div
-        className="fixed bottom-0 z-30 flex flex-col"
+        className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{
-          top: '72px',
-          left: 'max(0px, calc((100vw - 1600px) / 2))',
-          right: 'max(0px, calc((100vw - 1600px) / 2))',
           background: 'hsl(219,46%,7%)',
         }}
       >
