@@ -5,7 +5,6 @@ import MazeGame from '@/components/MazeGame'
 
 type Props = {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ level?: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -16,9 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PlayPage({ params, searchParams }: Props) {
+export default async function PlayPage({ params }: Props) {
   const { id } = await params
-  const { level } = await searchParams
 
   const maze = await getMazesId(id).catch(() => null)
   if (!maze) notFound()
@@ -27,17 +25,12 @@ export default async function PlayPage({ params, searchParams }: Props) {
     ? (maze.levels as number[][][])
     : (JSON.parse(JSON.stringify(maze.levels)) as number[][][])
 
-  const startIndex = Math.max(
-    0,
-    Math.min(parseInt(level ?? '1') - 1, levels.length - 1),
-  )
-
   return (
     <MazeGame
       mazeName={maze.name}
       imageUrl={maze.imageUrl}
       levels={levels}
-      startLevelIndex={startIndex}
+      startLevelIndex={0}
       backUrl={`/mazes/${id}`}
     />
   )

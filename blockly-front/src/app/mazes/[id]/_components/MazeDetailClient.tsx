@@ -37,7 +37,7 @@ export default function MazeDetailClient({ maze }: Props) {
 
   const handlePlay = () => {
     incrementExecutions.mutate({ id: maze.id, executions: maze.executions + 1 })
-    window.location.href = `/play/${maze.id}?level=1`
+    window.location.href = `/play/${maze.id}`
   }
 
   const handleCopy = () => {
