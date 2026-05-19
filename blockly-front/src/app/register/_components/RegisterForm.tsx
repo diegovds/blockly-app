@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import toast from 'react-hot-toast'
 import { postUsers } from '@/http/api'
-import MazeSample from '@/components/MazeSample'
+import MazePreview from '@/components/MazePreview'
 
 const registerSchema = z
   .object({
@@ -176,7 +176,7 @@ export default function RegisterForm() {
         <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(hsl(var(--ink))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--ink))_1px,transparent_1px)] [background-size:24px_24px]" />
         <div className="relative max-w-[340px] text-center text-ink">
           <div className="mb-5 inline-block">
-            <MazeSample size={200} cells={10} seed={3} />
+            <MazePreview />
           </div>
           <h2 className="font-display text-[22px] font-semibold leading-tight">
             Criar e tao facil quanto encaixar.
