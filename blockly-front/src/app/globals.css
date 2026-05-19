@@ -48,6 +48,7 @@
     scroll-behavior: smooth;
     background: hsl(var(--background));
     overflow-y: auto;
+    scrollbar-gutter: stable;
   }
 
   body {
