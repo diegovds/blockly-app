@@ -92,7 +92,7 @@ export default function MazeDetailClient({ maze }: Props) {
         <div className="flex flex-col gap-5">
           {/* Terminal frame */}
           <div
-            className="overflow-hidden rounded-xl"
+            className="w-fit max-w-full overflow-hidden rounded-xl"
             style={{ border: `1px solid ${BORDER}`, background: SURFACE }}
           >
             {/* Barra de título estilo terminal */}
@@ -133,13 +133,10 @@ export default function MazeDetailClient({ maze }: Props) {
             </div>
 
             {/* Imagem */}
-            <div className="px-4 py-3">
-              <div
-                className="relative max-h-[380px] w-full overflow-hidden rounded-lg"
-                style={{ aspectRatio: '4/3' }}
-              >
+            <div className="p-4">
+              <div className="overflow-hidden rounded-lg">
                 {!imgLoaded && !imgError && (
-                  <div className="absolute inset-0 grid place-items-center">
+                  <div className="grid h-48 w-64 place-items-center">
                     <div
                       className="h-7 w-7 animate-spin rounded-full border-2"
                       style={{
@@ -149,9 +146,9 @@ export default function MazeDetailClient({ maze }: Props) {
                     />
                   </div>
                 )}
-                {imgError ? (
+                {imgError && (
                   <div
-                    className="absolute inset-0 flex items-center justify-center"
+                    className="flex h-48 w-64 items-center justify-center"
                     style={{ background: CHECKER }}
                   >
                     <span
@@ -161,13 +158,14 @@ export default function MazeDetailClient({ maze }: Props) {
                       sem imagem de fundo
                     </span>
                   </div>
-                ) : (
+                )}
+                {!imgError && (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     ref={imgRef}
                     src={maze.previewUrl || maze.imageUrl || undefined}
                     alt={maze.name}
-                    className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                    className={`block h-auto max-h-[480px] max-w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                     onLoad={() => setImgLoaded(true)}
                     onError={() => {
                       setImgLoaded(true)
