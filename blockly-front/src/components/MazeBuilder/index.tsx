@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/icon'
 import {
   dataURLToBlob,
   dimensions,
@@ -474,10 +475,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             <button
               disabled={saving}
               onClick={() => setShowInstructions(true)}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition hover:bg-white/[0.07]"
               style={{
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: 'rgba(255,255,255,0.4)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                color: 'rgba(255,255,255,0.65)',
               }}
             >
               ? Ajuda
@@ -495,7 +496,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               {saving ? (
                 <span className="font-mono tracking-wide">salvando…</span>
               ) : (
-                '▣ Salvar'
+                <>
+                  <Icon name="save" className="h-3.5 w-3.5" />
+                  Salvar
+                </>
               )}
             </button>
           </div>
@@ -839,20 +843,24 @@ function DarkLevelBtn({
       title={title}
       className="flex h-6 w-6 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40"
       style={{
-        border: '1px solid rgba(255,255,255,0.1)',
-        color: danger ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.4)',
+        border: '1px solid rgba(255,255,255,0.18)',
+        color: danger ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.65)',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.color = danger
           ? 'hsl(var(--cat-danger))'
-          : 'hsl(var(--cat-motion))'
+          : 'rgba(255,255,255,0.95)'
         e.currentTarget.style.borderColor = danger
-          ? 'hsl(var(--cat-danger) / 0.5)'
-          : 'hsl(var(--cat-motion) / 0.5)'
+          ? 'hsl(var(--cat-danger) / 0.6)'
+          : 'rgba(255,255,255,0.35)'
+        e.currentTarget.style.background = danger
+          ? 'hsl(var(--cat-danger) / 0.12)'
+          : 'rgba(255,255,255,0.07)'
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.color = 'rgba(255,255,255,0.4)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.color = 'rgba(255,255,255,0.65)'
+        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
+        e.currentTarget.style.background = 'transparent'
       }}
     >
       {children}
