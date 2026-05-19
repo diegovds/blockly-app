@@ -558,6 +558,9 @@ export default function MazeGame({
         import('blockly/javascript'),
       ])
 
+      // Guard pós-await: Strict Mode pode ter disparado dois asyncs simultâneos
+      if (workspaceRef.current || !editorRef.current) return
+
       const B: any = BlocklyMod.default ?? BlocklyMod
       generatorRef.current = javascriptGenerator
       const darkTheme = B.Theme.defineTheme('mazeDark', {
@@ -805,6 +808,7 @@ export default function MazeGame({
   useEffect(
     () => () => {
       workspaceRef.current?.dispose()
+      workspaceRef.current = null
       document.getElementById('blockly-dark')?.remove()
     },
     [],
@@ -835,7 +839,10 @@ export default function MazeGame({
     if (!ws || status === 'running') return
 
     if (!hasMazeBlocks(ws)) {
-      toast.error('Monte uma sequência de blocos antes de executar.')
+      ws.getToolbox?.()?.clearSelection?.()
+      toast.error(
+        'Arraste um bloco para o espaço de trabalho antes de executar.',
+      )
       return
     }
 
@@ -926,7 +933,9 @@ export default function MazeGame({
     setLevelIdx((i) => i + 1)
     setStatus('idle')
     setGeneratedCode('')
-    workspaceRef.current?.clear()
+    workspaceRef.current
+      ?.getTopBlocks?.(false)
+      ?.forEach((b: any) => b.dispose?.(false))
   }, [levelIdx, levels.length])
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -1628,7 +1637,18 @@ export default function MazeGame({
                     />
                   )}
                   {/* eslint-disable-next-line */}
-                  {src === 'marker' && <img src="/marker.png" alt="" style={{ height: 16, width: 9, objectFit: 'contain', imageRendering: 'pixelated' }} />}
+                  {src === 'marker' && (
+                    <img
+                      src="/marker.png"
+                      alt=""
+                      style={{
+                        height: 16,
+                        width: 9,
+                        objectFit: 'contain',
+                        imageRendering: 'pixelated',
+                      }}
+                    />
+                  )}
                   <span
                     className="font-mono text-[10px] font-medium"
                     style={{ color: 'rgba(255,255,255,0.72)' }}
