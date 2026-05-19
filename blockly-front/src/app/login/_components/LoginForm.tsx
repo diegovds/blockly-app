@@ -1,14 +1,26 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { BlockChip } from '@/components/ui/block-chip'
 import { useLogin } from '@/hooks/use-login'
-import type { PostUsersLoginBody } from '@/http/api'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { z } from 'zod'
 
-type FormData = PostUsersLoginBody
+// Constraints espelhando o schema do back (@minLength, @pattern do Orval)
+const loginSchema = z.object({
+  email: z
+    .string()
+    .regex(
+      /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+\-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/,
+      'Informe um e-mail válido.',
+    ),
+  password: z.string().min(6, 'Use pelo menos 6 caracteres.'),
+})
+
+type FormData = z.infer<typeof loginSchema>
 
 export default function LoginForm() {
   const router = useRouter()
@@ -17,7 +29,7 @@ export default function LoginForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>()
+  } = useForm<FormData>({ resolver: zodResolver(loginSchema) })
 
   const onSubmit = async (data: FormData) => {
     login.mutate(data, {
