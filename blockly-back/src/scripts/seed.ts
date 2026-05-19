@@ -1,10 +1,10 @@
-import { AppError } from '../utils/app-error.js'
 import { app } from '../app.js'
 import { db, pool } from '../db/client.js'
 import { mazes, users } from '../db/schema/index.js'
 import * as mazesService from '../modules/mazes/mazes.service.js'
 import * as usersRepository from '../modules/users/users.repository.js'
 import * as usersService from '../modules/users/users.service.js'
+import { AppError } from '../utils/app-error.js'
 
 const seedUser = {
   name: 'Professor Seed',
@@ -224,67 +224,38 @@ const levelPatterns: Array<Array<[number, number]>> = [
   ],
 ]
 
-const mazeNames = [
-  'Trilha dos Primeiros Passos',
-  'Volta da Condicao',
-  'Corredor dos Loops',
-  'Desafio do Marcador',
-  'Rota em Zigue-zague',
-  'Circuito da Atencao',
-  'Ponte dos Blocos',
-  'Caminho das Variaveis',
-  'Sequencia do Explorador',
-  'Passagem do Depurador',
-  'Labirinto da Logica',
-  'Escada dos Eventos',
-  'Teste das Repeticoes',
-  'Mapa do Algoritmo',
-  'Jornada Final',
-  'Atalho dos Condicionais',
-  'Curva da Funcao',
-  'Desvio Calculado',
-  'Trilha do Pensamento',
-  'Rota da Recursao',
-  'Passo a Passo',
-  'Cruzamento dos Comandos',
-  'Caminho Duplo',
-  'Laço do Heroi',
-  'Portal dos Blocos',
-  'Viagem pela Grade',
-  'Circuito Fechado',
-  'Espiral do Codigo',
-  'Corrida do Personagem',
-  'Desvio em L',
-  'Caminho Serpentina',
-  'Volta ao Inicio',
-  'Trilha Invertida',
-  'Sequencia Dupla',
-  'Bifurcacao',
-  'Escada Lateral',
-  'Corredor Estreito',
-  'Rota em Z',
-  'Caminho da Logica',
-  'Desafio da Repeticao',
-  'Loop Infinito Controlado',
-  'Jornada do Iniciante',
-  'Passagem Oculta',
-  'Grade de Decisoes',
-  'Mapa da Sequencia',
-  'Trilha Cruzada',
-  'Circuito da Funcao',
-  'Caminho do Algoritmo',
-  'Desafio Final',
-  'Mestre dos Blocos',
-]
+const seedChallenges = [
+  { name: 'Primeira Linha Reta', patterns: [0] },
+  { name: 'Subida no Corredor', patterns: [1] },
+  { name: 'Primeira Curva', patterns: [2] },
+  { name: 'Descida em L', patterns: [3] },
+  { name: 'Zigue-zague Curto', patterns: [4] },
+  { name: 'Retorno pela Esquerda', patterns: [5] },
+  { name: 'Coluna do Explorador', patterns: [6] },
+  { name: 'Corredor com Gancho', patterns: [7] },
+  { name: 'Volta pelo Centro', patterns: [8] },
+  { name: 'Escada para a Direita', patterns: [9] },
+  { name: 'Sequencia de Curvas', patterns: [10] },
+  { name: 'Caminho Alto e Baixo', patterns: [11] },
+  { name: 'Aquecimento em Duas Fases', patterns: [0, 2] },
+  { name: 'Viradas Consecutivas', patterns: [3, 4] },
+  { name: 'Rota do Retorno', patterns: [5, 8] },
+  { name: 'Escada Dupla', patterns: [6, 9] },
+  { name: 'Dois Ganchos', patterns: [7, 10] },
+  { name: 'Desafio do Centro', patterns: [11, 12] },
+  { name: 'Travessia Longa', patterns: [12, 13] },
+  { name: 'Circuito em Degraus', patterns: [14, 15] },
+  { name: 'Treino de Precisao', patterns: [16, 17, 4] },
+  { name: 'Maratona dos Corredores', patterns: [18, 19, 7] },
+  { name: 'Labirinto das Viradas', patterns: [10, 15, 2] },
+  { name: 'Sequencia do Mestre', patterns: [12, 16, 19] },
+  { name: 'Desafio Final dos Blocos', patterns: [14, 18, 11] },
+] satisfies Array<{ name: string; patterns: number[] }>
 
-function levelsFor(index: number) {
-  const total = (index % 3) + 1
-  const start = (index * 2) % levelPatterns.length
-
-  return Array.from({ length: total }, (_, levelIndex) => {
-    const pattern = levelPatterns[(start + levelIndex) % levelPatterns.length]
-    return makeLevel(pattern)
-  })
+function levelsFor(patternIndexes: number[]) {
+  return patternIndexes.map((patternIndex) =>
+    makeLevel(levelPatterns[patternIndex]),
+  )
 }
 
 async function getOrCreateSeedUser() {
@@ -316,7 +287,8 @@ async function main() {
   const existingNames = new Set(profile.mazes.map((maze) => maze.name))
   let createdCount = 0
 
-  for (const [index, name] of mazeNames.entries()) {
+  for (const [index, challenge] of seedChallenges.entries()) {
+    const { name, patterns } = challenge
     if (existingNames.has(name)) continue
 
     const paddedIndex = String(index + 1).padStart(2, '0')
@@ -325,7 +297,7 @@ async function main() {
       name,
       image: `seed/artificial-background-${paddedIndex}.png`,
       preview: `seed/artificial-preview-${paddedIndex}.png`,
-      levels: levelsFor(index),
+      levels: levelsFor(patterns),
     })
 
     createdCount++
