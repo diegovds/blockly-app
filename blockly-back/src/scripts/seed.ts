@@ -7,8 +7,8 @@ import * as usersService from '../modules/users/users.service.js'
 import { AppError } from '../utils/app-error.js'
 
 const seedUser = {
-  name: 'Professor Seed',
-  email: 'professor.seed@myblocklymaze.local',
+  name: 'John Doe',
+  email: 'john@email.com',
   password: 'blockly123',
 }
 
