@@ -87,7 +87,7 @@ export default function MazeDetailClient({ maze }: Props) {
         </Link>
       </div>
 
-      <div className="grid max-w-[1100px] gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
+      <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
         {/* ── Coluna esquerda: imagem + meta ── */}
         <div className="flex flex-col gap-3">
           {/* Wrapper w-fit: terminal + meta terão a mesma largura */}
@@ -208,7 +208,7 @@ export default function MazeDetailClient({ maze }: Props) {
         </div>
 
         {/* ── Coluna direita: info + CTAs ── */}
-        <div className="flex flex-col gap-5">
+        <div className="flex w-full shrink-0 flex-col gap-5 lg:w-[280px]">
           {/* Título */}
           <div>
             <h1
