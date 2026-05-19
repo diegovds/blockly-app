@@ -15,9 +15,6 @@ dayjs.locale('pt-br')
 
 type Props = { maze: GetMazesId200 }
 
-const CHECKER =
-  'repeating-conic-gradient(rgba(255,255,255,0.04) 0% 25%, transparent 0% 50%) 0 0 / 24px 24px'
-
 const BG = 'hsl(219,46%,7%)'
 const SURFACE = 'hsl(219,46%,11%)'
 const BORDER = 'rgba(255,255,255,0.07)'
@@ -149,17 +146,12 @@ export default function MazeDetailClient({ maze }: Props) {
                     </div>
                   )}
                   {imgError && (
-                    <div
-                      className="flex h-48 w-64 items-center justify-center"
-                      style={{ background: CHECKER }}
-                    >
-                      <span
-                        className="font-mono text-xs"
-                        style={{ color: 'rgba(255,255,255,0.18)' }}
-                      >
-                        sem imagem de fundo
-                      </span>
-                    </div>
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src="/maze-default.svg"
+                      alt="sem imagem de fundo"
+                      className="block h-auto max-h-[480px] max-w-full"
+                    />
                   )}
                   {!imgError && (
                     /* eslint-disable-next-line @next/next/no-img-element */
