@@ -61,7 +61,7 @@ export default function MazeCard({
             onDelete()
           }}
           aria-label="Excluir jogo"
-          className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-md bg-ink/60 text-white/70 opacity-0 backdrop-blur-sm transition-all duration-200 hover:bg-blockly-danger hover:text-white group-hover:opacity-100"
+          className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-md bg-ink/60 text-white/70 backdrop-blur-sm transition-all duration-200 hover:bg-blockly-danger hover:text-white md:opacity-0 md:group-hover:opacity-100"
         >
           <svg
             width="13"
