@@ -386,25 +386,46 @@ export default function MazeGame({
         )
       }
 
-      // Direction indicator: yellow triangle pointing where pegman will move next
-      // d=0 N, d=1 E, d=2 S, d=3 W
+      // Direction indicator: small HUD chevron ahead of the character.
       const cx = px * SQ + SQ / 2
       const cy = py * SQ + SQ / 2
-      const R = 20 // distance from center to arrow tip
-      const B = 11 // half-width of arrow base
+      const dir = DIRS[pd]
+      const ax = cx + dir.dx * 22
+      const ay = cy + dir.dy * 22
 
       ctx.save()
-      ctx.translate(cx, cy)
+      ctx.translate(ax, ay)
       ctx.rotate((pd * Math.PI) / 2)
+
+      ctx.shadowColor = 'rgba(14, 22, 38, 0.4)'
+      ctx.shadowBlur = 8
       ctx.beginPath()
-      ctx.moveTo(0, -(R + B))
-      ctx.lineTo(-B, -R + B)
-      ctx.lineTo(B, -R + B)
-      ctx.closePath()
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.95)'
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'
-      ctx.lineWidth = 2.5
+      ctx.arc(0, 0, 11, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
       ctx.fill()
+
+      ctx.shadowBlur = 0
+      ctx.beginPath()
+      ctx.arc(0, 0, 9, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(14, 22, 38, 0.86)'
+      ctx.fill()
+
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)'
+      ctx.lineWidth = 5
+      ctx.beginPath()
+      ctx.moveTo(-4.5, 2.5)
+      ctx.lineTo(0, -4.5)
+      ctx.lineTo(4.5, 2.5)
+      ctx.stroke()
+
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.98)'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(-4.5, 2.5)
+      ctx.lineTo(0, -4.5)
+      ctx.lineTo(4.5, 2.5)
       ctx.stroke()
       ctx.restore()
     },
