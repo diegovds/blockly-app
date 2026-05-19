@@ -1,7 +1,7 @@
 import Navbar from '@/components/Navbar'
 import { getSession } from '@/lib/auth'
 import { QueryClientContext } from '@/providers/query-client'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
 import './globals.css'
@@ -29,6 +29,23 @@ export const metadata: Metadata = {
   description:
     'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
   icons: { icon: '/favicon.ico' },
+  openGraph: {
+    title: 'My BLOCKLY Maze',
+    description:
+      'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/og-image.svg'],
+  },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 }
 
 export default async function RootLayout({
