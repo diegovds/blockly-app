@@ -10,7 +10,7 @@ const blocks = [
 
 export default function Loading() {
   return (
-    <div className="flex min-h-[calc(100vh-72px)] flex-col items-center justify-center bg-background px-6">
+    <div className="fixed inset-0 z-[100] flex min-h-dvh flex-col items-center justify-center bg-background px-6">
       <style>{`
         @keyframes block-in {
           from { opacity: 0; transform: translateX(-8px); }
