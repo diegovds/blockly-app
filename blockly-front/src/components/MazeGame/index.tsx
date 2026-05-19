@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Script from 'next/script'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import {
   FiArrowLeft,
   FiAward,
@@ -57,6 +58,72 @@ type LogEntry =
   | { t: 'done' }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+
+function getWorkspaceCode(workspace: any, generator: any) {
+  const manualCode = getMazeBlocksCode(workspace)
+  if (manualCode.trim()) return manualCode
+
+  const workspaceCode = generator.workspaceToCode(workspace)
+  if (workspaceCode.trim()) return workspaceCode
+
+  return workspace
+    .getTopBlocks(false)
+    .map((block: any) => {
+      const code = generator.blockToCode(block)
+      return Array.isArray(code) ? code[0] : code
+    })
+    .filter(Boolean)
+    .join('\n')
+}
+
+function getMazeBlocksCode(workspace: any) {
+  return workspace
+    .getTopBlocks(true)
+    .map((block: any) => getMazeBlockCode(block))
+    .filter(Boolean)
+    .join('\n')
+}
+
+function getMazeBlockCode(block: any): string {
+  if (!block) return ''
+
+  const current = getSingleMazeBlockCode(block)
+  const next = block.getNextBlock?.()
+  return `${current}${next ? getMazeBlockCode(next) : ''}`
+}
+
+function getStatementCode(block: any, inputName: string) {
+  return getMazeBlockCode(block.getInputTargetBlock?.(inputName))
+}
+
+function getPathCheckName(direction: string) {
+  if (direction === 'L') return 'isPathLeft'
+  if (direction === 'R') return 'isPathRight'
+  return 'isPathForward'
+}
+
+function getSingleMazeBlockCode(block: any) {
+  switch (block.type) {
+    case 'maze_move':
+      return 'moveForward();\n'
+    case 'maze_turn':
+      return block.getFieldValue('DIR') === 'L'
+        ? 'turnLeft();\n'
+        : 'turnRight();\n'
+    case 'maze_if': {
+      const fn = getPathCheckName(block.getFieldValue('DIR'))
+      return `if (${fn}()) {\n${getStatementCode(block, 'DO')}}\n`
+    }
+    case 'maze_ifelse': {
+      const fn = getPathCheckName(block.getFieldValue('DIR'))
+      return `if (${fn}()) {\n${getStatementCode(block, 'DO')}} else {\n${getStatementCode(block, 'ELSE')}}\n`
+    }
+    case 'maze_forever':
+      return `while (notDone()) {\n${getStatementCode(block, 'DO')}}\n`
+    default:
+      return ''
+  }
+}
 
 function tileShape(level: Level, x: number, y: number, seed: number): string {
   const R = level.length,
@@ -657,8 +724,11 @@ export default function MazeGame({
     const gen = generatorRef.current
     if (!ws || !gen || !interpreterReady || status === 'running') return
 
-    const code = gen.workspaceToCode(ws)
-    if (!code.trim()) return
+    const code = getWorkspaceCode(ws, gen)
+    if (!code.trim()) {
+      toast.error('Monte uma sequência de blocos antes de executar.')
+      return
+    }
 
     setGeneratedCode(code.trim())
     setStatus('running')
@@ -1024,6 +1094,7 @@ export default function MazeGame({
 
           <div className="flex shrink-0 items-center gap-2">
             <button
+              type="button"
               onClick={handleReset}
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
               style={{
@@ -1037,6 +1108,7 @@ export default function MazeGame({
               <FiRotateCcw className="h-3 w-3" /> {busy ? 'Parar' : 'Resetar'}
             </button>
             <button
+              type="button"
               disabled={!canRun}
               onClick={handleRun}
               className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
