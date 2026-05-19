@@ -31,8 +31,6 @@ type Props = {
   authorName?: string
 }
 
-const CHECKER =
-  'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
 
 export default function MazeCard({
   maze,
@@ -94,14 +92,12 @@ export default function MazeCard({
         )}
 
         {imgError || !imageSrc ? (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ background: CHECKER }}
-          >
-            <span className="font-mono text-[10px] text-ink/30">
-              sem imagem
-            </span>
-          </div>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/maze-default.svg"
+            alt="sem imagem"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         ) : (
           <Image
             src={imageSrc}
