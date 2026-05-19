@@ -1,8 +1,8 @@
 'use client'
 
 import { Icon } from '@/components/ui/icon'
-import type { GetMazesId200 } from '@/http/api'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
+import type { GetMazesId200 } from '@/http/api'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
@@ -101,9 +101,18 @@ export default function MazeDetailClient({ maze }: Props) {
               style={{ borderBottom: `1px solid ${BORDER}` }}
             >
               <div className="flex gap-1.5">
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }} />
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }} />
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: 'rgba(255,255,255,0.1)' }} />
+                <div
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: 'rgba(255,255,255,0.1)' }}
+                />
+                <div
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: 'rgba(255,255,255,0.1)' }}
+                />
+                <div
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: 'rgba(255,255,255,0.1)' }}
+                />
               </div>
               <span
                 className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em]"
@@ -124,47 +133,49 @@ export default function MazeDetailClient({ maze }: Props) {
             </div>
 
             {/* Imagem */}
-            <div
-              className="relative max-h-[460px] w-full"
-              style={{ aspectRatio: '4/3' }}
-            >
-              {!imgLoaded && !imgError && (
-                <div className="absolute inset-0 grid place-items-center">
+            <div className="px-4 py-3">
+              <div
+                className="relative max-h-[380px] w-full overflow-hidden rounded-lg"
+                style={{ aspectRatio: '4/3' }}
+              >
+                {!imgLoaded && !imgError && (
+                  <div className="absolute inset-0 grid place-items-center">
+                    <div
+                      className="h-7 w-7 animate-spin rounded-full border-2"
+                      style={{
+                        borderColor: 'rgba(255,255,255,0.08)',
+                        borderTopColor: 'rgba(255,255,255,0.4)',
+                      }}
+                    />
+                  </div>
+                )}
+                {imgError ? (
                   <div
-                    className="h-7 w-7 animate-spin rounded-full border-2"
-                    style={{
-                      borderColor: 'rgba(255,255,255,0.08)',
-                      borderTopColor: 'rgba(255,255,255,0.4)',
+                    className="absolute inset-0 flex items-center justify-center"
+                    style={{ background: CHECKER }}
+                  >
+                    <span
+                      className="font-mono text-xs"
+                      style={{ color: 'rgba(255,255,255,0.18)' }}
+                    >
+                      sem imagem de fundo
+                    </span>
+                  </div>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    ref={imgRef}
+                    src={maze.previewUrl || maze.imageUrl || undefined}
+                    alt={maze.name}
+                    className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                    onLoad={() => setImgLoaded(true)}
+                    onError={() => {
+                      setImgLoaded(true)
+                      setImgError(true)
                     }}
                   />
-                </div>
-              )}
-              {imgError ? (
-                <div
-                  className="absolute inset-0 flex items-center justify-center"
-                  style={{ background: CHECKER }}
-                >
-                  <span
-                    className="font-mono text-xs"
-                    style={{ color: 'rgba(255,255,255,0.18)' }}
-                  >
-                    sem imagem de fundo
-                  </span>
-                </div>
-              ) : (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  ref={imgRef}
-                  src={maze.previewUrl || maze.imageUrl || undefined}
-                  alt={maze.name}
-                  className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                  onLoad={() => setImgLoaded(true)}
-                  onError={() => {
-                    setImgLoaded(true)
-                    setImgError(true)
-                  }}
-                />
-              )}
+                )}
+              </div>
             </div>
           </div>
 
@@ -179,7 +190,9 @@ export default function MazeDetailClient({ maze }: Props) {
             >
               <span style={{ color: 'rgba(255,255,255,0.18)' }}>// </span>
               por{' '}
-              <span style={{ color: 'hsl(var(--cat-events))', fontWeight: 600 }}>
+              <span
+                style={{ color: 'hsl(var(--cat-events))', fontWeight: 600 }}
+              >
                 {maze.user?.name ?? 'Anônimo'}
               </span>
             </span>
