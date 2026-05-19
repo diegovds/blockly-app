@@ -33,11 +33,9 @@ export const metadata: Metadata = {
     title: 'My BLOCKLY Maze',
     description:
       'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
-    images: [{ url: '/og-image.svg', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/og-image.svg'],
   },
 }
 
