@@ -93,123 +93,114 @@ export default function InstructionsModal({
         border: '1px solid rgba(255,255,255,0.09)',
       }}
     >
-        <div className="h-[3px] bg-blockly-motion" />
+      <div className="h-[3px] bg-blockly-motion" />
 
-        <div className="p-6">
-          <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-motion">
-            // ajuda
-          </p>
-          <AppModalTitle
-            id="instructions-title"
-            className="font-display text-[22px] font-semibold leading-tight text-white"
-          >
-            Como usar o editor
-          </AppModalTitle>
+      <div className="p-6">
+        <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-motion">
+          // ajuda
+        </p>
+        <AppModalTitle
+          id="instructions-title"
+          className="font-display text-[22px] font-semibold leading-tight text-white"
+        >
+          Como usar o editor
+        </AppModalTitle>
 
-          {/* Canvas */}
-          <p
-            className="mb-2 mt-5 font-mono text-[9px] uppercase tracking-[0.16em]"
-            style={{ color: 'rgba(255,255,255,0.25)' }}
-          >
-            canvas
-          </p>
-          <div className="space-y-0.5">
-            <div>
-              <div className="flex items-center gap-3">
-                <Kbd>btn esq</Kbd>
-                <span
-                  className="text-[13px]"
-                  style={{ color: 'rgba(255,255,255,0.65)' }}
-                >
-                  avança o tile (ciclo)
-                </span>
-              </div>
-              <TileFlow />
-            </div>
-            <div className="flex items-center gap-3 pt-1">
-              <Kbd>btn dir</Kbd>
+        {/* Canvas */}
+        <p
+          className="mb-2 mt-5 font-mono text-[9px] uppercase tracking-[0.16em]"
+          style={{ color: 'rgba(255,255,255,0.25)' }}
+        >
+          canvas
+        </p>
+        <div className="space-y-0.5">
+          <div>
+            <div className="flex items-center gap-3">
+              <Kbd>btn esq</Kbd>
               <span
                 className="text-[13px]"
                 style={{ color: 'rgba(255,255,255,0.65)' }}
               >
-                retrocede o tile
+                avança o tile (ciclo)
               </span>
             </div>
+            <TileFlow />
           </div>
-
-          <div
-            className="my-4 h-px"
-            style={{ background: 'rgba(255,255,255,0.08)' }}
-          />
-
-          {/* Níveis */}
-          <p
-            className="mb-2 font-mono text-[9px] uppercase tracking-[0.16em]"
-            style={{ color: 'rgba(255,255,255,0.25)' }}
-          >
-            níveis
-          </p>
-          <div className="space-y-1.5">
-            <Row kbd="+" desc="adiciona novo nível em branco" />
-            <Row kbd={<CopyIcon />} desc="duplica o último nível" />
-            <Row kbd="−" desc="remove o último nível" />
-          </div>
-
-          {/* Nota */}
-          <div
-            className="mt-5 flex items-start gap-3 rounded-xl px-4 py-3"
-            style={{
-              background: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.08)',
-            }}
-          >
+          <div className="flex items-center gap-3 pt-1">
+            <Kbd>btn dir</Kbd>
             <span
-              className="mt-px shrink-0"
-              style={{ color: 'rgba(255,255,255,0.45)' }}
+              className="text-[13px]"
+              style={{ color: 'rgba(255,255,255,0.65)' }}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M8 1a7 7 0 100 14A7 7 0 008 1ZM7 5v2.5h2V5H7Zm0 4v4h2V9H7Z"
-                />
-              </svg>
+              retrocede o tile
             </span>
-            <p
-              className="text-[12px] leading-relaxed"
-              style={{ color: 'rgba(255,255,255,0.55)' }}
-            >
-              Cada nível precisa de pelo menos um{' '}
-              <strong style={{ color: 'rgba(255,255,255,0.88)' }}>
-                início
-              </strong>
-              , um{' '}
-              <strong style={{ color: 'rgba(255,255,255,0.88)' }}>
-                caminho
-              </strong>{' '}
-              e um{' '}
-              <strong style={{ color: 'rgba(255,255,255,0.88)' }}>fim</strong>{' '}
-              para ser válido ao salvar.
-            </p>
           </div>
-
-          <button
-            onClick={onClose}
-            className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
-            style={{
-              background: 'hsl(var(--cat-motion))',
-              boxShadow:
-                '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
-            }}
-          >
-            Entendido
-          </button>
         </div>
+
+        <div
+          className="my-4 h-px"
+          style={{ background: 'rgba(255,255,255,0.08)' }}
+        />
+
+        {/* Níveis */}
+        <p
+          className="mb-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+          style={{ color: 'rgba(255,255,255,0.25)' }}
+        >
+          níveis
+        </p>
+        <div className="space-y-1.5">
+          <Row kbd="+" desc="adiciona novo nível em branco" />
+          <Row kbd={<CopyIcon />} desc="duplica o último nível" />
+          <Row kbd="−" desc="remove o último nível" />
+        </div>
+
+        {/* Nota */}
+        <div
+          className="mt-5 flex items-start gap-3 rounded-xl px-4 py-3"
+          style={{
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.08)',
+          }}
+        >
+          <span
+            className="mt-px shrink-0"
+            style={{ color: 'rgba(255,255,255,0.45)' }}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M8 1a7 7 0 100 14A7 7 0 008 1ZM7 5v2.5h2V5H7Zm0 4v4h2V9H7Z"
+              />
+            </svg>
+          </span>
+          <p
+            className="text-[12px] leading-relaxed"
+            style={{ color: 'rgba(255,255,255,0.55)' }}
+          >
+            Cada nível precisa de pelo menos um{' '}
+            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>início</strong>,
+            um{' '}
+            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>caminho</strong>{' '}
+            e um{' '}
+            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>fim</strong>{' '}
+            para ser válido ao salvar.
+          </p>
+        </div>
+
+        <button
+          onClick={onClose}
+          className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+          style={{
+            background: 'hsl(var(--cat-motion))',
+            boxShadow:
+              '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
+          }}
+        >
+          Entendido
+        </button>
+      </div>
     </AppModal>
   )
 }

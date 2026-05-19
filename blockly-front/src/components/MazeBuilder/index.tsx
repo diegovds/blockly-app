@@ -15,6 +15,7 @@ import {
   squareSize,
   tilesSrc,
 } from '@/utils/mazeBuilderUtilities'
+import { createMazeSchema } from '@/schemas/maze'
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { BiImageAdd } from 'react-icons/bi'
@@ -394,6 +395,39 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       [dataURLToBlob(comp.toDataURL())],
       `preview_${bgImage.name}`,
     )
+
+    const parsed = createMazeSchema.safeParse({
+      name: gameName,
+      image: imageFile,
+      preview: previewFile,
+      levels,
+    })
+
+    if (!parsed.success) {
+      const invalidLevels = levels
+        .map((level, index) => ({ index, level }))
+        .filter(
+          ({ level }) =>
+            !createMazeSchema.shape.levels.element.safeParse(level).success,
+        )
+        .map(({ index }) => index + 1)
+
+      if (invalidLevels.length > 0) {
+        setLevelsError({ open: true, indexes: invalidLevels })
+      }
+      if (parsed.error.issues.some((issue) => issue.path[0] === 'name')) {
+        setNameError('notFound')
+      }
+      if (
+        parsed.error.issues.some(
+          (issue) => issue.path[0] === 'image' || issue.path[0] === 'preview',
+        )
+      ) {
+        setFileError('format')
+      }
+      return
+    }
+
     insertMaze(gameName, imageFile, previewFile, levels)
   }
 
@@ -507,7 +541,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               <DarkLevelBtn
                 disabled={saving || !bgImage.url}
                 onClick={() => addLevel('new')}
-                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Novo nível em branco'}
+                title={
+                  !bgImage.url
+                    ? 'Adicione uma imagem primeiro'
+                    : 'Novo nível em branco'
+                }
                 danger={false}
               >
                 +
@@ -515,7 +553,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               <DarkLevelBtn
                 disabled={saving || !bgImage.url}
                 onClick={() => addLevel('copy')}
-                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Duplicar último nível'}
+                title={
+                  !bgImage.url
+                    ? 'Adicione uma imagem primeiro'
+                    : 'Duplicar último nível'
+                }
                 danger={false}
               >
                 <FaRegCopy size={9} />
@@ -525,7 +567,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 onClick={() =>
                   levels.length > 1 ? setShowRemoveLevel(true) : null
                 }
-                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Remover último nível'}
+                title={
+                  !bgImage.url
+                    ? 'Adicione uma imagem primeiro'
+                    : 'Remover último nível'
+                }
                 danger={true}
               >
                 −

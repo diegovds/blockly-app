@@ -2,6 +2,10 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import * as service from './mazes.service.js'
 import { saveFile } from '../../utils/upload.js'
 import { AppError } from '../../utils/app-error.js'
+import {
+  createMazeMultipartSchema,
+  updateMazeMultipartSchema,
+} from './mazes.schema.js'
 
 async function readMultipart(request: FastifyRequest) {
   const data: Record<string, string> = {}
@@ -72,12 +76,16 @@ export async function create(request: FastifyRequest, reply: FastifyReply) {
   if (!data.name) throw new AppError(400, 'Nome obrigatório')
   if (!data.levels) throw new AppError(400, 'Levels obrigatório')
 
-  const maze = await service.create(request.user.sub, {
+  const parsed = createMazeMultipartSchema.safeParse({
     name: data.name,
     image: files.image,
     preview: files.preview,
-    levels: JSON.parse(data.levels),
+    levels: parseJson(data.levels),
   })
+
+  if (!parsed.success) throw new AppError(400, 'Dados do labirinto invalidos')
+
+  const maze = await service.create(request.user.sub, parsed.data)
   return reply.status(201).send(maze)
 }
 
@@ -87,13 +95,21 @@ export async function update(
 ) {
   const { data, files } = await readMultipart(request)
 
-  const maze = await service.update(request.params.id, request.user.sub, {
+  const parsed = updateMazeMultipartSchema.safeParse({
     name: data.name,
-    levels: data.levels ? JSON.parse(data.levels) : undefined,
+    levels: data.levels ? parseJson(data.levels) : undefined,
     executions: data.executions ? parseInt(data.executions) : undefined,
     newImage: files.image,
     newPreview: files.preview,
   })
+
+  if (!parsed.success) throw new AppError(400, 'Dados do labirinto invalidos')
+
+  const maze = await service.update(
+    request.params.id,
+    request.user.sub,
+    parsed.data,
+  )
   return reply.send(maze)
 }
 
@@ -103,4 +119,12 @@ export async function remove(
 ) {
   await service.remove(request.params.id, request.user.sub)
   return reply.status(204).send()
+}
+
+function parseJson(value: string) {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return undefined
+  }
 }
