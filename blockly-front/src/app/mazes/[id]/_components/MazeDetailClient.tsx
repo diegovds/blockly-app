@@ -207,11 +207,6 @@ export default function MazeDetailClient({ maze }: Props) {
           {/* Stats */}
           <div className="flex flex-col gap-2">
             <TerminalStat
-              key_="níveis"
-              value={String(levelCount)}
-              color="hsl(var(--cat-vars))"
-            />
-            <TerminalStat
               key_="jogadas"
               value={String(maze.executions)}
               color="hsl(var(--cat-loops))"
