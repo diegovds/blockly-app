@@ -57,7 +57,7 @@ export default function SearchClient({ q }: Props) {
           )}
         </h1>
         <p className="mt-1 text-[13px] text-ink-3">
-          busca por nome ou codigo do jogo
+          busca por nome ou código do jogo
         </p>
       </header>
 
@@ -78,21 +78,21 @@ export default function SearchClient({ q }: Props) {
       {!isLoading && !q && (
         <EmptySearch
           title="Comece pela barra de busca"
-          description="Pesquise pelo nome do jogo ou pelo codigo curto exibido nos cards."
+          description="Pesquise pelo nome do jogo ou pelo código curto exibido nos cards."
         />
       )}
 
       {!isLoading && q && total === 0 && (
         <EmptySearch
           title="Nenhum jogo encontrado"
-          description="Confira o texto digitado ou tente buscar por outro nome ou codigo."
+          description="Confira o texto digitado ou tente buscar por outro nome ou código."
           query={q}
         />
       )}
 
       {!isLoading && codeResults.length > 0 && (
         <ResultSection
-          title="Encontrados pelo codigo"
+          title="Encontrados pelo código"
           count={codeMeta?.totalCategories ?? codeResults.length}
           meta={codeMeta}
           isLoading={isLoading}

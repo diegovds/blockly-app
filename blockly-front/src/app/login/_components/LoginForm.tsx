@@ -1,12 +1,12 @@
 'use client'
 
+import { BlockChip } from '@/components/ui/block-chip'
+import { useLogin } from '@/hooks/use-login'
+import type { PostUsersLoginBody } from '@/http/api'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
-import type { PostUsersLoginBody } from '@/http/api'
-import { BlockChip } from '@/components/ui/block-chip'
-import { useLogin } from '@/hooks/use-login'
 
 type FormData = PostUsersLoginBody
 
@@ -39,14 +39,14 @@ export default function LoginForm() {
 
         <div className="relative max-w-[380px]">
           <BlockChip color="events" className="text-ink">
-            quando comecar
+            quando começar
           </BlockChip>
           <h1 className="mt-5 font-display text-[42px] font-semibold leading-[1.05] text-white">
-            Programe a saida do labirinto.
+            Programe a saída do labirinto.
           </h1>
           <p className="mt-3 text-[15px] leading-6 text-white/70">
-            Crie, jogue e compartilhe desafios de logica com blocos. Sem
-            instalacao.
+            Crie, jogue e compartilhe desafios de lógica com blocos. Sem
+            instalação.
           </p>
         </div>
 
@@ -86,12 +86,12 @@ export default function LoginForm() {
             Entrar na sua conta
           </h2>
           <p className="mb-7 mt-1 text-sm text-ink-3">
-            Nao tem conta?{' '}
+            Não tem conta?{' '}
             <Link
               href="/register"
               className="font-semibold text-blockly-motion hover:underline"
             >
-              Cadastre-se gratis
+              Cadastre-se grátis
             </Link>
             .
           </p>
@@ -117,9 +117,6 @@ export default function LoginForm() {
             <label className="mb-2 block">
               <div className="mb-1.5 flex justify-between text-[13px] font-medium text-ink-2">
                 <span>Senha</span>
-                <span className="text-xs font-semibold text-blockly-motion">
-                  Esqueci minha senha
-                </span>
               </div>
               <input
                 type="password"
@@ -134,34 +131,12 @@ export default function LoginForm() {
               )}
             </label>
 
-            <label className="mb-6 mt-2 flex items-center gap-2 text-[13px] text-ink-2">
-              <input
-                type="checkbox"
-                defaultChecked
-                className="accent-blockly-motion"
-              />
-              Manter-me conectado
-            </label>
-
             <button
               type="submit"
               disabled={login.isPending}
-              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-60"
+              className="mb-6 mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-60"
             >
               {login.isPending ? 'Entrando...' : 'Entrar'}
-            </button>
-
-            <div className="my-5 flex items-center gap-3 text-xs text-ink-3">
-              <div className="h-px flex-1 bg-border" />
-              <span>ou</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-
-            <button
-              type="button"
-              className="h-10 w-full rounded-lg border border-ink-2 bg-transparent text-sm font-semibold text-ink-2 transition hover:bg-surface-2"
-            >
-              Entrar com Google
             </button>
           </form>
         </div>

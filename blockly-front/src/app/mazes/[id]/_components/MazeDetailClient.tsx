@@ -122,7 +122,7 @@ export default function MazeDetailClient({ maze }: Props) {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <Stat label="niveis" value={levelCount} color="vars" />
+            <Stat label="níveis" value={levelCount} color="vars" />
             <Stat label="jogadas" value={maze.executions} color="loops" />
           </div>
 

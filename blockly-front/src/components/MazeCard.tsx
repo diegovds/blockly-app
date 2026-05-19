@@ -98,7 +98,7 @@ export default function MazeCard({
         </h3>
         <div className="flex items-center gap-2 text-[11px] text-ink-3">
           <span>
-            {levelCount} {levelCount === 1 ? 'nivel' : 'niveis'}
+            {levelCount} {levelCount === 1 ? 'nível' : 'níveis'}
           </span>
           <span className="h-1 w-1 rounded-full bg-border" />
           <span>{maze.executions} jogadas</span>

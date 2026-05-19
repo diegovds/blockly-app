@@ -1,19 +1,19 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import type { InputHTMLAttributes } from 'react'
+import MazePreview from '@/components/MazePreview'
+import { postUsers } from '@/http/api'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import type { InputHTMLAttributes } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import toast from 'react-hot-toast'
-import { postUsers } from '@/http/api'
-import MazePreview from '@/components/MazePreview'
+import { z } from 'zod'
 
 const registerSchema = z
   .object({
     name: z.string().min(2, 'Informe pelo menos 2 caracteres.'),
-    email: z.email('Informe um e-mail valido.'),
+    email: z.email('Informe um e-mail válido.'),
     password: z.string().min(8, 'Use pelo menos 8 caracteres.'),
     confirmPassword: z.string().min(1, 'Confirme sua senha.'),
     terms: z.boolean().refine(Boolean, 'Aceite os termos para continuar.'),
@@ -70,7 +70,7 @@ export default function RegisterForm() {
         email: parsed.data.email,
         password: parsed.data.password,
       })
-      toast.success('Conta criada. Faca login.')
+      toast.success('Conta criada. Faça login.')
       router.push('/login')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erro ao criar conta')
@@ -84,13 +84,13 @@ export default function RegisterForm() {
       <div className="grid place-items-center p-8 lg:p-12">
         <div className="w-full max-w-[400px]">
           <div className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
-            NOVA CONTA · GRATIS
+            NOVA CONTA
           </div>
           <h1 className="font-display text-3xl font-semibold text-ink">
             Comece a criar labirintos
           </h1>
           <p className="mb-7 mt-1 text-sm text-ink-3">
-            Ja tem conta?{' '}
+            Já tem conta?{' '}
             <Link
               href="/login"
               className="font-semibold text-blockly-motion hover:underline"
@@ -102,7 +102,7 @@ export default function RegisterForm() {
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <Field
-              label="Nome de usuario"
+              label="Nome de usuário"
               error={errors.name?.message}
               inputProps={{
                 type: 'text',
@@ -126,7 +126,7 @@ export default function RegisterForm() {
               error={errors.password?.message}
               inputProps={{
                 type: 'password',
-                placeholder: 'minimo 8 caracteres',
+                placeholder: 'mínimo 8 caracteres',
                 autoComplete: 'new-password',
                 ...register('password'),
               }}
@@ -142,24 +142,6 @@ export default function RegisterForm() {
                 ...register('confirmPassword'),
               }}
             />
-
-            <label className="mb-5 mt-3 flex items-start gap-2.5 text-xs leading-5 text-ink-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 accent-blockly-motion"
-                {...register('terms')}
-              />
-              <span>
-                Concordo com os{' '}
-                <a className="text-blockly-motion">termos de uso</a> e a{' '}
-                <a className="text-blockly-motion">politica de privacidade</a>.
-              </span>
-            </label>
-            {errors.terms?.message && (
-              <p className="-mt-3 mb-3 font-mono text-xs text-blockly-danger">
-                {errors.terms.message}
-              </p>
-            )}
 
             <button
               type="submit"
@@ -179,7 +161,7 @@ export default function RegisterForm() {
             <MazePreview />
           </div>
           <h2 className="font-display text-[22px] font-semibold leading-tight">
-            Criar e tao facil quanto encaixar.
+            Criar é tão fácil quanto encaixar.
           </h2>
           <p className="mt-2 text-[13px] leading-6 text-ink/85">
             Suba uma imagem, desenhe o caminho na grade e compartilhe um link.

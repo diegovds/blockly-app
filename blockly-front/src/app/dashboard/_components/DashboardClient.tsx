@@ -49,7 +49,7 @@ export default function DashboardClient({ user }: Props) {
     if (!toDelete) return
     deleteMaze.mutate(toDelete.id, {
       onSuccess: () => {
-        toast.success('Jogo excluido.')
+        toast.success('Jogo excluído.')
         setToDelete(null)
       },
       onError: () => {
@@ -73,7 +73,7 @@ export default function DashboardClient({ user }: Props) {
             {meta.totalCategories}{' '}
             {meta.totalCategories === 1 ? 'jogo publicado' : 'jogos publicados'}{' '}
             · {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'}{' '}
-            nesta pagina
+            nesta página
           </p>
         </div>
 
@@ -88,9 +88,9 @@ export default function DashboardClient({ user }: Props) {
 
       <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="jogos" value={meta.totalCategories} color="motion" />
-        <Stat label="jogadas na pagina" value={totalExecutions} color="loops" />
-        <Stat label="niveis na pagina" value={totalLevels} color="funcs" />
-        <Stat label="ultimo jogo" value={lastMazeDate} color="vars" />
+        <Stat label="jogadas na página" value={totalExecutions} color="loops" />
+        <Stat label="níveis na página" value={totalLevels} color="funcs" />
+        <Stat label="último jogo" value={lastMazeDate} color="vars" />
       </section>
 
       <section>
@@ -109,7 +109,7 @@ export default function DashboardClient({ user }: Props) {
         ) : mazes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <h2 className="font-display text-lg font-semibold text-ink">
-              Voce ainda nao criou nenhum jogo.
+              Você ainda não criou nenhum jogo.
             </h2>
             <p className="mt-1 text-sm text-ink-3">
               Comece criando um labirinto para publicar na comunidade.
@@ -154,9 +154,9 @@ export default function DashboardClient({ user }: Props) {
               Excluir jogo
             </DialogTitle>
             <DialogDescription className="text-sm text-ink-3">
-              Confirma exclusao de{' '}
+              Confirma exclusão de{' '}
               <span className="font-medium text-ink">{toDelete?.name}</span>?
-              Essa acao nao pode ser desfeita.
+              Essa ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2 flex justify-end gap-3">

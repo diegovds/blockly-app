@@ -31,7 +31,7 @@ export function HomeFilters() {
         <select className="font-ui h-8 rounded-md border border-border bg-surface px-3 text-[13px] text-ink outline-none">
           <option>Recentes</option>
           <option>Mais jogados</option>
-          <option>Mais niveis</option>
+          <option>Mais níveis</option>
         </select>
       </label>
     </section>

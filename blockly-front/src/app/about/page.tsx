@@ -82,7 +82,7 @@ export default function About() {
                   maze preview
                 </span>
                 <BlockChip color="loops" size="sm" className="after:hidden">
-                  logica
+                  lógica
                 </BlockChip>
               </div>
               <MazePreview />
