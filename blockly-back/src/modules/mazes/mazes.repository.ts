@@ -69,7 +69,10 @@ export async function searchByName(
 ) {
   const code = query.trim().replace(/^#/, '')
   return db.query.mazes.findMany({
-    where: and(ilike(mazes.name, `%${query}%`), not(ilike(mazes.code, `%${code}%`))),
+    where: and(
+      ilike(mazes.name, `%${query}%`),
+      not(ilike(mazes.code, `%${code}%`)),
+    ),
     orderBy: desc(mazes.createdAt),
     limit: pagination.limit,
     offset: pagination.offset,
@@ -82,7 +85,9 @@ export async function countSearchByName(query: string) {
   const result = await db
     .select({ total: count() })
     .from(mazes)
-    .where(and(ilike(mazes.name, `%${query}%`), not(ilike(mazes.code, `%${code}%`))))
+    .where(
+      and(ilike(mazes.name, `%${query}%`), not(ilike(mazes.code, `%${code}%`))),
+    )
 
   return result[0]?.total ?? 0
 }
