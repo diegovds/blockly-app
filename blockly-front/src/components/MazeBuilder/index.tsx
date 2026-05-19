@@ -378,8 +378,13 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     <>
       {/* Full-screen dark container — mesma estrutura do MazeGame */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-30 flex flex-col"
-        style={{ top: '72px', background: 'hsl(219,46%,7%)' }}
+        className="fixed bottom-0 z-30 flex flex-col"
+        style={{
+          top: '72px',
+          left: 'max(0px, calc((100vw - 1600px) / 2))',
+          right: 'max(0px, calc((100vw - 1600px) / 2))',
+          background: 'hsl(219,46%,7%)',
+        }}
       >
         {/* ── Top bar ── */}
         <div

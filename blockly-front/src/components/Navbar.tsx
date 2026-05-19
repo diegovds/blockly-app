@@ -121,7 +121,13 @@ export default function Navbar({ session }: Props) {
 
       {/* Mobile dropdown */}
       {open && (
-        <div className="fixed left-0 right-0 top-[72px] z-40 border-b border-white/10 bg-ink px-4 py-3 md:hidden">
+        <div
+          className="fixed top-[72px] z-40 border-b border-white/10 bg-ink px-4 py-3 md:hidden"
+          style={{
+            left: 'max(0px, calc((100vw - 1600px) / 2))',
+            right: 'max(0px, calc((100vw - 1600px) / 2))',
+          }}
+        >
           {/* Search in mobile menu */}
           <div className="mb-3">
             <NavSearch />

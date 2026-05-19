@@ -44,11 +44,17 @@
 
   * { @apply border-border box-border; }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    background: hsl(var(--background));
+  }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   ::-webkit-scrollbar { width: 5px; }
