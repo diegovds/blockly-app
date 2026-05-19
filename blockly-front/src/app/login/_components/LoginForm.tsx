@@ -51,22 +51,27 @@ export default function LoginForm() {
         </div>
 
         <div className="absolute bottom-9 left-12 flex flex-col gap-1">
-          <BlockChip color="motion" size="lg">
-            avancar
+          <BlockChip color="loops" size="lg">
+            repetir até chegar
           </BlockChip>
           <div className="pl-[18px]">
-            <BlockChip color="loops" size="lg">
-              repetir 4 vezes
+            <BlockChip color="events" size="lg">
+              se caminho à frente
             </BlockChip>
           </div>
           <div className="pl-9">
             <BlockChip color="funcs" size="lg">
-              virar a direita
+              mover para frente
             </BlockChip>
           </div>
           <div className="pl-[18px]">
-            <BlockChip color="motion" size="lg">
-              avancar
+            <BlockChip color="events" size="lg">
+              senão
+            </BlockChip>
+          </div>
+          <div className="pl-9">
+            <BlockChip color="funcs" size="lg">
+              virar direita ➡
             </BlockChip>
           </div>
         </div>
