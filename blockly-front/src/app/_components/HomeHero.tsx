@@ -2,14 +2,18 @@ import Link from 'next/link'
 import { BlockChip } from '@/components/ui/block-chip'
 import { Icon } from '@/components/ui/icon'
 
-export function HomeHero({ totalMazes }: { totalMazes: number }) {
+export function HomeHero({ totalMazes }: { totalMazes?: number }) {
   return (
     <section className="relative overflow-hidden bg-blockly-motion px-6 py-[30px] text-white lg:px-9">
       <div className="absolute inset-0 opacity-10 [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-[580px]">
           <BlockChip color="events" size="md" className="text-ink">
-            {totalMazes || 247} jogos da comunidade
+            {totalMazes !== undefined ? (
+              <>{totalMazes} jogos da comunidade</>
+            ) : (
+              <span className="inline-block h-3 w-32 animate-pulse rounded bg-ink/20" />
+            )}
           </BlockChip>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-white">
             Resolva. Crie. Compartilhe.
