@@ -7,6 +7,7 @@ import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
@@ -19,6 +20,7 @@ const CHECKER =
   'repeating-conic-gradient(hsl(42,28%,86%) 0% 25%, hsl(42,28%,80%) 0% 50%) 0 0 / 24px 24px'
 
 export default function MazeDetailClient({ maze }: Props) {
+  const router = useRouter()
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
@@ -37,7 +39,7 @@ export default function MazeDetailClient({ maze }: Props) {
 
   const handlePlay = () => {
     incrementExecutions.mutate({ id: maze.id, executions: maze.executions + 1 })
-    window.location.href = `/play/${maze.id}`
+    router.push(`/play/${maze.id}`)
   }
 
   const handleCopy = () => {
