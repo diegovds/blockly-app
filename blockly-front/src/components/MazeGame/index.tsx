@@ -1636,8 +1636,8 @@ export default function MazeGame({
                       }}
                     />
                   )}
-                  {/* eslint-disable-next-line */}
                   {src === 'marker' && (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src="/marker.png"
                       alt=""
