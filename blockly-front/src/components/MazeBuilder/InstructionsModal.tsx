@@ -1,5 +1,7 @@
 'use client'
 
+import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
+
 const CopyIcon = () => (
   <svg
     width="11"
@@ -81,31 +83,28 @@ export default function InstructionsModal({
   onClose: () => void
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 backdrop-blur-[2px]"
-        style={{ background: 'rgba(10,17,32,0.72)' }}
-        onClick={onClose}
-      />
-
-      <div
-        className="relative w-full max-w-[460px] overflow-hidden rounded-2xl"
-        style={{
-          background: 'hsl(219,46%,11%)',
-          border: '1px solid rgba(255,255,255,0.09)',
-          boxShadow: '0 32px 64px -12px rgba(0,0,0,0.7)',
-          animation: 'modal-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
-        }}
-      >
+    <AppModal
+      open
+      onClose={onClose}
+      labelledBy="instructions-title"
+      contentClassName="max-w-[460px]"
+      contentStyle={{
+        background: 'hsl(219,46%,11%)',
+        border: '1px solid rgba(255,255,255,0.09)',
+      }}
+    >
         <div className="h-[3px] bg-blockly-motion" />
 
         <div className="p-6">
           <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-motion">
             // ajuda
           </p>
-          <h2 className="font-display text-[22px] font-semibold leading-tight text-white">
+          <AppModalTitle
+            id="instructions-title"
+            className="font-display text-[22px] font-semibold leading-tight text-white"
+          >
             Como usar o editor
-          </h2>
+          </AppModalTitle>
 
           {/* Canvas */}
           <p
@@ -211,15 +210,7 @@ export default function InstructionsModal({
             Entendido
           </button>
         </div>
-      </div>
-
-      <style>{`
-        @keyframes modal-in {
-          from { opacity: 0; transform: scale(0.88) translateY(12px); }
-          to   { opacity: 1; transform: scale(1)    translateY(0);    }
-        }
-      `}</style>
-    </div>
+    </AppModal>
   )
 }
 

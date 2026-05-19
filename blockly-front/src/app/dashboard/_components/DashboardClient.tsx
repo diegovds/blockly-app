@@ -1,22 +1,17 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import dayjs from 'dayjs'
-import 'dayjs/locale/pt-br'
-import toast from 'react-hot-toast'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
+import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
 import { Icon } from '@/components/ui/icon'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import type { GetUsers200, GetUsers200MazesItem } from '@/http/api'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useProfile } from '@/hooks/use-profile'
+import type { GetUsers200, GetUsers200MazesItem } from '@/http/api'
+import dayjs from 'dayjs'
+import 'dayjs/locale/pt-br'
+import Link from 'next/link'
+import { useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
 
 dayjs.locale('pt-br')
 
@@ -142,90 +137,93 @@ export default function DashboardClient({ user }: Props) {
         )}
       </section>
 
-      <Dialog
+      <AppModal
         open={!!toDelete}
-        onOpenChange={(open) => !open && setToDelete(null)}
+        onClose={() => setToDelete(null)}
+        labelledBy="delete-maze-title"
+        contentClassName="max-w-sm border-0 p-0 shadow-[0_32px_64px_-12px_hsl(var(--ink)/0.35)]"
       >
-        <DialogContent className="overflow-hidden border-0 p-0 shadow-[0_32px_64px_-12px_hsl(var(--ink)/0.35)] [&>button:last-child]:hidden sm:max-w-sm">
-          {/* Faixa de perigo */}
-          <div className="h-[3px] bg-blockly-danger" />
+        {/* Faixa de perigo */}
+        <div className="h-[3px] bg-blockly-danger" />
 
-          <div className="p-6">
-            {/* Ícone */}
-            <div
-              className="mb-4 flex h-11 w-11 items-center justify-center rounded-full"
-              style={{
-                background: 'hsl(var(--cat-danger)/0.1)',
-                border: '1px solid hsl(var(--cat-danger)/0.22)',
-              }}
+        <div className="p-6">
+          {/* Ícone */}
+          <div
+            className="mb-4 flex h-11 w-11 items-center justify-center rounded-full"
+            style={{
+              background: 'hsl(var(--cat-danger)/0.1)',
+              border: '1px solid hsl(var(--cat-danger)/0.22)',
+            }}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="hsl(var(--cat-danger))"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="hsl(var(--cat-danger))"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6l-1 14H6L5 6" />
-                <path d="M10 11v6M14 11v6" />
-                <path d="M9 6V4h6v2" />
-              </svg>
-            </div>
-
-            <DialogHeader className="text-left">
-              <DialogTitle className="font-display text-[20px] text-ink">
-                Excluir jogo?
-              </DialogTitle>
-            </DialogHeader>
-
-            {/* Nome do jogo em destaque */}
-            <div
-              className="mt-4 rounded-lg px-3.5 py-3"
-              style={{
-                background: 'hsl(var(--cat-danger)/0.06)',
-                border: '1px solid hsl(var(--cat-danger)/0.18)',
-              }}
-            >
-              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-blockly-danger/70">
-                // deletando
-              </p>
-              <p className="mt-0.5 font-display text-[15px] font-semibold text-ink">
-                {toDelete?.name}
-              </p>
-            </div>
-
-            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-              esta ação não pode ser desfeita.
-            </p>
-
-            {/* Botões empilhados */}
-            <div className="mt-5 flex flex-col gap-2">
-              <button
-                onClick={confirmDelete}
-                disabled={deleteMaze.isPending}
-                className="inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-white transition hover:-translate-y-px disabled:opacity-60"
-                style={{
-                  background: 'hsl(var(--cat-danger))',
-                  boxShadow:
-                    '0 2px 0 rgba(0,0,0,0.18), inset 0 -2px 0 rgba(0,0,0,0.14)',
-                }}
-              >
-                {deleteMaze.isPending ? 'Excluindo...' : 'Sim, excluir'}
-              </button>
-              <button
-                onClick={() => setToDelete(null)}
-                className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-border text-sm font-medium text-ink-2 transition hover:bg-surface-2"
-              >
-                Cancelar
-              </button>
-            </div>
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6M14 11v6" />
+              <path d="M9 6V4h6v2" />
+            </svg>
           </div>
-        </DialogContent>
-      </Dialog>
+
+          <div className="text-left">
+            <AppModalTitle
+              id="delete-maze-title"
+              className="font-display text-[20px] font-semibold leading-none text-ink"
+            >
+              Excluir jogo?
+            </AppModalTitle>
+          </div>
+
+          {/* Nome do jogo em destaque */}
+          <div
+            className="mt-4 rounded-lg px-3.5 py-3"
+            style={{
+              background: 'hsl(var(--cat-danger)/0.06)',
+              border: '1px solid hsl(var(--cat-danger)/0.18)',
+            }}
+          >
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-blockly-danger/70">
+              // deletando
+            </p>
+            <p className="mt-0.5 font-display text-[15px] font-semibold text-ink">
+              {toDelete?.name}
+            </p>
+          </div>
+
+          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+            esta ação não pode ser desfeita.
+          </p>
+
+          {/* Botões empilhados */}
+          <div className="mt-5 flex flex-col gap-2">
+            <button
+              onClick={confirmDelete}
+              disabled={deleteMaze.isPending}
+              className="inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-white transition hover:-translate-y-px disabled:opacity-60"
+              style={{
+                background: 'hsl(var(--cat-danger))',
+                boxShadow:
+                  '0 2px 0 rgba(0,0,0,0.18), inset 0 -2px 0 rgba(0,0,0,0.14)',
+              }}
+            >
+              {deleteMaze.isPending ? 'Excluindo...' : 'Sim, excluir'}
+            </button>
+            <button
+              onClick={() => setToDelete(null)}
+              className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-border text-sm font-medium text-ink-2 transition hover:bg-surface-2"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </AppModal>
     </main>
   )
 }
