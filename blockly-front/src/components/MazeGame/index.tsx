@@ -161,6 +161,11 @@ export default function MazeGame({
   const W = cols * SQ
   const H = rows * SQ
 
+  useEffect(() => {
+    document.documentElement.classList.add('app-fullscreen')
+    return () => document.documentElement.classList.remove('app-fullscreen')
+  }, [])
+
   const startPos = useMemo(() => {
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) if (level[y][x] === 2) return { x, y }

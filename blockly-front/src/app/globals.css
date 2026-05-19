@@ -51,6 +51,18 @@
     scrollbar-gutter: stable;
   }
 
+  html.app-fullscreen {
+    background: hsl(var(--background));
+    overflow-y: hidden;
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+
+  html.app-fullscreen::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     min-height: 100dvh;
@@ -60,7 +72,7 @@
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: hsl(var(--ink) / 0.04); border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; border-radius: 99px; }
   ::-webkit-scrollbar-thumb { background: hsl(var(--cat-loops) / 0.55); border-radius: 99px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--cat-loops) / 0.85); }
 

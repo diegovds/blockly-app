@@ -49,6 +49,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     indexes: number[]
   }>({ open: false, indexes: [] })
 
+  useEffect(() => {
+    document.documentElement.classList.add('app-fullscreen')
+    return () => document.documentElement.classList.remove('app-fullscreen')
+  }, [])
+
   const markerImg = useRef<HTMLImageElement>(null)
   const pegmanImg = useRef<HTMLImageElement>(null)
   const tilesImg = useRef<HTMLImageElement>(null)
