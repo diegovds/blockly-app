@@ -47,6 +47,7 @@
   html {
     scroll-behavior: smooth;
     background: hsl(var(--background));
+    overflow-y: auto;
   }
 
   body {
@@ -57,10 +58,12 @@
     margin-right: auto;
   }
 
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: hsl(var(--surface-2)); }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.6); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--ink) / 0.04); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--cat-loops) / 0.55); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--cat-loops) / 0.85); }
+
+  html { scrollbar-width: thin; scrollbar-color: hsl(var(--cat-loops) / 0.55) transparent; }
 
   ::selection {
     background: hsl(var(--primary) / 0.3);
