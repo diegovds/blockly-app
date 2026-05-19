@@ -915,8 +915,9 @@ export default function MazeGame({
               <span
                 className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider"
                 style={{
-                  background: 'rgba(255,255,255,0.07)',
-                  color: 'rgba(255,255,255,0.4)',
+                  background: 'rgba(255,255,255,0.09)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  color: 'rgba(255,255,255,0.65)',
                 }}
               >
                 {levelIdx + 1} / {levels.length}
@@ -924,27 +925,99 @@ export default function MazeGame({
             </div>
           </div>
 
-          {/* Progress pills */}
-          <div className="mx-4 flex shrink-0 items-center gap-1.5">
-            {levels.map((_, i) => (
-              <div
-                key={i}
-                className="h-1.5 rounded-full transition-all duration-300"
-                style={{
-                  width: i === levelIdx ? 20 : 6,
-                  background:
-                    i === levelIdx
-                      ? 'hsl(var(--cat-events))'
-                      : i < levelIdx
-                        ? 'hsl(var(--cat-loops))'
-                        : 'rgba(255,255,255,0.1)',
-                  boxShadow:
-                    i === levelIdx
-                      ? '0 0 8px hsl(var(--cat-events) / 0.6)'
-                      : undefined,
-                }}
-              />
-            ))}
+          {/* Progress steps */}
+          <div className="mx-4 flex shrink-0 items-center">
+            {levels.map((_, i) => {
+              const isActive = i === levelIdx
+              const isDone = i < levelIdx
+              const isMany = levels.length > 8
+
+              return (
+                <div key={i} className="flex items-center">
+                  {i > 0 && (
+                    <div
+                      className="transition-all duration-300"
+                      style={{
+                        width: isMany ? 4 : 8,
+                        height: 1,
+                        background: isDone
+                          ? 'hsl(var(--cat-loops) / 0.6)'
+                          : 'rgba(255,255,255,0.12)',
+                      }}
+                    />
+                  )}
+                  {isMany ? (
+                    <div
+                      className="rounded-full transition-all duration-300"
+                      style={{
+                        width: isActive ? 20 : isDone ? 6 : 5,
+                        height: 4,
+                        background: isActive
+                          ? 'hsl(var(--cat-events))'
+                          : isDone
+                            ? 'hsl(var(--cat-loops) / 0.7)'
+                            : 'rgba(255,255,255,0.2)',
+                        boxShadow: isActive
+                          ? '0 0 8px hsl(var(--cat-events) / 0.6)'
+                          : undefined,
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="relative flex items-center justify-center rounded-full transition-all duration-300"
+                      style={{
+                        width: isActive ? 22 : 17,
+                        height: isActive ? 22 : 17,
+                        background: isActive
+                          ? 'hsl(var(--cat-events))'
+                          : isDone
+                            ? 'hsl(var(--cat-loops) / 0.25)'
+                            : 'rgba(255,255,255,0.06)',
+                        border: `1px solid ${
+                          isActive
+                            ? 'hsl(var(--cat-events))'
+                            : isDone
+                              ? 'hsl(var(--cat-loops) / 0.5)'
+                              : 'rgba(255,255,255,0.15)'
+                        }`,
+                        boxShadow: isActive
+                          ? '0 0 10px hsl(var(--cat-events) / 0.5)'
+                          : undefined,
+                      }}
+                    >
+                      {isDone ? (
+                        <svg
+                          width="8"
+                          height="8"
+                          viewBox="0 0 10 10"
+                          fill="none"
+                          stroke="hsl(var(--cat-loops))"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="2,5 4,7 8,3" />
+                        </svg>
+                      ) : (
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-mono, monospace)',
+                            fontSize: 8,
+                            fontWeight: 700,
+                            lineHeight: 1,
+                            color: isActive
+                              ? 'hsl(219,46%,7%)'
+                              : 'rgba(255,255,255,0.45)',
+                          }}
+                        >
+                          {i + 1}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">

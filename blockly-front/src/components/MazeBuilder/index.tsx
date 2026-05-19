@@ -407,35 +407,72 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             </span>
           </div>
 
-          {/* Level pills */}
+          {/* Level steps */}
           {levels.length > 0 && (
-            <div className="mx-4 flex shrink-0 items-center gap-1.5">
+            <div className="mx-4 flex shrink-0 items-center gap-1">
               {levels.map((_, i) => {
                 const isActive = currentLevel === i && !saving
                 const isError = levelsError.indexes.includes(i + 1)
                 return (
-                  <button
-                    key={i}
-                    disabled={saving}
-                    onClick={() => {
-                      if (currentLevel !== i) {
-                        setCurrentLevel(i)
-                        refreshMain()
-                      }
-                    }}
-                    className="h-1.5 rounded-full transition-all duration-300 disabled:opacity-40"
-                    style={{
-                      width: isActive ? 20 : 6,
-                      background: isActive
-                        ? 'hsl(var(--cat-events))'
-                        : isError
-                          ? 'hsl(var(--cat-danger))'
-                          : 'rgba(255,255,255,0.15)',
-                      boxShadow: isActive
-                        ? '0 0 8px hsl(var(--cat-events) / 0.6)'
-                        : undefined,
-                    }}
-                  />
+                  <div key={i} className="flex items-center">
+                    {i > 0 && (
+                      <div
+                        style={{
+                          width: 6,
+                          height: 1,
+                          background: isError
+                            ? 'hsl(var(--cat-danger)/0.4)'
+                            : 'rgba(255,255,255,0.12)',
+                        }}
+                      />
+                    )}
+                    <button
+                      disabled={saving}
+                      onClick={() => {
+                        if (currentLevel !== i) {
+                          setCurrentLevel(i)
+                          refreshMain()
+                        }
+                      }}
+                      title={`Nível ${i + 1}${isError ? ' — erro' : ''}`}
+                      className="flex items-center justify-center rounded-full transition-all duration-200 disabled:opacity-40"
+                      style={{
+                        width: isActive ? 22 : 18,
+                        height: isActive ? 22 : 18,
+                        background: isActive
+                          ? 'hsl(var(--cat-events))'
+                          : isError
+                            ? 'hsl(var(--cat-danger)/0.2)'
+                            : 'rgba(255,255,255,0.06)',
+                        border: `1px solid ${
+                          isActive
+                            ? 'hsl(var(--cat-events))'
+                            : isError
+                              ? 'hsl(var(--cat-danger)/0.6)'
+                              : 'rgba(255,255,255,0.18)'
+                        }`,
+                        boxShadow: isActive
+                          ? '0 0 10px hsl(var(--cat-events)/0.5)'
+                          : undefined,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono,monospace)',
+                          fontSize: 8,
+                          fontWeight: 700,
+                          lineHeight: 1,
+                          color: isActive
+                            ? 'hsl(219,46%,7%)'
+                            : isError
+                              ? 'hsl(var(--cat-danger))'
+                              : 'rgba(255,255,255,0.5)',
+                        }}
+                      >
+                        {i + 1}
+                      </span>
+                    </button>
+                  </div>
                 )
               })}
             </div>
@@ -445,27 +482,27 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             {/* Level actions */}
             <div className="mr-2 flex items-center gap-1">
               <DarkLevelBtn
-                disabled={saving}
+                disabled={saving || !bgImage.url}
                 onClick={() => addLevel('new')}
-                title="Novo nível em branco"
+                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Novo nível em branco'}
                 danger={false}
               >
                 +
               </DarkLevelBtn>
               <DarkLevelBtn
-                disabled={saving}
+                disabled={saving || !bgImage.url}
                 onClick={() => addLevel('copy')}
-                title="Duplicar último nível"
+                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Duplicar último nível'}
                 danger={false}
               >
                 <FaRegCopy size={9} />
               </DarkLevelBtn>
               <DarkLevelBtn
-                disabled={saving}
+                disabled={saving || !bgImage.url}
                 onClick={() =>
                   levels.length > 1 ? setShowRemoveLevel(true) : null
                 }
-                title="Remover último nível"
+                title={!bgImage.url ? 'Adicione uma imagem primeiro' : 'Remover último nível'}
                 danger={true}
               >
                 −
