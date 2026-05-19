@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="600" viewBox="0 0 700 600">
+  <defs>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(34,197,94,0.18)" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="700" height="600" fill="hsl(219,46%,10%)"/>
+
+  <!-- Subtle checker overlay -->
+  <rect width="700" height="600" fill="url(#grid)" opacity="0.9"/>
+
+  <!-- Central icon -->
+  <g transform="translate(350,280)" opacity="0.18">
+    <!-- Maze path shape -->
+    <rect x="-60" y="-60" width="120" height="120" rx="8" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <!-- Inner path lines suggesting a maze -->
+    <line x1="-60" y1="-20" x2="20" y2="-20" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <line x1="20" y1="-20" x2="20" y2="40" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <line x1="20" y1="40" x2="-20" y2="40" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <line x1="-20" y1="40" x2="-20" y2="0" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <line x1="-20" y1="0" x2="60" y2="0" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <!-- Start dot -->
+    <circle cx="-60" cy="-60" r="5" fill="hsl(45,90%,44%)" opacity="0.9"/>
+    <!-- End marker -->
+    <circle cx="60" cy="60" r="5" fill="hsl(0,80%,55%)" opacity="0.9"/>
+  </g>
+
+  <!-- Label -->
+  <text
+    x="350"
+    y="390"
+    text-anchor="middle"
+    font-family="ui-monospace, monospace"
+    font-size="11"
+    font-weight="500"
+    letter-spacing="0.14em"
+    text-transform="uppercase"
+    fill="rgba(255,255,255,0.2)"
+  >SEM IMAGEM DE FUNDO</text>
+</svg>
