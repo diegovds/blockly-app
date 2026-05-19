@@ -388,7 +388,7 @@ export default function MazeGame({
       loadImg('/tiles.png'),
       loadImg('/pegman.png'),
       loadImg('/marker.png'),
-      loadImg(imageUrl).catch(() => null),
+      loadImg(imageUrl).catch(() => loadImg('/maze-default.svg').catch(() => null)),
     ]).then(([t, p, m, b]) => {
       imgs.current = { tiles: t, pegman: p, marker: m, bg: b }
       setImagesLoaded(true)
