@@ -8,11 +8,9 @@ import toast from 'react-hot-toast'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { Icon } from '@/components/ui/icon'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -148,28 +146,83 @@ export default function DashboardClient({ user }: Props) {
         open={!!toDelete}
         onOpenChange={(open) => !open && setToDelete(null)}
       >
-        <DialogContent className="border-blockly-danger/30 bg-surface">
-          <DialogHeader>
-            <DialogTitle className="font-display text-ink">
-              Excluir jogo
-            </DialogTitle>
-            <DialogDescription className="text-sm text-ink-3">
-              Confirma exclusão de{' '}
-              <span className="font-medium text-ink">{toDelete?.name}</span>?
-              Essa ação não pode ser desfeita.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-2 flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setToDelete(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleteMaze.isPending}
+        <DialogContent className="overflow-hidden border-0 p-0 shadow-[0_32px_64px_-12px_hsl(var(--ink)/0.35)] [&>button:last-child]:hidden sm:max-w-sm">
+          {/* Faixa de perigo */}
+          <div className="h-[3px] bg-blockly-danger" />
+
+          <div className="p-6">
+            {/* Ícone */}
+            <div
+              className="mb-4 flex h-11 w-11 items-center justify-center rounded-full"
+              style={{
+                background: 'hsl(var(--cat-danger)/0.1)',
+                border: '1px solid hsl(var(--cat-danger)/0.22)',
+              }}
             >
-              {deleteMaze.isPending ? 'Excluindo...' : 'Excluir'}
-            </Button>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="hsl(var(--cat-danger))"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6M14 11v6" />
+                <path d="M9 6V4h6v2" />
+              </svg>
+            </div>
+
+            <DialogHeader className="text-left">
+              <DialogTitle className="font-display text-[20px] text-ink">
+                Excluir jogo?
+              </DialogTitle>
+            </DialogHeader>
+
+            {/* Nome do jogo em destaque */}
+            <div
+              className="mt-4 rounded-lg px-3.5 py-3"
+              style={{
+                background: 'hsl(var(--cat-danger)/0.06)',
+                border: '1px solid hsl(var(--cat-danger)/0.18)',
+              }}
+            >
+              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-blockly-danger/70">
+                // deletando
+              </p>
+              <p className="mt-0.5 font-display text-[15px] font-semibold text-ink">
+                {toDelete?.name}
+              </p>
+            </div>
+
+            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+              esta ação não pode ser desfeita.
+            </p>
+
+            {/* Botões empilhados */}
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                onClick={confirmDelete}
+                disabled={deleteMaze.isPending}
+                className="inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-white transition hover:-translate-y-px disabled:opacity-60"
+                style={{
+                  background: 'hsl(var(--cat-danger))',
+                  boxShadow:
+                    '0 2px 0 rgba(0,0,0,0.18), inset 0 -2px 0 rgba(0,0,0,0.14)',
+                }}
+              >
+                {deleteMaze.isPending ? 'Excluindo...' : 'Sim, excluir'}
+              </button>
+              <button
+                onClick={() => setToDelete(null)}
+                className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-border text-sm font-medium text-ink-2 transition hover:bg-surface-2"
+              >
+                Cancelar
+              </button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
