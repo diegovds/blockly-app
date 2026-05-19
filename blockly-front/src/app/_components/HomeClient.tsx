@@ -25,7 +25,7 @@ export function HomeClient() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
             {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
               <div key={i} className="maze-card flex animate-pulse flex-col">
                 <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
@@ -38,7 +38,7 @@ export function HomeClient() {
           </div>
         ) : mazes.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
               {mazes.map((maze, index) => (
                 <MazeCard key={maze.id} maze={maze} index={index} />
               ))}

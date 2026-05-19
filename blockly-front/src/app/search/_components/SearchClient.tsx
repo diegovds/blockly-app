@@ -62,7 +62,7 @@ export default function SearchClient({ q }: Props) {
       </header>
 
       {isLoading && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="maze-card flex animate-pulse flex-col">
               <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
@@ -150,7 +150,7 @@ function ResultSection({
           {count}
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
         {children}
       </div>
       <PaginationControls
