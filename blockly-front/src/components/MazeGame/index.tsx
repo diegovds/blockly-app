@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Script from 'next/script'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -56,6 +55,15 @@ type LogEntry =
   | { t: 'turn'; d: number }
   | { t: 'fail' }
   | { t: 'done' }
+
+type RunState = { x: number; y: number; d: number }
+type RunContext = {
+  state: RunState
+  log: LogEntry[]
+  ticks: number
+  finish: { x: number; y: number }
+  pathAt: (x: number, y: number) => boolean
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -123,6 +131,106 @@ function getSingleMazeBlockCode(block: any) {
     default:
       return ''
   }
+}
+
+function hasMazeBlocks(workspace: any) {
+  const check = (blocks: any[]) =>
+    blocks.some(
+      (block: any) =>
+        typeof block.type === 'string' && block.type.startsWith('maze_'),
+    )
+  return (
+    check(workspace.getTopBlocks?.(false) ?? []) ||
+    check(workspace.getAllBlocks?.(false) ?? [])
+  )
+}
+
+function runMazeBlocks(workspace: any, context: RunContext) {
+  const topBlocks = workspace
+    .getTopBlocks(true)
+    .filter((block: any) => block.type?.startsWith('maze_'))
+
+  for (const block of topBlocks) {
+    if (!runMazeSequence(block, context)) return false
+    if (isAtFinish(context)) return true
+  }
+
+  return isAtFinish(context)
+}
+
+function runMazeSequence(block: any, context: RunContext): boolean {
+  let current = block
+
+  while (current) {
+    if (!runMazeBlock(current, context)) return false
+    current = current.getNextBlock?.()
+  }
+
+  return true
+}
+
+function runMazeBlock(block: any, context: RunContext): boolean {
+  if (context.ticks-- <= 0) return false
+
+  const { state, log } = context
+  switch (block.type) {
+    case 'maze_move': {
+      const { dx, dy } = DIRS[state.d]
+      const nx = state.x + dx
+      const ny = state.y + dy
+      if (!context.pathAt(nx, ny)) {
+        log.push({ t: 'fail' })
+        return false
+      }
+      state.x = nx
+      state.y = ny
+      log.push({ t: 'move', x: state.x, y: state.y, d: state.d })
+      return true
+    }
+    case 'maze_turn':
+      state.d =
+        block.getFieldValue('DIR') === 'L'
+          ? (state.d + 3) % 4
+          : (state.d + 1) % 4
+      log.push({ t: 'turn', d: state.d })
+      return true
+    case 'maze_if': {
+      if (isPathForBlockDirection(block, context)) {
+        return runMazeSequence(block.getInputTargetBlock?.('DO'), context)
+      }
+      return true
+    }
+    case 'maze_ifelse': {
+      const inputName = isPathForBlockDirection(block, context) ? 'DO' : 'ELSE'
+      return runMazeSequence(block.getInputTargetBlock?.(inputName), context)
+    }
+    case 'maze_forever': {
+      const body = block.getInputTargetBlock?.('DO')
+      if (!body) return false
+      while (!isAtFinish(context)) {
+        if (!runMazeSequence(body, context)) return false
+        if (context.ticks <= 0) return false
+      }
+      return true
+    }
+    default:
+      return true
+  }
+}
+
+function isAtFinish({ state, finish }: RunContext) {
+  return state.x === finish.x && state.y === finish.y
+}
+
+function isPathForBlockDirection(block: any, context: RunContext) {
+  const offset =
+    block.getFieldValue('DIR') === 'L'
+      ? -1
+      : block.getFieldValue('DIR') === 'R'
+        ? 1
+        : 0
+  const dir = DIRS[(context.state.d + offset + 4) % 4]
+  return context.pathAt(context.state.x + dir.dx, context.state.y + dir.dy)
 }
 
 function tileShape(level: Level, x: number, y: number, seed: number): string {
@@ -198,8 +306,6 @@ export default function MazeGame({
     'idle' | 'running' | 'success' | 'fail' | 'complete'
   >('idle')
   const [editorReady, setEditorReady] = useState(false)
-  const [interpreterReady, setInterpreterReady] = useState(false)
-  const [interpreterError, setInterpreterError] = useState(false)
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
   const [isMobile, setIsMobile] = useState(false)
@@ -704,23 +810,6 @@ export default function MazeGame({
     [],
   )
 
-  useEffect(() => {
-    if ((window as any).Interpreter) {
-      setInterpreterReady(true)
-      setInterpreterError(false)
-      return
-    }
-
-    const timer = window.setInterval(() => {
-      if (!(window as any).Interpreter) return
-      setInterpreterReady(true)
-      setInterpreterError(false)
-      window.clearInterval(timer)
-    }, 100)
-
-    return () => window.clearInterval(timer)
-  }, [])
-
   // ── Game execution ──────────────────────────────────────────────────────────
 
   const clearTimers = () => {
@@ -743,14 +832,14 @@ export default function MazeGame({
   const handleRun = useCallback(() => {
     const ws = workspaceRef.current
     const gen = generatorRef.current
-    if (!ws || !gen || !interpreterReady || status === 'running') return
+    if (!ws || status === 'running') return
 
-    const code = getWorkspaceCode(ws, gen)
-    if (!code.trim()) {
+    if (!hasMazeBlocks(ws)) {
       toast.error('Monte uma sequência de blocos antes de executar.')
       return
     }
 
+    const code = gen ? getWorkspaceCode(ws, gen) : getMazeBlocksCode(ws)
     setGeneratedCode(code.trim())
     setStatus('running')
     resetPegman()
@@ -762,88 +851,19 @@ export default function MazeGame({
     const inBounds = (x: number, y: number) =>
       x >= 0 && y >= 0 && y < rows && x < cols
     const pathAt = (x: number, y: number) => inBounds(x, y) && level[y][x] !== 0
-    const pathDir = (offset: number) => {
-      const dir = DIRS[(s.d + offset + 4) % 4]
-      return pathAt(s.x + dir.dx, s.y + dir.dy)
-    }
-
-    const Interp = (window as any).Interpreter
-    if (!Interp) {
-      setInterpreterReady(false)
-      setInterpreterError(true)
-      setStatus('idle')
-      return
-    }
-
-    const interp = new Interp(code, (i: any, scope: any) => {
-      const fn = (f: Function) => i.createNativeFunction(f)
-
-      i.setProperty(
-        scope,
-        'moveForward',
-        fn(() => {
-          const { dx, dy } = DIRS[s.d]
-          const nx = s.x + dx,
-            ny = s.y + dy
-          if (!pathAt(nx, ny)) {
-            log.push({ t: 'fail' })
-            throw false
-          }
-          s.x = nx
-          s.y = ny
-          log.push({ t: 'move', x: s.x, y: s.y, d: s.d })
-        }),
-      )
-      i.setProperty(
-        scope,
-        'turnLeft',
-        fn(() => {
-          s.d = (s.d + 3) % 4
-          log.push({ t: 'turn', d: s.d })
-        }),
-      )
-      i.setProperty(
-        scope,
-        'turnRight',
-        fn(() => {
-          s.d = (s.d + 1) % 4
-          log.push({ t: 'turn', d: s.d })
-        }),
-      )
-      i.setProperty(
-        scope,
-        'isPathForward',
-        fn(() => pathDir(0)),
-      )
-      i.setProperty(
-        scope,
-        'isPathLeft',
-        fn(() => pathDir(-1)),
-      )
-      i.setProperty(
-        scope,
-        'isPathRight',
-        fn(() => pathDir(1)),
-      )
-      i.setProperty(
-        scope,
-        'notDone',
-        fn(() => s.x !== finishPos.x || s.y !== finishPos.y),
-      )
+    const success = runMazeBlocks(ws, {
+      state: s,
+      log,
+      ticks: 10_000,
+      finish: finishPos,
+      pathAt,
     })
+    const outcome: 'success' | 'fail' = success ? 'success' : 'fail'
 
-    let ticks = 10_000
-    let outcome: 'success' | 'fail' = 'fail'
-    try {
-      while (interp.step()) {
-        if (--ticks <= 0) break
-      }
-      if (s.x === finishPos.x && s.y === finishPos.y) {
-        outcome = 'success'
-        log.push({ t: 'done' })
-      }
-    } catch {
-      /* fail already logged */
+    if (success) {
+      log.push({ t: 'done' })
+    } else if (!log.some((entry) => entry.t === 'fail')) {
+      log.push({ t: 'fail' })
     }
 
     // Cap animation to avoid blocking UI for long loops
@@ -888,7 +908,6 @@ export default function MazeGame({
     }
   }, [
     status,
-    interpreterReady,
     startPos,
     startDir,
     finishPos,
@@ -913,7 +932,7 @@ export default function MazeGame({
   // ── Render ──────────────────────────────────────────────────────────────────
 
   const busy = status === 'running'
-  const canRun = editorReady && interpreterReady && !interpreterError && !busy
+  const canRun = editorReady && !busy
 
   // Block mobile
   if (isMobile) {
@@ -956,20 +975,6 @@ export default function MazeGame({
 
   return (
     <>
-      <Script
-        src="/game/third-party/JS-Interpreter/compiled.js"
-        onLoad={() => {
-          const loaded = Boolean((window as any).Interpreter)
-          setInterpreterReady(loaded)
-          setInterpreterError(!loaded)
-        }}
-        onError={() => {
-          setInterpreterReady(false)
-          setInterpreterError(true)
-        }}
-        strategy="afterInteractive"
-      />
-
       <style>{`
         @keyframes overlay-in {
           from { opacity: 0; transform: scale(0.88) translateY(10px); }
@@ -1140,13 +1145,7 @@ export default function MazeGame({
               }}
             >
               <FiPlay className="h-3 w-3" />
-              {busy
-                ? 'Executando…'
-                : interpreterError
-                  ? 'Erro'
-                  : !editorReady || !interpreterReady
-                    ? 'Carregando…'
-                    : 'Executar'}
+              {busy ? 'Executando…' : !editorReady ? 'Carregando…' : 'Executar'}
             </button>
           </div>
         </div>
@@ -1667,9 +1666,7 @@ export default function MazeGame({
               >
                 {!editorReady
                   ? 'inicializando…'
-                  : interpreterError
-                    ? 'interpretador indisponível'
-                    : 'arraste blocos para programar'}
+                  : 'arraste blocos para programar'}
               </span>
             </div>
             <div className="relative flex-1">
