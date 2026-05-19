@@ -1,5 +1,6 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Icon } from '@/components/ui/icon'
 import {
   dataURLToBlob,
@@ -15,8 +16,10 @@ import {
   tilesSrc,
 } from '@/utils/mazeBuilderUtilities'
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { BiImageAdd } from 'react-icons/bi'
 import { FaRegCopy } from 'react-icons/fa'
+import { z } from 'zod'
 import InstructionsModal from './InstructionsModal'
 import LevelsErrorModal from './LevelsErrorModal'
 import RemoveLevelModal from './RemoveLevelModal'
@@ -35,6 +38,12 @@ type Props = {
 type FileError = 'notFound' | 'format' | undefined
 type NameError = 'notFound' | 'startSpace' | undefined
 
+const mazeBuilderSchema = z.object({
+  name: z.string().trim().min(1, 'nome obrigatório'),
+})
+
+type MazeBuilderForm = z.infer<typeof mazeBuilderSchema>
+
 export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const [levels, setLevels] = useState<number[][][]>([])
   const [currentLevel, setCurrentLevel] = useState(0)
@@ -48,6 +57,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     open: boolean
     indexes: number[]
   }>({ open: false, indexes: [] })
+  const {
+    register,
+    trigger,
+    formState: { errors },
+  } = useForm<MazeBuilderForm>({
+    resolver: zodResolver(mazeBuilderSchema),
+    defaultValues: { name: '' },
+  })
 
   useEffect(() => {
     document.documentElement.classList.add('app-fullscreen')
@@ -279,15 +296,16 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     }
   }
 
-  const clickSave = () => {
+  const clickSave = async () => {
     const errors = levelCheck([...levels])
+    const validName = await trigger('name')
     let ok = true
     if (errors.length > 0) {
       setLevelsError({ open: true, indexes: errors })
       ok = false
     }
-    if (!gameName || gameName[0] === ' ') {
-      setNameError(gameName?.[0] === ' ' ? 'startSpace' : 'notFound')
+    if (!validName || !gameName.trim()) {
+      setNameError('notFound')
       ok = false
     }
     if (!bgImage.url) {
@@ -719,12 +737,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                     background: 'rgba(255,255,255,0.07)',
                     border: '1px solid rgba(255,255,255,0.1)',
                   }}
-                  onChange={(e) => {
-                    setGameName(e.target.value)
-                    setNameError(undefined)
-                  }}
+                  {...register('name', {
+                    onChange: (e) => {
+                      setGameName(e.target.value)
+                      setNameError(undefined)
+                    },
+                  })}
                 />
-                {nameError === 'notFound' && (
+                {(errors.name || nameError === 'notFound') && (
                   <p className="font-mono text-[10px] text-blockly-danger">
                     nome obrigatório
                   </p>

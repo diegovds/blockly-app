@@ -1,5 +1,6 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import MazePreview from '@/components/MazePreview'
 import { postUsers } from '@/http/api'
 import Link from 'next/link'
@@ -14,9 +15,8 @@ const registerSchema = z
   .object({
     name: z.string().min(2, 'Informe pelo menos 2 caracteres.'),
     email: z.email('Informe um e-mail válido.'),
-    password: z.string().min(8, 'Use pelo menos 8 caracteres.'),
+    password: z.string().min(6, 'Use pelo menos 6 caracteres.'),
     confirmPassword: z.string().min(1, 'Confirme sua senha.'),
-    terms: z.boolean().refine(Boolean, 'Aceite os termos para continuar.'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'As senhas precisam ser iguais.',
@@ -32,15 +32,14 @@ export default function RegisterForm() {
     register,
     handleSubmit,
     watch,
-    setError,
     formState: { errors },
   } = useForm<FormData>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       name: '',
       email: '',
       password: '',
       confirmPassword: '',
-      terms: true,
     },
   })
 
@@ -54,21 +53,12 @@ export default function RegisterForm() {
   }, [password])
 
   const onSubmit = async (data: FormData) => {
-    const parsed = registerSchema.safeParse(data)
-    if (!parsed.success) {
-      parsed.error.issues.forEach((issue) => {
-        const field = issue.path[0] as keyof FormData | undefined
-        if (field) setError(field, { message: issue.message })
-      })
-      return
-    }
-
     setLoading(true)
     try {
       await postUsers({
-        name: parsed.data.name,
-        email: parsed.data.email,
-        password: parsed.data.password,
+        name: data.name,
+        email: data.email,
+        password: data.password,
       })
       toast.success('Conta criada. Faça login.')
       router.push('/login')
@@ -126,7 +116,7 @@ export default function RegisterForm() {
               error={errors.password?.message}
               inputProps={{
                 type: 'password',
-                placeholder: 'mínimo 8 caracteres',
+                placeholder: 'mínimo 6 caracteres',
                 autoComplete: 'new-password',
                 ...register('password'),
               }}
