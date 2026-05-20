@@ -101,7 +101,12 @@ function getMazeBlockCode(block: any): string {
 }
 
 function getStatementCode(block: any, inputName: string) {
-  return getMazeBlockCode(block.getInputTargetBlock?.(inputName))
+  const code = getMazeBlockCode(block.getInputTargetBlock?.(inputName))
+  if (!code) return ''
+  return code
+    .split('\n')
+    .map((line) => (line ? '  ' + line : line))
+    .join('\n')
 }
 
 function getPathCheckName(direction: string) {
@@ -388,7 +393,9 @@ export default function MazeGame({
       loadImg('/tiles.png'),
       loadImg('/pegman.png'),
       loadImg('/marker.png'),
-      loadImg(imageUrl).catch(() => loadImg('/maze-default.svg').catch(() => null)),
+      loadImg(imageUrl).catch(() =>
+        loadImg('/maze-default.svg').catch(() => null),
+      ),
     ]).then(([t, p, m, b]) => {
       imgs.current = { tiles: t, pegman: p, marker: m, bg: b }
       setImagesLoaded(true)
@@ -1308,7 +1315,7 @@ export default function MazeGame({
                         </div>
                         <div
                           style={{
-                            maxHeight: 100,
+                            maxHeight: 400,
                             overflow: 'auto',
                             padding: '10px 12px',
                             fontFamily: 'var(--font-mono,monospace)',
@@ -1324,7 +1331,7 @@ export default function MazeGame({
                                 key={i}
                                 style={{
                                   display: 'grid',
-                                  gridTemplateColumns: '2ch 1fr',
+                                  gridTemplateColumns: '24px 1fr',
                                   gap: 10,
                                 }}
                               >
