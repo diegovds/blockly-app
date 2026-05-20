@@ -1,8 +1,8 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import MazePreview from '@/components/MazePreview'
 import { postUsers } from '@/http/api'
+import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { InputHTMLAttributes } from 'react'
@@ -96,7 +96,7 @@ export default function RegisterForm() {
               error={errors.name?.message}
               inputProps={{
                 type: 'text',
-                placeholder: 'diego_v',
+                placeholder: 'John Doe',
                 autoComplete: 'username',
                 ...register('name'),
               }}
@@ -106,7 +106,7 @@ export default function RegisterForm() {
               error={errors.email?.message}
               inputProps={{
                 type: 'email',
-                placeholder: 'voce@email.com',
+                placeholder: 'john@email.com',
                 autoComplete: 'email',
                 ...register('email'),
               }}

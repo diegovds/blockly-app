@@ -1,8 +1,8 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import { BlockChip } from '@/components/ui/block-chip'
 import { useLogin } from '@/hooks/use-login'
+import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -115,7 +115,7 @@ export default function LoginForm() {
               </div>
               <input
                 type="email"
-                placeholder="voce@email.com"
+                placeholder="john@email.com"
                 className="font-ui h-[42px] w-full rounded-lg border border-border bg-surface px-3.5 text-sm text-ink outline-none placeholder:text-ink-3/70 focus:border-blockly-motion"
                 {...register('email')}
               />
