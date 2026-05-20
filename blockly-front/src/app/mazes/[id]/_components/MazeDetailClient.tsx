@@ -133,9 +133,7 @@ export default function MazeDetailClient({ maze }: Props) {
 
               {/* Imagem */}
               <div className="p-4">
-                <div
-                  className={`relative overflow-hidden rounded-lg ${!imgLoaded && !imgError ? 'aspect-[7/6] w-[min(560px,calc(100vw-5rem))]' : ''}`}
-                >
+                <div className="relative aspect-[7/6] w-[min(560px,calc(100vw-5rem))] overflow-hidden rounded-lg">
                   {!imgLoaded && !imgError && (
                     <div className="absolute inset-0 grid place-items-center">
                       <div
@@ -152,7 +150,7 @@ export default function MazeDetailClient({ maze }: Props) {
                     <img
                       src="/maze-default.svg"
                       alt="sem imagem de fundo"
-                      className="block h-auto max-h-[480px] max-w-full"
+                      className="block h-full w-full object-contain"
                     />
                   )}
                   {!imgError && (
@@ -161,7 +159,7 @@ export default function MazeDetailClient({ maze }: Props) {
                       ref={imgRef}
                       src={maze.previewUrl || maze.imageUrl || undefined}
                       alt={maze.name}
-                      className={`block h-auto max-h-[480px] max-w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                      className={`block h-auto w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                       onLoad={() => setImgLoaded(true)}
                       onError={() => {
                         setImgLoaded(true)
