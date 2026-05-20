@@ -134,7 +134,7 @@ export default function MazeDetailClient({ maze }: Props) {
               {/* Imagem */}
               <div className="p-4">
                 <div
-                  className={`relative overflow-hidden rounded-lg ${!imgLoaded && !imgError ? 'aspect-[7/6] w-[560px] max-w-full' : ''}`}
+                  className={`relative overflow-hidden rounded-lg ${!imgLoaded && !imgError ? 'aspect-[7/6] w-[min(560px,calc(100vw-5rem))]' : ''}`}
                 >
                   {!imgLoaded && !imgError && (
                     <div className="absolute inset-0 grid place-items-center">
