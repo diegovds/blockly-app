@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <!-- Block 1 — events yellow -->
+  <rect x="1" y="2" width="17" height="7" rx="1.5" fill="#b8942a"/>
+  <!-- Notch saindo do bloco 1 -->
+  <rect x="4.5" y="9" width="4" height="2" rx="0.75" fill="#b8942a"/>
+
+  <!-- Block 2 — loops green -->
+  <rect x="6" y="11" width="17" height="7" rx="1.5" fill="#3d8b4e"/>
+  <!-- Notch saindo do bloco 2 -->
+  <rect x="9.5" y="18" width="4" height="2" rx="0.75" fill="#3d8b4e"/>
+
+  <!-- Block 3 — funcs purple -->
+  <rect x="11" y="20" width="17" height="7" rx="1.5" fill="#7b52a0"/>
+</svg>

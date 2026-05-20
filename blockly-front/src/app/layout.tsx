@@ -28,7 +28,12 @@ export const metadata: Metadata = {
   title: 'My BLOCKLY Maze',
   description:
     'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
-  icons: { icon: '/favicon.ico' },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+  },
   openGraph: {
     title: 'My BLOCKLY Maze',
     description:
