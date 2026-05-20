@@ -148,6 +148,8 @@ export async function remove(id: string, userId: string) {
 
   const maze = await repository.remove(id, userId)
   if (!maze) throw new AppError(404, 'Labirinto não encontrado')
-  await deleteFile(maze.image)
-  if (maze.preview) await deleteFile(maze.preview)
+  await Promise.all([
+    deleteFile(maze.image),
+    maze.preview ? deleteFile(maze.preview) : Promise.resolve(),
+  ])
 }
