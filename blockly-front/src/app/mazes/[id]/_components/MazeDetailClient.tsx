@@ -133,9 +133,11 @@ export default function MazeDetailClient({ maze }: Props) {
 
               {/* Imagem */}
               <div className="p-4">
-                <div className="overflow-hidden rounded-lg">
+                <div
+                  className={`relative overflow-hidden rounded-lg ${!imgLoaded && !imgError ? 'min-h-48' : ''}`}
+                >
                   {!imgLoaded && !imgError && (
-                    <div className="grid h-48 w-64 place-items-center">
+                    <div className="absolute inset-0 grid place-items-center">
                       <div
                         className="h-7 w-7 animate-spin rounded-full border-2"
                         style={{
