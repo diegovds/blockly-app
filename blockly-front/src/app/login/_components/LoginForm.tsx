@@ -108,7 +108,7 @@ export default function LoginForm() {
             .
           </p>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <label className="mb-3.5 block">
               <div className="mb-1.5 text-[13px] font-medium text-ink-2">
                 E-mail

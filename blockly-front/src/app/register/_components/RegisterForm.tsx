@@ -90,7 +90,7 @@ export default function RegisterForm() {
             .
           </p>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <Field
               label="Nome de usuário"
               error={errors.name?.message}
