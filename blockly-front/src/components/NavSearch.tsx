@@ -25,7 +25,7 @@ export default function NavSearch() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="relative">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative">
       <Icon
         name="search"
         className="absolute left-3 top-1/2 -translate-y-1/2 text-white/65"
