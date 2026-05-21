@@ -37,7 +37,6 @@ type Props = {
 }
 
 type FileError = 'notFound' | 'format' | undefined
-type NameError = 'notFound' | 'startSpace' | undefined
 
 const mazeBuilderSchema = z.object({
   name: z
@@ -53,8 +52,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const [levels, setLevels] = useState<number[][][]>([])
   const [currentLevel, setCurrentLevel] = useState(0)
   const [bgImage, setBgImage] = useState({ name: '', url: '' })
-  const [gameName, setGameName] = useState('')
-  const [nameError, setNameError] = useState<NameError>()
   const [fileError, setFileError] = useState<FileError>()
   const [showInstructions, setShowInstructions] = useState(false)
   const [showRemoveLevel, setShowRemoveLevel] = useState(false)
@@ -64,7 +61,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   }>({ open: false, indexes: [] })
   const {
     register,
-    trigger,
+    handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<MazeBuilderForm>({
     resolver: zodResolver(mazeBuilderSchema),
@@ -301,142 +299,143 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     }
   }
 
-  const clickSave = async () => {
-    const errors = levelCheck([...levels])
-    const validName = await trigger('name')
-    let ok = true
-    if (errors.length > 0) {
-      setLevelsError({ open: true, indexes: errors })
-      ok = false
-    }
-    if (!validName || !gameName.trim()) {
-      setNameError('notFound')
-      ok = false
-    }
-    if (!bgImage.url) {
-      setFileError('notFound')
-      ok = false
-    }
-    if (!ok) return
-    const bg = bgCanvas.current
-    const main = mainCanvas.current
-    if (!bg || !main) return
-
-    // image: background only (no grid)
-    const imageBlob = dataURLToBlob(bg.toDataURL())
-    const imageFile = new File([imageBlob], bgImage.name, {
-      type: imageBlob.type,
-    })
-
-    // preview: background + level[0] tiles + grid (composited)
-    const comp = document.createElement('canvas')
-    comp.width = dimensions.width
-    comp.height = dimensions.height
-    const ctx = comp.getContext('2d')!
-    ctx.drawImage(bg, 0, 0)
-
-    // Draw level[0] tiles
-    const lvl = levels[0]
-    if (lvl && tilesImg.current) {
-      const norm = (x: number, y: number) => {
-        if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
-        return lvl[y][x] === 0 ? '0' : '1'
+  const onSave = useCallback(
+    async (data: MazeBuilderForm) => {
+      const levelErrors = levelCheck([...levels])
+      let ok = true
+      if (levelErrors.length > 0) {
+        setLevelsError({ open: true, indexes: levelErrors })
+        ok = false
       }
-      for (let x = 0; x < levelWidth; x++) {
-        for (let y = 0; y < levelHeight; y++) {
-          if (lvl[y][x] === 0) continue
-          let shape = `${norm(x, y)}${norm(x, y - 1)}${norm(x - 1, y)}${norm(x, y + 1)}${norm(x + 1, y)}`
-          if (shape === '10000') shape = '11111'
-          if (!shapes[shape as keyof typeof shapes]) shape = 'null0'
-          const [left, top] = shapes[shape as keyof typeof shapes]
-          ctx.drawImage(
-            tilesImg.current,
-            left * squareSize,
-            top * squareSize,
-            squareSize,
-            squareSize,
-            x * squareSize,
-            y * squareSize,
-            squareSize,
-            squareSize,
+      if (!bgImage.url) {
+        setFileError('notFound')
+        ok = false
+      }
+      if (!ok) return
+      const bg = bgCanvas.current
+      const main = mainCanvas.current
+      if (!bg || !main) return
+
+      const imageBlob = dataURLToBlob(bg.toDataURL())
+      const imageFile = new File([imageBlob], bgImage.name, {
+        type: imageBlob.type,
+      })
+
+      const comp = document.createElement('canvas')
+      comp.width = dimensions.width
+      comp.height = dimensions.height
+      const ctx = comp.getContext('2d')!
+      ctx.drawImage(bg, 0, 0)
+
+      const lvl = levels[0]
+      if (lvl && tilesImg.current) {
+        const norm = (x: number, y: number) => {
+          if (x < 0 || x >= levelWidth || y < 0 || y >= levelHeight) return '0'
+          return lvl[y][x] === 0 ? '0' : '1'
+        }
+        for (let x = 0; x < levelWidth; x++) {
+          for (let y = 0; y < levelHeight; y++) {
+            if (lvl[y][x] === 0) continue
+            let shape = `${norm(x, y)}${norm(x, y - 1)}${norm(x - 1, y)}${norm(x, y + 1)}${norm(x + 1, y)}`
+            if (shape === '10000') shape = '11111'
+            if (!shapes[shape as keyof typeof shapes]) shape = 'null0'
+            const [left, top] = shapes[shape as keyof typeof shapes]
+            ctx.drawImage(
+              tilesImg.current,
+              left * squareSize,
+              top * squareSize,
+              squareSize,
+              squareSize,
+              x * squareSize,
+              y * squareSize,
+              squareSize,
+              squareSize,
+            )
+          }
+        }
+      }
+
+      if (lvl) {
+        for (let x = 0; x < levelWidth; x++) {
+          for (let y = 0; y < levelHeight; y++) {
+            if (lvl[y][x] === 2 && pegmanImg.current) {
+              ctx.drawImage(
+                pegmanImg.current,
+                0,
+                0,
+                50,
+                50,
+                x * squareSize + 1.5,
+                y * squareSize - 8,
+                50,
+                50,
+              )
+            }
+            if (lvl[y][x] === 3 && markerImg.current) {
+              ctx.drawImage(
+                markerImg.current,
+                0,
+                0,
+                20,
+                34,
+                x * squareSize + 15,
+                y * squareSize - 8,
+                20,
+                34,
+              )
+            }
+          }
+        }
+      }
+
+      const previewBlob = dataURLToBlob(comp.toDataURL())
+      const previewFile = new File([previewBlob], `preview_${bgImage.name}`, {
+        type: previewBlob.type,
+      })
+
+      const parsed = createMazeSchema.safeParse({
+        name: data.name,
+        image: imageFile,
+        preview: previewFile,
+        levels,
+      })
+
+      if (!parsed.success) {
+        const invalidLevels = levels
+          .map((level, index) => ({ index, level }))
+          .filter(
+            ({ level }) =>
+              !createMazeSchema.shape.levels.element.safeParse(level).success,
           )
+          .map(({ index }) => index + 1)
+
+        if (invalidLevels.length > 0) {
+          setLevelsError({ open: true, indexes: invalidLevels })
         }
-      }
-    }
-
-    // Draw pegman (start) and marker (finish) — no grid
-    if (lvl) {
-      for (let x = 0; x < levelWidth; x++) {
-        for (let y = 0; y < levelHeight; y++) {
-          if (lvl[y][x] === 2 && pegmanImg.current) {
-            ctx.drawImage(
-              pegmanImg.current,
-              0,
-              0,
-              50,
-              50,
-              x * squareSize + 1.5,
-              y * squareSize - 8,
-              50,
-              50,
-            )
-          }
-          if (lvl[y][x] === 3 && markerImg.current) {
-            ctx.drawImage(
-              markerImg.current,
-              0,
-              0,
-              20,
-              34,
-              x * squareSize + 15,
-              y * squareSize - 8,
-              20,
-              34,
-            )
-          }
+        if (parsed.error.issues.some((issue) => issue.path[0] === 'name')) {
+          setError('name', { message: 'nome inválido' })
         }
+        if (
+          parsed.error.issues.some(
+            (issue) => issue.path[0] === 'image' || issue.path[0] === 'preview',
+          )
+        ) {
+          setFileError('format')
+        }
+        return
       }
-    }
 
-    const previewBlob = dataURLToBlob(comp.toDataURL())
-    const previewFile = new File([previewBlob], `preview_${bgImage.name}`, {
-      type: previewBlob.type,
-    })
+      insertMaze(data.name, imageFile, previewFile, levels)
+    },
+    [levels, bgImage, insertMaze, setError, setLevelsError, setFileError],
+  )
 
-    const parsed = createMazeSchema.safeParse({
-      name: gameName,
-      image: imageFile,
-      preview: previewFile,
-      levels,
-    })
-
-    if (!parsed.success) {
-      const invalidLevels = levels
-        .map((level, index) => ({ index, level }))
-        .filter(
-          ({ level }) =>
-            !createMazeSchema.shape.levels.element.safeParse(level).success,
-        )
-        .map(({ index }) => index + 1)
-
-      if (invalidLevels.length > 0) {
-        setLevelsError({ open: true, indexes: invalidLevels })
-      }
-      if (parsed.error.issues.some((issue) => issue.path[0] === 'name')) {
-        setNameError('notFound')
-      }
-      if (
-        parsed.error.issues.some(
-          (issue) => issue.path[0] === 'image' || issue.path[0] === 'preview',
-        )
-      ) {
-        setFileError('format')
-      }
-      return
-    }
-
-    insertMaze(gameName, imageFile, previewFile, levels)
-  }
+  const handleFormSubmit = useCallback(
+    (e: React.BaseSyntheticEvent) => {
+      void handleSubmit(onSave)(e)
+    },
+    [handleSubmit, onSave],
+  )
 
   useEffect(() => {
     setLevelsError({ open: false, indexes: levelCheck([...levels]) })
@@ -445,7 +444,9 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   return (
     <>
       {/* Full-screen dark container — mesma estrutura do MazeGame */}
-      <div
+      <form
+        onSubmit={handleFormSubmit}
+        noValidate
         className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{
           background: 'hsl(219,46%,7%)',
@@ -597,8 +598,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               ? Ajuda
             </button>
             <button
+              type="submit"
               disabled={saving}
-              onClick={clickSave}
               className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
               style={{
                 background: 'hsl(var(--cat-loops))',
@@ -789,21 +790,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                     background: 'rgba(255,255,255,0.07)',
                     border: '1px solid rgba(255,255,255,0.1)',
                   }}
-                  {...register('name', {
-                    onChange: (e) => {
-                      setGameName(e.target.value)
-                      setNameError(undefined)
-                    },
-                  })}
+                  {...register('name')}
                 />
-                {(errors.name || nameError === 'notFound') && (
+                {errors.name && (
                   <p className="font-mono text-[10px] text-blockly-danger">
-                    nome obrigatório
-                  </p>
-                )}
-                {nameError === 'startSpace' && (
-                  <p className="font-mono text-[10px] text-blockly-danger">
-                    não pode iniciar com espaço
+                    {errors.name.message}
                   </p>
                 )}
               </div>
@@ -931,7 +922,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             }}
           />
         )}
-      </div>
+      </form>
     </>
   )
 }
