@@ -40,7 +40,7 @@ type FileError = 'notFound' | 'format' | undefined
 type NameError = 'notFound' | 'startSpace' | undefined
 
 const mazeBuilderSchema = z.object({
-  name: z.string().trim().min(1, 'nome obrigatório'),
+  name: z.string().trim().min(1, 'nome obrigatório').max(24, 'máximo 24 caracteres'),
 })
 
 type MazeBuilderForm = z.infer<typeof mazeBuilderSchema>
@@ -779,7 +779,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 <input
                   disabled={saving}
                   type="text"
-                  maxLength={24}
                   placeholder="meu labirinto"
                   className="w-full rounded-lg px-3 py-2 text-sm text-white outline-none transition disabled:opacity-40"
                   style={{
