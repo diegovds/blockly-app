@@ -1,7 +1,7 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Icon } from '@/components/ui/icon'
+import { createMazeSchema } from '@/schemas/maze'
 import {
   dataURLToBlob,
   dimensions,
@@ -15,7 +15,7 @@ import {
   squareSize,
   tilesSrc,
 } from '@/utils/mazeBuilderUtilities'
-import { createMazeSchema } from '@/schemas/maze'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { BiImageAdd } from 'react-icons/bi'
@@ -40,7 +40,11 @@ type FileError = 'notFound' | 'format' | undefined
 type NameError = 'notFound' | 'startSpace' | undefined
 
 const mazeBuilderSchema = z.object({
-  name: z.string().trim().min(1, 'nome obrigatório').max(24, 'máximo 24 caracteres'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'nome obrigatório')
+    .max(24, 'máximo 24 caracteres'),
 })
 
 type MazeBuilderForm = z.infer<typeof mazeBuilderSchema>
