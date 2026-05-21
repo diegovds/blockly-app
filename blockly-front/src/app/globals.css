@@ -52,7 +52,7 @@
   }
 
   html.app-fullscreen {
-    background: hsl(var(--background));
+    background: hsl(219, 46%, 7%);
     overflow-y: hidden;
     scrollbar-gutter: auto;
     scrollbar-width: none;
