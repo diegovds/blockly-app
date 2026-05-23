@@ -3,6 +3,7 @@ import Link from 'next/link'
 import MazePreview from '@/components/MazePreview'
 import { BlockChip } from '@/components/ui/block-chip'
 import { Icon } from '@/components/ui/icon'
+import { LogoMark } from '@/components/ui/logo-mark'
 
 export const metadata: Metadata = {
   title: 'My BLOCKLY Maze | Sobre',
@@ -47,8 +48,18 @@ export default function About() {
             <BlockChip color="events" className="mb-5 text-ink">
               sobre a plataforma
             </BlockChip>
-            <h1 className="font-display text-5xl font-semibold leading-none tracking-tight sm:text-6xl">
-              My BLOCKLY Maze
+            <h1 className="flex flex-wrap items-center gap-x-2 gap-y-2 font-display text-[34px] font-semibold leading-none tracking-tight sm:gap-x-3 sm:text-6xl">
+              <LogoMark size={40} className="shrink-0 sm:h-16 sm:w-16" />
+              <span className="inline-flex items-baseline gap-1.5 sm:gap-2">
+                <span className="font-light text-white/70">My</span>
+                <span
+                  className="font-bold"
+                  style={{ color: 'hsl(var(--cat-loops))' }}
+                >
+                  BLOCKLY
+                </span>
+                <span className="font-light text-white/70">Maze</span>
+              </span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">
               Crie labirintos, publique com um link e deixe quem jogar resolver
