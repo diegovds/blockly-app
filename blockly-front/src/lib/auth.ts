@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { getUsers, type GetUsers200 } from '@/http/api'
+import { isAuthRejectionError } from './fetch-client'
 
 const COOKIE_NAME = 'auth-token'
 
@@ -14,16 +15,28 @@ export async function getToken(): Promise<string | null> {
 }
 
 export async function getSession(): Promise<Session | null> {
+  const { session } = await getSessionState()
+  return session
+}
+
+export async function getSessionState(): Promise<{
+  session: Session | null
+  hasRejectedAuthToken: boolean
+}> {
   const token = await getToken()
-  if (!token) return null
+  if (!token) return { session: null, hasRejectedAuthToken: false }
+
   try {
     const user = await getUsers(
       { page: 1, limit: 12 },
       { headers: { Authorization: `Bearer ${token}` } },
     )
-    return { user, token }
-  } catch {
-    return null
+    return { session: { user, token }, hasRejectedAuthToken: false }
+  } catch (error) {
+    return {
+      session: null,
+      hasRejectedAuthToken: isAuthRejectionError(error),
+    }
   }
 }
 

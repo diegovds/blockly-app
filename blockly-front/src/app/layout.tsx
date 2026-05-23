@@ -1,5 +1,6 @@
+import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import Navbar from '@/components/Navbar'
-import { getSession } from '@/lib/auth'
+import { getSessionState } from '@/lib/auth'
 import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
@@ -56,7 +57,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const session = await getSession()
+  const { session, hasRejectedAuthToken } = await getSessionState()
 
   return (
     <html
@@ -66,6 +67,7 @@ export default async function RootLayout({
     >
       <body className="font-sans">
         <QueryClientContext>
+          <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
           <Navbar session={session} />
           <main className="min-h-[calc(100vh-72px)]">{children}</main>
           <Toaster

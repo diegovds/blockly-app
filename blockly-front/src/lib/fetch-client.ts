@@ -25,6 +25,16 @@ export function isAuthRejectionError(error: unknown) {
   return status === 401 || status === 403
 }
 
+export function isAuthenticatedSessionRejectionError(error: unknown) {
+  return (
+    isAuthRejectionError(error) &&
+    typeof error === 'object' &&
+    error !== null &&
+    'hasAuthToken' in error &&
+    error.hasAuthToken === true
+  )
+}
+
 export function isSessionRejectionError(error: unknown) {
   const status = getErrorStatus(error)
   return status === 401 || status === 403 || status === 404
