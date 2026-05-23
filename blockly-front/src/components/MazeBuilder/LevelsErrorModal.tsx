@@ -55,10 +55,15 @@ export default function LevelsErrorModal({ indexes, onClose, onGoTo }: Props) {
         >
           Níveis com erro
         </AppModalTitle>
-        <p className="mt-2 text-sm" style={{ color: 'rgba(255,255,255,0.45)' }}>
-          Os níveis abaixo estão incompletos, falta início e/ou fim. Clique para
-          ir direto ao nível.
-        </p>
+        <div
+          className="mt-2 text-sm"
+          style={{ color: 'rgba(255,255,255,0.45)' }}
+        >
+          <p>
+            Os níveis abaixo estão incompletos: falta início, caminho e/ou fim.
+          </p>
+          <p>Clique em um nível para ir direto até ele.</p>
+        </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
           {indexes.map((i) => (
