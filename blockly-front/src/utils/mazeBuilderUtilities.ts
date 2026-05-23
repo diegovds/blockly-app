@@ -65,18 +65,19 @@ export const dataURLToBlob = (dataUrl: string) => {
   return new Blob([uInt8Array], { type: contentType })
 }
 
-export const levelCheck = (levelsCopy: number[][][]) => {
-  const levelsError: number[] = []
-  let route = 0
-  let start = 0
-  let end = 0
+export type LevelIssue = {
+  index: number
+  issues: string[]
+}
+
+export const getLevelIssues = (levelsCopy: number[][][]): LevelIssue[] => {
+  const levelsError: LevelIssue[] = []
 
   for (let i = 0; i < levelsCopy.length; i++) {
     const level = levelsCopy[i]
-
-    route = 0
-    start = 0
-    end = 0
+    let route = 0
+    let start = 0
+    let end = 0
 
     for (let x = 0; x < levelWidth; x++) {
       for (let y = 0; y < levelHeight; y++) {
@@ -92,12 +93,34 @@ export const levelCheck = (levelsCopy: number[][][]) => {
       }
     }
 
-    if (start !== 1 || end !== 1 || route < 1) {
-      levelsError.push(i + 1)
+    const issues: string[] = []
+
+    if (start === 0) issues.push('início')
+    if (start > 1) issues.push('apenas um início')
+    if (route < 1) issues.push('caminho')
+    if (end === 0) issues.push('fim')
+    if (end > 1) issues.push('apenas um fim')
+
+    if (issues.length > 0) {
+      levelsError.push({ index: i + 1, issues })
     }
   }
 
   return levelsError
+}
+
+export const levelCheck = (levelsCopy: number[][][]) => {
+  const levelIssues = getLevelIssues(levelsCopy)
+  return levelIssues.map(({ index }) => index)
+}
+
+export const getLevelIssueText = (issues: string[]) => {
+  if (issues.length === 0) return ''
+  if (issues.length === 1) return issues[0]
+
+  const firstIssues = issues.slice(0, -1).join(', ')
+  const lastIssue = issues[issues.length - 1]
+  return `${firstIssues} e ${lastIssue}`
 }
 
 export const levelsBackgroundColor = (

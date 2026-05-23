@@ -1,14 +1,24 @@
 'use client'
 
 import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
+import {
+  getLevelIssueText,
+  type LevelIssue,
+} from '@/utils/mazeBuilderUtilities'
 
 type Props = {
   indexes: number[]
+  details: LevelIssue[]
   onClose: () => void
   onGoTo: (level: number) => void
 }
 
-export default function LevelsErrorModal({ indexes, onClose, onGoTo }: Props) {
+export default function LevelsErrorModal({
+  indexes,
+  details,
+  onClose,
+  onGoTo,
+}: Props) {
   return (
     <AppModal
       open
@@ -60,28 +70,45 @@ export default function LevelsErrorModal({ indexes, onClose, onGoTo }: Props) {
           style={{ color: 'rgba(255,255,255,0.45)' }}
         >
           <p>
-            Os níveis abaixo estão incompletos: falta início, caminho e/ou fim.
+            Os níveis abaixo estão incompletos. Confira o que falta em cada um.
           </p>
           <p>Clique em um nível para ir direto até ele.</p>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {indexes.map((i) => (
-            <button
-              key={i}
-              onClick={() => onGoTo(i)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-semibold text-blockly-vars transition"
-              style={{
-                background: 'rgba(230,126,34,0.12)',
-                border: '1px solid rgba(230,126,34,0.25)',
-              }}
-            >
-              {i}
-            </button>
-          ))}
+        <div className="mt-5 space-y-2">
+          {indexes.map((i) => {
+            const detail = details.find(({ index }) => index === i)
+            const issueText = detail
+              ? getLevelIssueText(detail.issues)
+              : 'início, caminho e/ou fim'
+
+            return (
+              <button
+                type="button"
+                key={i}
+                onClick={() => onGoTo(i)}
+                className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition"
+                style={{
+                  background: 'rgba(230,126,34,0.12)',
+                  border: '1px solid rgba(230,126,34,0.25)',
+                }}
+              >
+                <span className="font-mono text-xs font-semibold text-blockly-vars">
+                  Nível {i}
+                </span>
+                <span
+                  className="text-right text-xs"
+                  style={{ color: 'rgba(255,255,255,0.55)' }}
+                >
+                  Falta: {issueText}
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         <button
+          type="button"
           onClick={onClose}
           className="mt-5 w-full rounded-xl py-2.5 text-sm font-medium transition"
           style={{

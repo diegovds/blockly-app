@@ -54,6 +54,7 @@ export default function RemoveLevelModal({ onClose, onConfirm }: Props) {
 
         <div className="mt-6 flex gap-2.5">
           <button
+            type="button"
             onClick={onClose}
             className="flex-1 rounded-xl py-2.5 text-sm font-medium transition"
             style={{
@@ -64,6 +65,7 @@ export default function RemoveLevelModal({ onClose, onConfirm }: Props) {
             Cancelar
           </button>
           <button
+            type="button"
             onClick={onConfirm}
             className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
             style={{

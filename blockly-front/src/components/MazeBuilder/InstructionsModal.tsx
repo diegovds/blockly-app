@@ -190,6 +190,7 @@ export default function InstructionsModal({
         </div>
 
         <button
+          type="button"
           onClick={onClose}
           className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
           style={{

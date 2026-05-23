@@ -5,8 +5,8 @@ import { createMazeSchema } from '@/schemas/maze'
 import {
   dataURLToBlob,
   dimensions,
+  getLevelIssues,
   imageFileVerification,
-  levelCheck,
   levelHeight,
   levelWidth,
   markerSrc,
@@ -14,6 +14,7 @@ import {
   shapes,
   squareSize,
   tilesSrc,
+  type LevelIssue,
 } from '@/utils/mazeBuilderUtilities'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
@@ -58,7 +59,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const [levelsError, setLevelsError] = useState<{
     open: boolean
     indexes: number[]
-  }>({ open: false, indexes: [] })
+    details: LevelIssue[]
+  }>({ open: false, indexes: [], details: [] })
   const {
     register,
     handleSubmit,
@@ -301,10 +303,15 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   const onSave = useCallback(
     async (data: MazeBuilderForm) => {
-      const levelErrors = levelCheck([...levels])
+      const levelIssues = getLevelIssues([...levels])
+      const levelErrors = levelIssues.map(({ index }) => index)
       let ok = true
       if (levelErrors.length > 0) {
-        setLevelsError({ open: true, indexes: levelErrors })
+        setLevelsError({
+          open: true,
+          indexes: levelErrors,
+          details: levelIssues,
+        })
         ok = false
       }
       if (!bgImage.url) {
@@ -410,7 +417,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           .map(({ index }) => index + 1)
 
         if (invalidLevels.length > 0) {
-          setLevelsError({ open: true, indexes: invalidLevels })
+          const invalidLevelIssues = getLevelIssues([...levels]).filter(
+            ({ index }) => invalidLevels.includes(index),
+          )
+          setLevelsError({
+            open: true,
+            indexes: invalidLevels,
+            details: invalidLevelIssues,
+          })
         }
         if (parsed.error.issues.some((issue) => issue.path[0] === 'name')) {
           setError('name', { message: 'nome inválido' })
@@ -438,7 +452,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   )
 
   useEffect(() => {
-    setLevelsError({ open: false, indexes: levelCheck([...levels]) })
+    setLevelsError({ open: false, indexes: [], details: [] })
   }, [levels])
 
   return (
@@ -492,8 +506,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                       />
                     )}
                     <button
+                      type="button"
                       disabled={saving}
                       onClick={() => {
+                        setLevelsError({
+                          open: false,
+                          indexes: [],
+                          details: [],
+                        })
                         if (currentLevel !== i) {
                           setCurrentLevel(i)
                           refreshMain()
@@ -587,6 +607,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             </div>
 
             <button
+              type="button"
               disabled={saving}
               onClick={() => setShowInstructions(true)}
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition hover:bg-white/[0.07]"
@@ -913,12 +934,13 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         {levelsError.open && (
           <LevelsErrorModal
             indexes={levelsError.indexes}
+            details={levelsError.details}
             onClose={() =>
-              setLevelsError({ open: false, indexes: levelsError.indexes })
+              setLevelsError({ open: false, indexes: [], details: [] })
             }
             onGoTo={(i) => {
               setCurrentLevel(i - 1)
-              setLevelsError({ open: false, indexes: levelsError.indexes })
+              setLevelsError({ open: false, indexes: [], details: [] })
             }}
           />
         )}
@@ -942,6 +964,7 @@ function DarkLevelBtn({
 }) {
   return (
     <button
+      type="button"
       disabled={disabled}
       onClick={onClick}
       title={title}
