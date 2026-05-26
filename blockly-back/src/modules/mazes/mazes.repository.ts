@@ -1,6 +1,17 @@
-import { and, count, desc, eq, ilike, not, or, sql } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  isNull,
+  not,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { mazes } from '../../db/schema/index.js'
+import { mazes, playSessions } from '../../db/schema/index.js'
 
 export async function findAll(pagination: { limit: number; offset: number }) {
   return db.query.mazes.findMany({
@@ -105,6 +116,15 @@ export async function findByCode(code: string) {
   return result[0] ?? null
 }
 
+export async function createPlaySession(data: {
+  mazeId: string
+  tokenHash: string
+  expiresAt: Date
+}) {
+  const result = await db.insert(playSessions).values(data).returning()
+  return result[0]
+}
+
 export async function create(data: {
   name: string
   image: string
@@ -139,17 +159,38 @@ export async function update(
   return result[0] ?? null
 }
 
-export async function incrementExecutions(id: string) {
-  const result = await db
-    .update(mazes)
-    .set({
-      executions: sql`${mazes.executions} + 1`,
-      updatedAt: new Date(),
-    })
-    .where(eq(mazes.id, id))
-    .returning()
+export async function consumePlaySessionAndIncrementExecutions(data: {
+  mazeId: string
+  tokenHash: string
+  now: Date
+}) {
+  return db.transaction(async (tx) => {
+    const consumedSessions = await tx
+      .update(playSessions)
+      .set({ usedAt: data.now })
+      .where(
+        and(
+          eq(playSessions.mazeId, data.mazeId),
+          eq(playSessions.tokenHash, data.tokenHash),
+          isNull(playSessions.usedAt),
+          gt(playSessions.expiresAt, data.now),
+        ),
+      )
+      .returning()
 
-  return result[0] ?? null
+    if (!consumedSessions[0]) return null
+
+    const updatedMazes = await tx
+      .update(mazes)
+      .set({
+        executions: sql`${mazes.executions} + 1`,
+        updatedAt: data.now,
+      })
+      .where(eq(mazes.id, data.mazeId))
+      .returning()
+
+    return updatedMazes[0] ?? null
+  })
 }
 
 export async function remove(id: string, userId: string) {

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
+import { postMazesIdPlaySessions } from '@/http/api'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -317,6 +318,7 @@ export default function MazeGame({
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
   const [isMobile, setIsMobile] = useState(false)
+  const [playToken, setPlayToken] = useState('')
   const incrementExecutions = useIncrementExecutions()
 
   // DOM refs
@@ -348,6 +350,24 @@ export default function MazeGame({
     document.documentElement.classList.add('app-fullscreen')
     return () => document.documentElement.classList.remove('app-fullscreen')
   }, [])
+
+  useEffect(() => {
+    let ignore = false
+
+    postMazesIdPlaySessions(mazeId)
+      .then((session) => {
+        if (!ignore) setPlayToken(session.playToken)
+      })
+      .catch(() => {
+        if (!ignore) {
+          toast.error('Não foi possível iniciar a tentativa do jogo.')
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [mazeId])
 
   const startPos = useMemo(() => {
     for (let y = 0; y < rows; y++)
@@ -850,6 +870,11 @@ export default function MazeGame({
     const gen = generatorRef.current
     if (!ws || status === 'running') return
 
+    if (!playToken) {
+      toast.error('A tentativa do jogo ainda não está pronta.')
+      return
+    }
+
     if (!hasMazeBlocks(ws)) {
       ws.getToolbox?.()?.clearSelection?.()
       toast.error(
@@ -935,13 +960,14 @@ export default function MazeGame({
     level,
     resetPegman,
     drawFg,
+    playToken,
   ])
 
   const handleNextLevel = useCallback(() => {
     if (levelIdx + 1 >= levels.length) {
       if (!completionReportedRef.current) {
         completionReportedRef.current = true
-        incrementExecutions.mutate({ id: mazeId })
+        incrementExecutions.mutate({ id: mazeId, playToken })
       }
       setStatus('complete')
       return
@@ -952,12 +978,12 @@ export default function MazeGame({
     workspaceRef.current
       ?.getTopBlocks?.(false)
       ?.forEach((b: any) => b.dispose?.(false))
-  }, [incrementExecutions, levelIdx, levels.length, mazeId])
+  }, [incrementExecutions, levelIdx, levels.length, mazeId, playToken])
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
   const busy = status === 'running'
-  const canRun = editorReady && !busy
+  const canRun = editorReady && !busy && Boolean(playToken)
 
   // Block mobile
   if (isMobile) {

@@ -420,6 +420,20 @@ export type DeleteMazesId404 = {
   message: string
 }
 
+export type PostMazesIdPlaySessions201 = {
+  playToken: string
+  expiresAt: string
+}
+
+export type PostMazesIdPlaySessions404 = {
+  message: string
+}
+
+export type PostMazesIdExecutionsBody = {
+  /** @minLength 1 */
+  playToken: string
+}
+
 /**
  * Execução registrada
  * @nullable
@@ -429,6 +443,10 @@ export type PostMazesIdExecutions204 =
   | null
 
 export const PostMazesIdExecutions204 = {} as const
+
+export type PostMazesIdExecutions400 = {
+  message: string
+}
 
 export type PostMazesIdExecutions404 = {
   message: string
@@ -671,6 +689,26 @@ export const deleteMazesId = async (
   })
 }
 
+export const getPostMazesIdPlaySessionsUrl = (id: string) => {
+  return `/mazes/${id}/play-sessions`
+}
+
+/**
+ * @summary Criar tentativa de jogo
+ */
+export const postMazesIdPlaySessions = async (
+  id: string,
+  options?: RequestInit,
+): Promise<PostMazesIdPlaySessions201> => {
+  return customFetch<PostMazesIdPlaySessions201>(
+    getPostMazesIdPlaySessionsUrl(id),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
+}
+
 export const getPostMazesIdExecutionsUrl = (id: string) => {
   return `/mazes/${id}/executions`
 }
@@ -680,6 +718,7 @@ export const getPostMazesIdExecutionsUrl = (id: string) => {
  */
 export const postMazesIdExecutions = async (
   id: string,
+  postMazesIdExecutionsBody: PostMazesIdExecutionsBody,
   options?: RequestInit,
 ): Promise<PostMazesIdExecutions204> => {
   return customFetch<PostMazesIdExecutions204>(
@@ -687,6 +726,8 @@ export const postMazesIdExecutions = async (
     {
       ...options,
       method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      body: JSON.stringify(postMazesIdExecutionsBody),
     },
   )
 }

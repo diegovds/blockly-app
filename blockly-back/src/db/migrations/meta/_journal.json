@@ -15,6 +15,13 @@
       "when": 1779053970790,
       "tag": "0001_lowly_gorilla_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1779835702566,
+      "tag": "0002_violet_magneto",
+      "breakpoints": true
     }
   ]
 }

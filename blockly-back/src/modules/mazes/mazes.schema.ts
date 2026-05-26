@@ -104,6 +104,15 @@ export const mazeIdParamSchema = z.object({
   id: z.string().uuid(),
 })
 
+export const playSessionResponseSchema = z.object({
+  playToken: z.string(),
+  expiresAt: z.date(),
+})
+
+export const incrementExecutionsBodySchema = z.object({
+  playToken: z.string().min(1),
+})
+
 export const searchQuerySchema = z.object({
   q: z.string().min(1),
   page: z.coerce.number().int().min(1).default(1),

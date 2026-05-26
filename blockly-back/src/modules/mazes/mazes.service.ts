@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'crypto'
 import * as repository from './mazes.repository.js'
 import { AppError } from '../../utils/app-error.js'
 import { deleteFile, fileUrl } from '../../utils/upload.js'
@@ -45,6 +45,10 @@ async function generateUniqueCode(): Promise<string> {
     code = randomBytes(3).toString('hex')
   } while (await repository.findByCode(code))
   return code
+}
+
+function hashPlayToken(playToken: string) {
+  return createHash('sha256').update(playToken).digest('hex')
 }
 
 export async function listAll(input: PaginationInput) {
@@ -108,6 +112,22 @@ export async function create(
   return withUrl(maze)
 }
 
+export async function createPlaySession(mazeId: string) {
+  const maze = await repository.findById(mazeId)
+  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+
+  const playToken = randomBytes(32).toString('base64url')
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
+
+  await repository.createPlaySession({
+    mazeId,
+    tokenHash: hashPlayToken(playToken),
+    expiresAt,
+  })
+
+  return { playToken, expiresAt }
+}
+
 export async function update(
   id: string,
   userId: string,
@@ -141,9 +161,16 @@ export async function update(
   return withUrl(maze)
 }
 
-export async function incrementExecutions(id: string) {
-  const maze = await repository.incrementExecutions(id)
-  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+export async function incrementExecutions(id: string, playToken: string) {
+  const maze = await repository.consumePlaySessionAndIncrementExecutions({
+    mazeId: id,
+    tokenHash: hashPlayToken(playToken),
+    now: new Date(),
+  })
+
+  if (!maze) {
+    throw new AppError(400, 'Tentativa de jogo inválida ou expirada')
+  }
 }
 
 export async function remove(id: string, userId: string) {

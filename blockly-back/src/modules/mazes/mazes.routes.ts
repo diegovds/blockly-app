@@ -4,10 +4,12 @@ import z from 'zod'
 import { authenticate } from '../../middlewares/authenticate.js'
 import * as controller from './mazes.controller.js'
 import {
+  incrementExecutionsBodySchema,
   mazeIdParamSchema,
   mazeResponseSchema,
   paginatedMazesSchema,
   paginationQuerySchema,
+  playSessionResponseSchema,
   searchQuerySchema,
   separatedSearchMazesSchema,
 } from './mazes.schema.js'
@@ -61,6 +63,23 @@ export async function mazesRoutes(instance: FastifyInstance) {
   )
 
   app.post(
+    '/mazes/:id/play-sessions',
+    {
+      schema: {
+        tags: ['Mazes'],
+        security: [],
+        summary: 'Criar tentativa de jogo',
+        params: mazeIdParamSchema,
+        response: {
+          201: playSessionResponseSchema,
+          404: z.object({ message: z.string() }),
+        },
+      },
+    },
+    controller.createPlaySession,
+  )
+
+  app.post(
     '/mazes/:id/executions',
     {
       schema: {
@@ -68,8 +87,10 @@ export async function mazesRoutes(instance: FastifyInstance) {
         security: [],
         summary: 'Registrar conclusão de labirinto',
         params: mazeIdParamSchema,
+        body: incrementExecutionsBodySchema,
         response: {
           204: z.null().describe('Execução registrada'),
+          400: z.object({ message: z.string() }),
           404: z.object({ message: z.string() }),
         },
       },

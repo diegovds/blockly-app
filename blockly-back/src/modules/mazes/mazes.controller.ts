@@ -4,6 +4,7 @@ import { saveFile } from '../../utils/upload.js'
 import { AppError } from '../../utils/app-error.js'
 import {
   createMazeMultipartSchema,
+  incrementExecutionsBodySchema,
   updateMazeMultipartSchema,
 } from './mazes.schema.js'
 
@@ -68,6 +69,14 @@ export async function getById(
   return reply.send(maze)
 }
 
+export async function createPlaySession(
+  request: FastifyRequest<{ Params: { id: string } }>,
+  reply: FastifyReply,
+) {
+  const playSession = await service.createPlaySession(request.params.id)
+  return reply.status(201).send(playSession)
+}
+
 export async function create(request: FastifyRequest, reply: FastifyReply) {
   const { data, files } = await readMultipart(request)
 
@@ -114,10 +123,16 @@ export async function update(
 }
 
 export async function incrementExecutions(
-  request: FastifyRequest<{ Params: { id: string } }>,
+  request: FastifyRequest<{
+    Params: { id: string }
+    Body: { playToken: string }
+  }>,
   reply: FastifyReply,
 ) {
-  await service.incrementExecutions(request.params.id)
+  const parsed = incrementExecutionsBodySchema.safeParse(request.body)
+  if (!parsed.success) throw new AppError(400, 'Token de tentativa obrigatório')
+
+  await service.incrementExecutions(request.params.id, parsed.data.playToken)
   return reply.status(204).send()
 }
 
