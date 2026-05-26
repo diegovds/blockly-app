@@ -19,7 +19,7 @@ import {
 const SQ = 50
 const PEGMAN_FRAME_W = 49
 const PEGMAN_FRAME_H = 51
-const PEGMAN_NORMAL_FRAMES = [8, 4, 0, 12]
+const PEGMAN_NORMAL_FRAMES = [0, 4, 8, 12]
 const PEGMAN_IMPACT_FRAMES = [16, 17, 18, 19, 20]
 
 const SHAPES: Record<string, [number, number]> = {
@@ -552,65 +552,47 @@ export default function MazeGame({
         )
       }
 
-      // Direction indicator: small HUD chevron ahead of the character.
       const cx = px * SQ + SQ / 2
       const cy = py * SQ + SQ / 2
-      const dir = DIRS[pd]
-      const ax = cx + dir.dx * 22
-      const ay = cy + dir.dy * 22
 
       if (showScan) {
         const angle = ((pd - 1) * Math.PI) / 2
 
         ctx.save()
+        ctx.translate(cx, cy)
+        ctx.rotate(angle)
         ctx.lineCap = 'round'
-        ctx.shadowColor = 'rgba(45, 212, 191, 0.75)'
-        ctx.shadowBlur = 9
-        ;[20, 33, 46].forEach((radius, index) => {
+        ctx.lineJoin = 'round'
+
+        const beam = ctx.createLinearGradient(8, 0, SQ + 18, 0)
+        beam.addColorStop(0, 'rgba(153, 239, 86, 0.58)')
+        beam.addColorStop(0.48, 'rgba(112, 210, 73, 0.28)')
+        beam.addColorStop(1, 'rgba(112, 210, 73, 0)')
+
+        ctx.beginPath()
+        ctx.moveTo(8, -12)
+        ctx.lineTo(SQ + 18, -24)
+        ctx.lineTo(SQ + 18, 24)
+        ctx.lineTo(8, 12)
+        ctx.closePath()
+        ctx.fillStyle = beam
+        ctx.fill()
+
+        ctx.strokeStyle = 'rgba(190, 255, 107, 0.64)'
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+
+        ctx.shadowColor = 'rgba(153, 239, 86, 0.95)'
+        ctx.shadowBlur = 12
+        ;[18, 32, 46].forEach((x, index) => {
           ctx.beginPath()
-          ctx.arc(cx, cy, radius, angle - 0.38, angle + 0.38)
-          ctx.strokeStyle = `rgba(45, 212, 191, ${0.9 - index * 0.2})`
-          ctx.lineWidth = 3.2 - index * 0.45
+          ctx.arc(x, 0, 9 + index * 3.5, -0.78, 0.78)
+          ctx.strokeStyle = `rgba(211, 255, 126, ${1 - index * 0.2})`
+          ctx.lineWidth = 3.5 - index * 0.45
           ctx.stroke()
         })
         ctx.restore()
       }
-
-      ctx.save()
-      ctx.translate(ax, ay)
-      ctx.rotate((pd * Math.PI) / 2)
-
-      ctx.shadowColor = 'rgba(14, 22, 38, 0.4)'
-      ctx.shadowBlur = 8
-      ctx.beginPath()
-      ctx.arc(0, 0, 11, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
-      ctx.fill()
-
-      ctx.shadowBlur = 0
-      ctx.beginPath()
-      ctx.arc(0, 0, 9, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(14, 22, 38, 0.86)'
-      ctx.fill()
-
-      ctx.lineCap = 'round'
-      ctx.lineJoin = 'round'
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)'
-      ctx.lineWidth = 5
-      ctx.beginPath()
-      ctx.moveTo(-4.5, 2.5)
-      ctx.lineTo(0, -4.5)
-      ctx.lineTo(4.5, 2.5)
-      ctx.stroke()
-
-      ctx.strokeStyle = 'rgba(45, 212, 191, 0.98)'
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.moveTo(-4.5, 2.5)
-      ctx.lineTo(0, -4.5)
-      ctx.lineTo(4.5, 2.5)
-      ctx.stroke()
-      ctx.restore()
     },
     [W, H, finishPos],
   )
