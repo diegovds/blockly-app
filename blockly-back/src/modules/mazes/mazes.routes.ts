@@ -61,6 +61,23 @@ export async function mazesRoutes(instance: FastifyInstance) {
   )
 
   app.post(
+    '/mazes/:id/executions',
+    {
+      schema: {
+        tags: ['Mazes'],
+        security: [],
+        summary: 'Registrar conclusão de labirinto',
+        params: mazeIdParamSchema,
+        response: {
+          204: z.null().describe('Execução registrada'),
+          404: z.object({ message: z.string() }),
+        },
+      },
+    },
+    controller.incrementExecutions,
+  )
+
+  app.post(
     '/mazes',
     {
       onRequest: [authenticate],

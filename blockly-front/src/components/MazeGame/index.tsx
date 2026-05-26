@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -290,6 +291,7 @@ function drawGrid(
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface Props {
+  mazeId: string
   mazeName: string
   imageUrl: string
   levels: Level[]
@@ -300,6 +302,7 @@ interface Props {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function MazeGame({
+  mazeId,
   mazeName,
   imageUrl,
   levels,
@@ -314,6 +317,7 @@ export default function MazeGame({
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
   const [isMobile, setIsMobile] = useState(false)
+  const incrementExecutions = useIncrementExecutions()
 
   // DOM refs
   const bgRef = useRef<HTMLCanvasElement>(null)
@@ -332,6 +336,7 @@ export default function MazeGame({
   const pegman = useRef({ x: 0, y: 0, d: 1 })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const shapes = useRef<string[][]>([])
+  const completionReportedRef = useRef(false)
 
   const level = levels[levelIdx]
   const rows = level.length
@@ -934,6 +939,10 @@ export default function MazeGame({
 
   const handleNextLevel = useCallback(() => {
     if (levelIdx + 1 >= levels.length) {
+      if (!completionReportedRef.current) {
+        completionReportedRef.current = true
+        incrementExecutions.mutate({ id: mazeId })
+      }
       setStatus('complete')
       return
     }
@@ -943,7 +952,7 @@ export default function MazeGame({
     workspaceRef.current
       ?.getTopBlocks?.(false)
       ?.forEach((b: any) => b.dispose?.(false))
-  }, [levelIdx, levels.length])
+  }, [incrementExecutions, levelIdx, levels.length, mazeId])
 
   // ── Render ──────────────────────────────────────────────────────────────────
 

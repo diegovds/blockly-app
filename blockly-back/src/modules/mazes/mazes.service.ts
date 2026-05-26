@@ -141,6 +141,11 @@ export async function update(
   return withUrl(maze)
 }
 
+export async function incrementExecutions(id: string) {
+  const maze = await repository.incrementExecutions(id)
+  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+}
+
 export async function remove(id: string, userId: string) {
   const existing = await repository.findById(id)
   if (!existing) throw new AppError(404, 'Labirinto não encontrado')

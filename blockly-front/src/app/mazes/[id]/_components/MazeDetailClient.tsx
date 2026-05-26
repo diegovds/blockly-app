@@ -1,7 +1,6 @@
 'use client'
 
 import { Icon } from '@/components/ui/icon'
-import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 import type { GetMazesId200 } from '@/http/api'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
@@ -26,7 +25,6 @@ export default function MazeDetailClient({ maze }: Props) {
   const imgRef = useRef<HTMLImageElement>(null)
   const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
   const levelCount = Math.max(levels.length, 1)
-  const incrementExecutions = useIncrementExecutions()
 
   useEffect(() => {
     const img = imgRef.current
@@ -38,7 +36,6 @@ export default function MazeDetailClient({ maze }: Props) {
   }, [])
 
   const handlePlay = () => {
-    incrementExecutions.mutate({ id: maze.id, executions: maze.executions + 1 })
     router.push(`/play/${maze.id}`)
   }
 

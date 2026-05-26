@@ -420,6 +420,20 @@ export type DeleteMazesId404 = {
   message: string
 }
 
+/**
+ * Execução registrada
+ * @nullable
+ */
+export type PostMazesIdExecutions204 =
+  | (typeof PostMazesIdExecutions204)[keyof typeof PostMazesIdExecutions204]
+  | null
+
+export const PostMazesIdExecutions204 = {} as const
+
+export type PostMazesIdExecutions404 = {
+  message: string
+}
+
 export const getGetUrl = () => {
   return `/`
 }
@@ -655,4 +669,24 @@ export const deleteMazesId = async (
     ...options,
     method: 'DELETE',
   })
+}
+
+export const getPostMazesIdExecutionsUrl = (id: string) => {
+  return `/mazes/${id}/executions`
+}
+
+/**
+ * @summary Registrar conclusão de labirinto
+ */
+export const postMazesIdExecutions = async (
+  id: string,
+  options?: RequestInit,
+): Promise<PostMazesIdExecutions204> => {
+  return customFetch<PostMazesIdExecutions204>(
+    getPostMazesIdExecutionsUrl(id),
+    {
+      ...options,
+      method: 'POST',
+    },
+  )
 }

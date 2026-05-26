@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, not, or } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, not, or, sql } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { mazes } from '../../db/schema/index.js'
 
@@ -136,6 +136,19 @@ export async function update(
     .set({ ...data, updatedAt: new Date() })
     .where(and(eq(mazes.id, id), eq(mazes.userId, userId)))
     .returning()
+  return result[0] ?? null
+}
+
+export async function incrementExecutions(id: string) {
+  const result = await db
+    .update(mazes)
+    .set({
+      executions: sql`${mazes.executions} + 1`,
+      updatedAt: new Date(),
+    })
+    .where(eq(mazes.id, id))
+    .returning()
+
   return result[0] ?? null
 }
 

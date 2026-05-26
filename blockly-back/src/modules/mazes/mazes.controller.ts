@@ -113,6 +113,14 @@ export async function update(
   return reply.send(maze)
 }
 
+export async function incrementExecutions(
+  request: FastifyRequest<{ Params: { id: string } }>,
+  reply: FastifyReply,
+) {
+  await service.incrementExecutions(request.params.id)
+  return reply.status(204).send()
+}
+
 export async function remove(
   request: FastifyRequest<{ Params: { id: string } }>,
   reply: FastifyReply,

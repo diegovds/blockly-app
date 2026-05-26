@@ -27,6 +27,7 @@ export default async function PlayPage({ params }: Props) {
 
   return (
     <MazeGame
+      mazeId={maze.id}
       mazeName={maze.name}
       imageUrl={maze.imageUrl}
       levels={levels}
