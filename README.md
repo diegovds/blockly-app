@@ -67,6 +67,8 @@ NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
 3. Rode o front em `blockly-front`.
 4. Se mudar contratos da API, regenere o cliente do front com `npx orval`.
 
+As rotas de perfil (`GET /users`, `PATCH /users` e `DELETE /users`) exigem token JWT no header `Authorization`.
+
 ## Scripts úteis
 
 Back-end:

@@ -89,8 +89,8 @@ Depois disso, acesse:
 - `POST /users`: cria uma conta.
 - `POST /users/login`: autentica o usuário e retorna um token JWT.
 - `GET /users`: retorna o perfil do usuário autenticado.
-- `PATCH /users`: atualiza o perfil.
-- `DELETE /users`: remove a conta.
+- `PATCH /users`: atualiza o perfil. Requer autenticação.
+- `DELETE /users`: remove a conta. Requer autenticação.
 - `GET /mazes`: lista labirintos com paginação.
 - `GET /mazes/search`: busca labirintos por nome ou código.
 - `GET /mazes/:id`: busca um labirinto específico.
