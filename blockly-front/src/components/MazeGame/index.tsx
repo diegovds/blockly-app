@@ -19,6 +19,8 @@ import {
 const SQ = 50
 const PEGMAN_FRAME_W = 49
 const PEGMAN_FRAME_H = 51
+const PEGMAN_NORMAL_FRAMES = [8, 4, 0, 12]
+const PEGMAN_IMPACT_FRAMES = [16, 17, 18, 19, 20]
 
 const SHAPES: Record<string, [number, number]> = {
   10010: [4, 0],
@@ -436,7 +438,7 @@ export default function MazeGame({
     setImagesLoaded(false)
     Promise.all([
       loadImg('/tiles.png'),
-      loadImg('/pegman.png'),
+      loadImg('/game/maze/pegman.png'),
       loadImg('/marker.png'),
       loadImg(imageUrl).catch(() =>
         loadImg('/maze-default.svg').catch(() => null),
@@ -510,7 +512,13 @@ export default function MazeGame({
   }, [W, H, rows, cols, level])
 
   const drawFg = useCallback(
-    (px: number, py: number, pd: number, showScan = false) => {
+    (
+      px: number,
+      py: number,
+      pd: number,
+      showScan = false,
+      pegmanFrame = PEGMAN_NORMAL_FRAMES[pd] ?? 0,
+    ) => {
       const ctx = fgRef.current?.getContext('2d')
       const { pegman: pImg, marker } = imgs.current
       if (!ctx) return
@@ -529,11 +537,11 @@ export default function MazeGame({
           34,
         )
       }
-      // Draw pegman at position (original orientation, sprite handles its own facing)
+      // Draw pegman from the original Blockly Maze sprite sheet.
       if (pImg) {
         ctx.drawImage(
           pImg,
-          0,
+          pegmanFrame * PEGMAN_FRAME_W,
           0,
           PEGMAN_FRAME_W,
           PEGMAN_FRAME_H,
@@ -977,7 +985,17 @@ export default function MazeGame({
             drawFg(curX, curY, curD)
           } else if (entry.t === 'fail') {
             drawFg(curX, curY, curD, true)
-            const failTimer = setTimeout(() => setStatus('fail'), SCAN_DELAY)
+            PEGMAN_IMPACT_FRAMES.forEach((frame, frameIndex) => {
+              const impactTimer = setTimeout(
+                () => drawFg(curX, curY, curD, false, frame),
+                SCAN_DELAY + frameIndex * 90,
+              )
+              timers.current.push(impactTimer)
+            })
+            const failTimer = setTimeout(
+              () => setStatus('fail'),
+              SCAN_DELAY + PEGMAN_IMPACT_FRAMES.length * 90 + 120,
+            )
             timers.current.push(failTimer)
           } else if (entry.t === 'done') {
             setTimeout(() => setStatus('success'), 200)
@@ -1729,7 +1747,7 @@ export default function MazeGame({
                       style={{
                         width: 16,
                         height: 18,
-                        backgroundImage: 'url(/pegman.png)',
+                        backgroundImage: 'url(/game/maze/pegman.png)',
                         backgroundPosition: '0 0',
                         backgroundRepeat: 'no-repeat',
                         backgroundSize: 'auto 18px',
