@@ -7,7 +7,7 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const maze = await getMazesId(id).catch(() => null)
+  const maze = await getMazesId(id, { cache: 'no-store' }).catch(() => null)
   if (!maze) return { title: 'Jogo não encontrado' }
   return {
     title: `My BLOCKLY Maze | ${maze.name}`,
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MazePage({ params }: Props) {
   const { id } = await params
-  const maze = await getMazesId(id).catch(() => null)
+  const maze = await getMazesId(id, { cache: 'no-store' }).catch(() => null)
   if (!maze) notFound()
 
   return <MazeDetailClient maze={maze} />

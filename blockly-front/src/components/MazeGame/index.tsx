@@ -67,6 +67,26 @@ type RunContext = {
   pathAt: (x: number, y: number) => boolean
 }
 
+type PlaySession = {
+  playToken: string
+  expiresAt: string
+}
+
+const playSessionRequests = new Map<string, Promise<PlaySession>>()
+
+function getPlaySession(mazeId: string) {
+  const existingRequest = playSessionRequests.get(mazeId)
+  if (existingRequest) return existingRequest
+
+  const request = postMazesIdPlaySessions(mazeId).catch((error) => {
+    playSessionRequests.delete(mazeId)
+    throw error
+  })
+
+  playSessionRequests.set(mazeId, request)
+  return request
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function getWorkspaceCode(workspace: any, generator: any) {
@@ -354,7 +374,7 @@ export default function MazeGame({
   useEffect(() => {
     let ignore = false
 
-    postMazesIdPlaySessions(mazeId)
+    getPlaySession(mazeId)
       .then((session) => {
         if (!ignore) setPlayToken(session.playToken)
       })
@@ -967,7 +987,19 @@ export default function MazeGame({
     if (levelIdx + 1 >= levels.length) {
       if (!completionReportedRef.current) {
         completionReportedRef.current = true
-        incrementExecutions.mutate({ id: mazeId, playToken })
+        incrementExecutions.mutate(
+          { id: mazeId, playToken },
+          {
+            onSuccess: () => {
+              playSessionRequests.delete(mazeId)
+            },
+            onError: () => {
+              playSessionRequests.delete(mazeId)
+              completionReportedRef.current = false
+              toast.error('Não foi possível registrar a conclusão.')
+            },
+          },
+        )
       }
       setStatus('complete')
       return
@@ -1015,6 +1047,7 @@ export default function MazeGame({
           </p>
           <Link
             href={backUrl}
+            prefetch={false}
             className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2"
           >
             ← Voltar
@@ -1046,6 +1079,7 @@ export default function MazeGame({
         >
           <Link
             href={backUrl}
+            prefetch={false}
             className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[11px] text-white/40 transition hover:bg-white/[0.06] hover:text-white/80"
           >
             <FiArrowLeft className="h-3.5 w-3.5" /> voltar
@@ -1587,6 +1621,7 @@ export default function MazeGame({
                     </p>
                     <Link
                       href={backUrl}
+                      prefetch={false}
                       style={{
                         display: 'block',
                         width: '100%',
