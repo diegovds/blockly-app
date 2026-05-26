@@ -1,62 +1,88 @@
-# [Plataforma My Blockly Maze](https://myblocklymaze-v2.vercel.app/)
+# Front-end do My Blockly Maze
 
-## Sobre o projeto
+Interface web da plataforma My Blockly Maze, construída com Next.js, React, TypeScript e Tailwind CSS. O usuário pode criar conta, fazer login, montar labirintos com Blockly, publicar desafios, buscar labirintos e jogar pelo navegador.
 
-Neste projeto foi desenvolvida a segunda versão da plataforma My BLOCKLY Maze. A nova versão serviu como forma de estudo da utilização do Framework Next.js para implementação do Front-end e Back-end de uma aplicação web.
+O front consome a API do projeto em `blockly-back`. Com a configuração local padrão, ele espera o back-end em `http://localhost:3333`.
 
-Foram abordados os conceitos de Server-Side Rendering (SSR), Static-Site Generation (SSG), Image Optimization, Font Optimization, Next Auth, Search Engine Optimization (SEO), entre outros.
+## Stack
 
-Para informações mais detalhadas sobre a plataforma My BLOCKLY Maze acesse o repositório da primeira versão clicando [AQUI](https://github.com/diegovds/maze-game-generator#readme).
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Blockly
+- React Hook Form
+- Zod
+- TanStack React Query
+- Orval
+- Radix UI
+- Lucide React
 
-## Linguagens, dependências e bibliotecas usadas 📚
+## Antes de começar
 
-- [TypeScript](https://www.typescriptlang.org/)
-- [JavaScript](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript)
-- [Next.js](https://nextjs.org/)
-- [Next Auth](https://next-auth.js.org/)
-- [Next Seo](https://github.com/garmeeh/next-seo#readme)
-- [Next Connect](https://github.com/hoangvvo/next-connect#readme)
-- [React.js](https://react.dev/)
-- [React countup](https://github.com/glennreyes/react-countup)
-- [React device detect](https://github.com/duskload/react-device-detect)
-- [React ga4](https://github.com/codler/react-ga4)
-- [React hook form](https://react-hook-form.com/)
-- [React icons](https://react-icons.github.io/react-icons/)
-- [Teact hot toast](https://github.com/timolins/react-hot-toast#readme)
-- [React wrap balancer](https://react-wrap-balancer.vercel.app/)
-- [Firebase](https://firebase.google.com/)
-- [Prisma](https://www.prisma.io/)
-- [Prisma Client](https://www.prisma.io/docs/concepts/components/prisma-client)
-- [Bcrypt](https://github.com/kelektiv/node.bcrypt.js#readme)
-- [Multer](https://github.com/expressjs/multer#readme)
-- [Uuid](https://github.com/uuidjs/uuid#readme)
-- [Validator](https://github.com/validatorjs/validator.js)
-- [Axios](https://axios-http.com/)
-- [Copy to clipboard](https://github.com/sudodoki/copy-to-clipboard#readme)
-- [Dayjs](https://day.js.org/)
-- [Framer motion](https://www.framer.com/motion/)
-- [AutoAnimate](https://github.com/formkit/auto-animate#readme)
-- [Styled components](https://styled-components.com/)
-- [Usehooks-ts](https://usehooks-ts.com/)
+Crie um arquivo `.env.local` na raiz de `blockly-front`:
 
-## Iniciando ▶️
-
-- No terminal, clone o projeto:
-
-```
-git clone https://github.com/diegovds/my-blockly-maze.git
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
 ```
 
-- Agora instale as dependências usando:
+Antes de iniciar o front, deixe a API rodando. Veja as instruções em [`../blockly-back`](../blockly-back).
 
-```
+## Rodando localmente
+
+Instale as dependências:
+
+```bash
 npm install
 ```
 
-- Em seguida, inicie o projeto usando:
+Inicie o servidor de desenvolvimento:
 
-```
+```bash
 npm run dev
 ```
 
-- Após a compilação, a página será aberta em seu navegador, caso contrário, basta acessar [localhost:3000](http://localhost:3000/)
+Acesse `http://localhost:3000`.
+
+## Cliente da API
+
+O arquivo `src/http/api.ts` é gerado pelo Orval a partir da documentação OpenAPI do back-end. Para regenerar esse cliente, a API precisa estar rodando e expondo `http://localhost:3333/docs/json`.
+
+```bash
+npx orval
+```
+
+## Scripts
+
+- `npm run dev`: inicia o Next.js em desenvolvimento.
+- `npm run build`: gera a build de produção.
+- `npm run start`: roda a build de produção.
+- `npm run lint`: roda o ESLint.
+- `npm run lint:fix`: corrige problemas simples de lint.
+
+## Páginas principais
+
+- `/`: listagem e busca inicial de labirintos.
+- `/search`: resultados de busca.
+- `/login`: entrada do usuário.
+- `/register`: criação de conta.
+- `/dashboard`: labirintos do usuário autenticado.
+- `/mazes/create`: criação de labirinto com o editor Blockly.
+- `/mazes/[id]`: detalhes de um labirinto.
+- `/play/[id]`: execução do labirinto.
+- `/about`: informações sobre a plataforma.
+
+## Estrutura
+
+```text
+src/
+  app/                   # Rotas do App Router
+  components/            # Componentes compartilhados e editor/jogo
+  actions/               # Ações de autenticação e sessão
+  http/                  # Cliente gerado da API
+  lib/                   # Helpers, fetch customizado e utilidades
+```
+
+## Back-end
+
+O back-end fica em [`../blockly-back`](../blockly-back).
