@@ -510,7 +510,7 @@ export default function MazeGame({
   }, [W, H, rows, cols, level])
 
   const drawFg = useCallback(
-    (px: number, py: number, pd: number) => {
+    (px: number, py: number, pd: number, showScan = false) => {
       const ctx = fgRef.current?.getContext('2d')
       const { pegman: pImg, marker } = imgs.current
       if (!ctx) return
@@ -550,6 +550,23 @@ export default function MazeGame({
       const dir = DIRS[pd]
       const ax = cx + dir.dx * 22
       const ay = cy + dir.dy * 22
+
+      if (showScan) {
+        const angle = ((pd - 1) * Math.PI) / 2
+
+        ctx.save()
+        ctx.lineCap = 'round'
+        ctx.shadowColor = 'rgba(45, 212, 191, 0.75)'
+        ctx.shadowBlur = 9
+        ;[20, 33, 46].forEach((radius, index) => {
+          ctx.beginPath()
+          ctx.arc(cx, cy, radius, angle - 0.38, angle + 0.38)
+          ctx.strokeStyle = `rgba(45, 212, 191, ${0.9 - index * 0.2})`
+          ctx.lineWidth = 3.2 - index * 0.45
+          ctx.stroke()
+        })
+        ctx.restore()
+      }
 
       ctx.save()
       ctx.translate(ax, ay)
@@ -937,7 +954,8 @@ export default function MazeGame({
         ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
         : log
 
-    const DELAY = 220
+    const DELAY = 420
+    const SCAN_DELAY = 190
     let curX = startPos.x,
       curY = startPos.y,
       curD = startDir
@@ -946,15 +964,21 @@ export default function MazeGame({
       timers.current.push(
         setTimeout(() => {
           if (entry.t === 'move') {
-            curX = entry.x
-            curY = entry.y
-            curD = entry.d
-            drawFg(curX, curY, curD)
+            drawFg(curX, curY, curD, true)
+            const moveTimer = setTimeout(() => {
+              curX = entry.x
+              curY = entry.y
+              curD = entry.d
+              drawFg(curX, curY, curD)
+            }, SCAN_DELAY)
+            timers.current.push(moveTimer)
           } else if (entry.t === 'turn') {
             curD = entry.d
             drawFg(curX, curY, curD)
           } else if (entry.t === 'fail') {
-            setTimeout(() => setStatus('fail'), 200)
+            drawFg(curX, curY, curD, true)
+            const failTimer = setTimeout(() => setStatus('fail'), SCAN_DELAY)
+            timers.current.push(failTimer)
           } else if (entry.t === 'done') {
             setTimeout(() => setStatus('success'), 200)
           }
