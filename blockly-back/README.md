@@ -27,6 +27,7 @@ PORT=3333
 DATABASE_URL=postgresql://docker:docker@localhost:5432/blockly
 JWT_SECRET_KEY=sua_chave_jwt
 BASE_URL=http://localhost:3333
+CORS_ORIGINS=http://localhost:3000,https://seu-front.vercel.app
 STORAGE_DRIVER=local
 
 # Use apenas se STORAGE_DRIVER=cloudinary

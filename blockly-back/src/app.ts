@@ -37,7 +37,14 @@ app.setErrorHandler((error, _request, reply) => {
 })
 
 app.register(fastifyCors, {
-  origin: true,
+  origin(origin, callback) {
+    if (!origin || env.CORS_ORIGINS.includes(origin)) {
+      callback(null, true)
+      return
+    }
+
+    callback(new Error('Not allowed by CORS'), false)
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 })

@@ -6,6 +6,15 @@ const envSchema = z
     DATABASE_URL: z.string(),
     JWT_SECRET_KEY: z.string(),
     BASE_URL: z.string(),
+    CORS_ORIGINS: z
+      .string()
+      .default('http://localhost:3000')
+      .transform((origins) =>
+        origins
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      ),
     STORAGE_DRIVER: z.enum(['local', 'cloudinary']).default('local'),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
