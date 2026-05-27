@@ -19,6 +19,9 @@ import {
 const SQ = 50
 const PEGMAN_FRAME_W = 49
 const PEGMAN_FRAME_H = 51
+const PEGMAN_SCALE = 1.18
+const PEGMAN_OFFSET_X = 0
+const PEGMAN_OFFSET_Y = -9
 const PEGMAN_NORMAL_FRAMES = [0, 4, 8, 12]
 const PEGMAN_IMPACT_FRAMES = [16, 17, 18, 19, 20]
 
@@ -539,16 +542,18 @@ export default function MazeGame({
       }
       // Draw pegman from the original Blockly Maze sprite sheet.
       if (pImg) {
+        const pegmanW = PEGMAN_FRAME_W * PEGMAN_SCALE
+        const pegmanH = PEGMAN_FRAME_H * PEGMAN_SCALE
         ctx.drawImage(
           pImg,
           pegmanFrame * PEGMAN_FRAME_W,
           0,
           PEGMAN_FRAME_W,
           PEGMAN_FRAME_H,
-          px * SQ + 1,
-          py * SQ - 7,
-          PEGMAN_FRAME_W,
-          PEGMAN_FRAME_H,
+          px * SQ + SQ / 2 - pegmanW / 2 + PEGMAN_OFFSET_X,
+          py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y,
+          pegmanW,
+          pegmanH,
         )
       }
 
