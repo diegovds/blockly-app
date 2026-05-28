@@ -98,6 +98,7 @@ Depois disso, acesse:
 - `POST /mazes`: cria um labirinto. Requer autenticação.
 - `PATCH /mazes/:id`: atualiza um labirinto. Requer autenticação.
 - `DELETE /mazes/:id`: remove um labirinto. Requer autenticação.
+- `POST /mazes/:id/play-sessions`: gera um token de sessão de jogo para o labirinto.
 
 ## Estrutura
 
