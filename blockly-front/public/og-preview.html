@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <title>OG Image Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -12,7 +15,7 @@
       align-items: center;
       gap: 16px;
       padding: 24px;
-      font-family: sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
     }
     p { color: #888; font-size: 13px; }
     button {
@@ -23,6 +26,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 13px;
+      font-family: 'Inter', system-ui, sans-serif;
     }
     button:hover { background: #4fa562; }
   </style>
@@ -64,7 +68,7 @@
       ];
       ctx.globalAlpha = 0.5;
       const bx = 80, by = 180, bh = 28, gap = 8;
-      ctx.font = '12px monospace';
+      ctx.font = "500 12px 'JetBrains Mono', monospace";
       blocks.forEach((b, i) => {
         const x = bx + b.indent;
         const y = by + i * (bh + gap);
@@ -96,19 +100,19 @@
 
       // Title
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = 'bold 52px Georgia, serif';
+      ctx.font = "700 52px 'Outfit', system-ui, sans-serif";
       ctx.textAlign = 'center';
       ctx.letterSpacing = '-1px';
       ctx.fillText('My BLOCKLY Maze', W / 2, H / 2 - 8);
 
       // Tagline
       ctx.fillStyle = 'rgba(255,255,255,0.28)';
-      ctx.font = '13px monospace';
+      ctx.font = "500 13px 'JetBrains Mono', monospace";
       ctx.fillText('CRIE · PROGRAME · COMPARTILHE', W / 2, H / 2 + 28);
 
       // Bottom badge
       const bLabel = 'blockly.maze';
-      ctx.font = '10px monospace';
+      ctx.font = "400 10px 'JetBrains Mono', monospace";
       const bw2 = ctx.measureText(bLabel).width + 36, bh2 = 26;
       const bx2 = W / 2 - bw2 / 2, by2 = H - 80 - bh2 / 2;
       ctx.fillStyle = '#3d8b4e22';
@@ -143,7 +147,7 @@
       link.click();
     }
 
-    draw();
+    document.fonts.ready.then(draw);
   </script>
 </body>
 </html>
