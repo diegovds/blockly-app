@@ -147,18 +147,17 @@ async function main() {
     { name: '04-register',  label: 'Cadastro',  role: 'public', path: '/register',              auth: false },
     { name: '05-search',    label: 'Busca',     role: 'public', path: '/search?q=Primeira',     auth: false },
     { name: '06-maze',      label: 'Labirinto', role: 'public', path: `/mazes/${mazeId}`,       auth: false },
-    { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false },
+    { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false, skipMobile: true },
     // Usuário autenticado
     { name: '08-dashboard', label: 'Dashboard', role: 'user',   path: '/dashboard',             auth: true  },
-    { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true  },
+    { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true,  skipMobile: true },
   ]
 
   // Grupos mobile: máx 3 telas por composição
   const MOBILE_GROUPS = [
     { name: '01-onboarding', role: 'public', screens: ['01-home', '03-login', '04-register'] },
     { name: '02-explorar',   role: 'public', screens: ['02-about', '05-search', '06-maze'] },
-    { name: '03-jogo',       role: 'public', screens: ['07-play'] },
-    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard', '09-create'] },
+    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard'] },
   ]
 
   // 3. Playwright
@@ -173,6 +172,7 @@ async function main() {
       ['desktop', { w: 1440, h: 900,  mobile: false }],
       ['mobile',  { w: 390,  h: 844,  mobile: true  }],
     ]) {
+      if (mode === 'mobile' && route.skipMobile) continue
       const ctx = await browser.newContext({
         viewport:          { width: vp.w, height: vp.h },
         isMobile:          vp.mobile,
