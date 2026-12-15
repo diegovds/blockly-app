@@ -660,17 +660,15 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 ref={bgCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="absolute inset-0 h-full w-full"
-                style={{ imageRendering: 'pixelated' }}
+                className="absolute inset-0 h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
               />
               <canvas
                 ref={mainCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="absolute inset-0 block h-full w-full cursor-crosshair"
+                className="absolute inset-0 block h-full w-full cursor-crosshair [image-rendering:auto] lg:[image-rendering:pixelated]"
                 // manipulation: sem atraso de toque duplo, rolagem continua
                 style={{
-                  imageRendering: 'pixelated',
                   touchAction: 'manipulation',
                 }}
               />

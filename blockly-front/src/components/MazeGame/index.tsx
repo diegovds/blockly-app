@@ -1333,15 +1333,13 @@ export default function MazeGame({
                   ref={bgRef}
                   width={W}
                   height={H}
-                  className="absolute inset-0 block h-full w-full"
-                  style={{ imageRendering: 'pixelated' }}
+                  className="absolute inset-0 block h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
                 />
                 <canvas
                   ref={fgRef}
                   width={W}
                   height={H}
-                  className="absolute inset-0 block h-full w-full"
-                  style={{ imageRendering: 'pixelated' }}
+                  className="absolute inset-0 block h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
                 />
               </div>
 
