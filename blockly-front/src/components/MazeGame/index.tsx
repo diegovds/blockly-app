@@ -14,6 +14,7 @@ import {
   FiRotateCcw,
   FiXCircle,
 } from 'react-icons/fi'
+import { NO_IMAGE_BACKGROUND } from '@/utils/level-preview'
 import HowToPlayModal from './HowToPlayModal'
 import {
   MAX_ANIMATION_LOG,
@@ -445,9 +446,8 @@ export default function MazeGame({
       loadImg('/tiles.png'),
       loadImg('/game/maze/pegman.png'),
       loadImg('/marker.png'),
-      loadImg(imageUrl).catch(() =>
-        loadImg('/maze-default.svg').catch(() => null),
-      ),
+      // Sem imagem (labirintos do seed) ou com erro: drawBg usa o fundo liso
+      imageUrl ? loadImg(imageUrl).catch(() => null) : Promise.resolve(null),
     ]).then(([t, p, m, b]) => {
       imgs.current = { tiles: t, pegman: p, marker: m, bg: b }
       setImagesLoaded(true)
@@ -465,28 +465,9 @@ export default function MazeGame({
       // Background image loaded — draw normally
       ctx.drawImage(bg, 0, 0, W, H)
     } else {
-      // Default background: sandy base + subtle checker pattern
-      ctx.fillStyle = 'hsl(42,28%,88%)'
+      // Sem imagem: fundo liso, o mesmo do preview dos cards. A grade vem abaixo
+      ctx.fillStyle = NO_IMAGE_BACKGROUND
       ctx.fillRect(0, 0, W, H)
-
-      const cell = SQ
-      for (let cy = 0; cy < rows; cy++) {
-        for (let cx2 = 0; cx2 < cols; cx2++) {
-          if ((cx2 + cy) % 2 === 0) {
-            ctx.fillStyle = 'rgba(14,22,38,0.04)'
-            ctx.fillRect(cx2 * cell, cy * cell, cell, cell)
-          }
-        }
-      }
-
-      // Subtle "no image" label in center
-      ctx.save()
-      ctx.font = '500 12px var(--font-mono, monospace)'
-      ctx.fillStyle = 'rgba(14,22,38,0.22)'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText('sem imagem de fundo', W / 2, H / 2)
-      ctx.restore()
     }
 
     // Draw only non-empty tiles (0 = wall/empty → let background image show through)

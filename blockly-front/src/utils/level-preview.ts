@@ -9,6 +9,9 @@ import {
 
 export type Level = number[][]
 
+/** Fundo de labirintos sem imagem, no preview e no jogo */
+export const NO_IMAGE_BACKGROUND = 'hsl(219, 46%, 10%)'
+
 /** Os níveis chegam da API como `unknown`: array ou string JSON */
 export function parseLevels(levels: unknown): Level[] {
   const value =
@@ -73,7 +76,7 @@ async function draw(level: Level) {
   canvas.height = height
   const ctx = canvas.getContext('2d')!
 
-  ctx.fillStyle = 'hsl(219, 46%, 10%)'
+  ctx.fillStyle = NO_IMAGE_BACKGROUND
   ctx.fillRect(0, 0, width, height)
 
   ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
