@@ -1,26 +1,23 @@
 # Back-end do My Blockly Maze
 
-API da plataforma My Blockly Maze, feita com Fastify, TypeScript, Drizzle ORM e PostgreSQL. Ela cuida de cadastro, login, autenticação por JWT, CRUD de labirintos, upload de imagens e documentação OpenAPI.
+API da plataforma My Blockly Maze, feita com Fastify, TypeScript, Drizzle ORM e PostgreSQL. Cuida de contas, login com JWT, labirintos, upload de imagens e da contagem de partidas concluídas.
 
-Por padrão, a API roda em `http://localhost:3333`. A documentação fica em `http://localhost:3333/docs`.
+Por padrão, a API roda em `http://localhost:3333`, com a documentação em `http://localhost:3333/docs`.
 
 ## Stack
 
-- Node.js
-- TypeScript
-- Fastify
-- Drizzle ORM
-- PostgreSQL
+- Node.js e TypeScript
+- Fastify, com Swagger/OpenAPI
+- Drizzle ORM e PostgreSQL
 - Zod
 - JWT
-- Cloudinary ou armazenamento local para imagens
-- Swagger/OpenAPI
+- Cloudinary ou disco local para as imagens
 
 ## Antes de começar
 
-Você precisa ter Node.js, npm e Docker instalados. O Docker é usado para subir o PostgreSQL local definido em `docker-compose.yml`.
+Você precisa de Node.js, npm e Docker. O Docker sobe o PostgreSQL definido em `docker-compose.yml`.
 
-Crie um arquivo `.env` na raiz de `blockly-back` com estas variáveis:
+Crie um arquivo `.env` na raiz de `blockly-back`:
 
 ```env
 PORT=3333
@@ -36,83 +33,81 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 ```
 
-`STORAGE_DRIVER` aceita `local` ou `cloudinary`. Em modo local, as imagens ficam disponíveis pela rota `/uploads`.
+`STORAGE_DRIVER` aceita `local` ou `cloudinary`. No modo local, as imagens são servidas pela rota `/uploads`.
 
 ## Rodando localmente
 
-Instale as dependências:
-
 ```bash
 npm install
-```
-
-Suba o banco:
-
-```bash
-docker compose up -d
-```
-
-Rode as migrações:
-
-```bash
-npx drizzle-kit generate
-npx drizzle-kit migrate
-npx drizzle-kit push
-```
-
-Se quiser popular o banco com dados iniciais:
-
-```bash
-npm run seed
-```
-
-Inicie a API:
-
-```bash
+docker compose up -d   # sobe o banco
+npm run migrate        # aplica as migrações de src/db/migrations
 npm run dev
 ```
 
-Depois disso, acesse:
+Para popular o banco com dados de exemplo, rode `npm run seed`.
 
-- API: `http://localhost:3333`
-- Docs: `http://localhost:3333/docs`
+Se você mudar o schema em `src/db/schema`, gere uma migração nova com `npx drizzle-kit generate` e aplique com `npm run migrate`.
 
 ## Scripts
 
-- `npm run dev`: inicia o servidor em modo desenvolvimento.
-- `npm run migrate`: aplica as migrações do Drizzle.
-- `npm run seed`: cria dados iniciais.
+- `npm run dev`: inicia a API em modo desenvolvimento, recarregando a cada mudança.
+- `npm run migrate`: aplica as migrações pendentes.
+- `npm run seed`: cria dados de exemplo.
 - `npm run lint`: roda o ESLint.
-- `npm run lint:fix`: corrige problemas simples de lint.
+- `npm run lint:fix`: corrige o que o ESLint consegue resolver sozinho.
 
-## Rotas principais
+## Rotas
+
+Contas:
 
 - `POST /users`: cria uma conta.
-- `POST /users/login`: autentica o usuário e retorna um token JWT.
-- `GET /users`: retorna o perfil do usuário autenticado.
-- `PATCH /users`: atualiza o perfil. Requer autenticação.
-- `DELETE /users`: remove a conta. Requer autenticação.
-- `GET /mazes`: lista labirintos com paginação.
-- `GET /mazes/search`: busca labirintos por nome ou código.
-- `GET /mazes/:id`: busca um labirinto específico.
-- `POST /mazes`: cria um labirinto. Requer autenticação.
-- `PATCH /mazes/:id`: atualiza um labirinto. Requer autenticação.
-- `DELETE /mazes/:id`: remove um labirinto. Requer autenticação.
-- `POST /mazes/:id/play-sessions`: gera um token de sessão de jogo para o labirinto.
+- `POST /users/login`: autentica e devolve um token JWT.
+- `GET /users`, `PATCH /users` e `DELETE /users`: perfil do usuário logado. Exigem o token no header `Authorization`.
+
+Labirintos:
+
+- `GET /mazes`: lista paginada.
+- `GET /mazes/search`: busca por nome ou código.
+- `GET /mazes/:id`: um labirinto.
+- `POST /mazes`: cria um labirinto. Exige token.
+- `PATCH /mazes/:id`: edita um labirinto. Exige token.
+- `DELETE /mazes/:id`: remove um labirinto. Exige token.
+
+Partidas:
+
+- `POST /mazes/:id/play-sessions`: abre uma partida e devolve um `playToken`.
+- `POST /mazes/:id/executions`: registra que a partida chegou ao fim. Recebe o `playToken` no corpo. Cada token vale uma vez e expira.
+
+O front não registra a conclusão quando o jogador usa a solução automática em algum nível.
+
+## Validação dos níveis
+
+Criar e editar labirintos passa pela mesma validação, em `src/modules/mazes/mazes.schema.ts`. Cada nível é uma grade de 12 linhas por 14 colunas, e cada célula vale `0` (parede), `1` (caminho), `2` (início) ou `3` (fim).
+
+Um nível só é aceito se tiver pelo menos um caminho, exatamente um início e exatamente um fim. E precisa dar para concluí-lo no jogo:
+
+- o caminho tem que ligar o início ao fim;
+- o menor trajeto possível tem que caber em 149 passos, contando cada "mover" e cada "virar".
+
+O limite vem da animação do jogo, que mostra no máximo 150 entradas de log, sendo a última a de chegada. Nenhum programa faz o personagem andar menos que o menor trajeto, com ou sem blocos de repetição. Então, se esse trajeto passa de 149, o nível é impossível. O cálculo fica em `src/utils/maze-solver.ts` e é uma cópia das regras de `blockly-front/src/utils/maze-solver.ts`. Mudou uma, mude a outra.
+
+Quando a validação falha, a API responde `400` com uma mensagem que o front mostra para o usuário, como `Nível 3: o caminho não liga o início ao fim.` Erros de formato, que o front nunca gera, voltam como `Dados do labirinto inválidos.`
 
 ## Estrutura
 
 ```text
 src/
-  app.ts                 # Configuração do Fastify, plugins e Swagger
+  app.ts                 # Fastify, plugins e Swagger
   server.ts              # Entrada do servidor
-  config/                # Leitura e validação de variáveis de ambiente
+  config/                # Variáveis de ambiente, validadas com Zod
   db/                    # Cliente, schema e migrações
   middlewares/           # Autenticação
-  modules/               # Users e mazes
+  modules/               # users e mazes (rotas, controller, service, repository, schema)
   routes/                # Registro das rotas
   scripts/               # Migração e seed
-  utils/                 # Upload e erros da aplicação
+  utils/                 # Upload, erros e validação dos níveis
+api/
+  serverless.ts          # Adaptador para a Vercel
 ```
 
 ## Front-end

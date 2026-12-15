@@ -1,29 +1,27 @@
 # My Blockly Maze
 
-Monorepo da plataforma My Blockly Maze. O projeto tem um back-end em Fastify e um front-end em Next.js para criar, publicar, buscar e jogar labirintos feitos com Blockly.
+Plataforma para criar e jogar labirintos programados com blocos. Quem cria desenha os níveis numa grade e publica o labirinto. Quem joga monta um programa com blocos do Blockly para levar o personagem do início ao fim.
 
-## Projetos
+O repositório tem dois projetos:
 
-- [`blockly-back`](./blockly-back): API com Fastify, Drizzle ORM, PostgreSQL, autenticação JWT, upload de imagens e documentação OpenAPI.
-- [`blockly-front`](./blockly-front): aplicação web com Next.js, React, Tailwind CSS, Blockly e cliente de API gerado pelo Orval.
+- [`blockly-back`](./blockly-back): API em Fastify com Drizzle ORM, PostgreSQL, login por JWT, upload de imagens e documentação OpenAPI.
+- [`blockly-front`](./blockly-front): aplicação em Next.js com React, Tailwind CSS e Blockly. O cliente da API é gerado pelo Orval.
 
 ## Rodando o projeto completo
 
-Abra dois terminais: um para o back-end e outro para o front-end.
+Você vai precisar de Node.js, npm e Docker. Use dois terminais.
 
-No back-end:
+No primeiro, suba o banco e a API:
 
 ```bash
 cd blockly-back
 npm install
 docker compose up -d
-npx drizzle-kit generate
-npx drizzle-kit migrate
-npx drizzle-kit push
+npm run migrate
 npm run dev
 ```
 
-No front-end:
+No segundo, o front:
 
 ```bash
 cd blockly-front
@@ -31,11 +29,9 @@ npm install
 npm run dev
 ```
 
-Com a configuração padrão:
+Com a configuração padrão, o front abre em `http://localhost:3000`, a API responde em `http://localhost:3333` e a documentação das rotas fica em `http://localhost:3333/docs`.
 
-- Front-end: `http://localhost:3000`
-- Back-end: `http://localhost:3333`
-- Documentação da API: `http://localhost:3333/docs`
+Para ter labirintos de exemplo no banco, rode `npm run seed` em `blockly-back`.
 
 ## Variáveis de ambiente
 
@@ -61,35 +57,27 @@ Front-end (`blockly-front/.env.local`):
 NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
 ```
 
-## Fluxo de desenvolvimento
+## No dia a dia
 
-1. Suba o banco e a API em `blockly-back`.
-2. Abra a documentação em `/docs` se quiser testar as rotas diretamente.
-3. Rode o front em `blockly-front`.
-4. Se mudar contratos da API, regenere o cliente do front com `npx orval`.
+Mudou o schema do banco? Gere a migração com `npx drizzle-kit generate` em `blockly-back` e aplique com `npm run migrate`.
 
-As rotas de perfil (`GET /users`, `PATCH /users` e `DELETE /users`) exigem token JWT no header `Authorization`.
+Mudou rotas, parâmetros ou respostas da API? Com a API rodando, regenere o cliente do front com `npx orval` em `blockly-front`. Mudanças só em mensagens de erro ou em regras de validação não exigem isso.
 
-## Scripts úteis
+As regras que dizem se um nível pode ser concluído existem nos dois projetos: em `blockly-front/src/utils/maze-solver.ts` e em `blockly-back/src/utils/maze-solver.ts`. Se mudar uma, mude a outra. Os detalhes estão no [README do back-end](./blockly-back#validação-dos-níveis).
 
-Back-end:
+## Scripts
 
-- `npm run dev`
-- `npm run migrate`
-- `npm run seed`
-- `npm run lint`
+Back-end: `npm run dev`, `npm run migrate`, `npm run seed`, `npm run lint`.
 
-Front-end:
+Front-end: `npm run dev`, `npm run build`, `npm run lint`, `npx orval`.
 
-- `npm run dev`
-- `npm run build`
-- `npm run lint`
-- `npx orval`
-
-## Estrutura geral
+## Estrutura
 
 ```text
 blockly-app/
   blockly-back/          # API
   blockly-front/         # Interface web
+  scripts/               # Captura de screenshots para portfólio (Playwright)
 ```
+
+O script de `scripts/` precisa do back-end, com o seed aplicado, e do front rodando. As instruções de uso estão no topo de `scripts/take-screenshots.js`.

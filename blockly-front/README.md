@@ -1,56 +1,43 @@
 # Front-end do My Blockly Maze
 
-Interface web da plataforma My Blockly Maze, construída com Next.js, React, TypeScript e Tailwind CSS. O usuário pode criar conta, fazer login, montar labirintos com Blockly, publicar desafios, buscar labirintos e jogar pelo navegador.
+Interface web da plataforma My Blockly Maze, feita com Next.js 16, React, TypeScript e Tailwind CSS. Pelo navegador, o usuário cria conta, desenha labirintos, publica, busca os de outras pessoas e joga.
 
-O front consome a API do projeto em `blockly-back`. Com a configuração local padrão, ele espera o back-end em `http://localhost:3333`.
+O front consome a API de `blockly-back`. Na configuração local, espera a API em `http://localhost:3333`.
 
 ## Stack
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Blockly
-- React Hook Form
-- Zod
-- TanStack React Query
-- Orval
-- Radix UI
-- Lucide React
+- Next.js 16 (App Router), React e TypeScript
+- Tailwind CSS, Radix UI e ícones do Lucide e do React Icons
+- Blockly, no editor de blocos do jogo
+- TanStack Query para dados da API, com o cliente gerado pelo Orval
+- React Hook Form e Zod nos formulários
 
-## Antes de começar
+## Rodando localmente
 
-Crie um arquivo `.env.local` na raiz de `blockly-front`:
+Crie um `.env.local` na raiz de `blockly-front`:
 
 ```env
 NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
 ```
 
-Antes de iniciar o front, deixe a API rodando. Veja as instruções em [`../blockly-back`](../blockly-back).
-
-## Rodando localmente
-
-Instale as dependências:
+Deixe a API rodando (veja [`../blockly-back`](../blockly-back)) e então:
 
 ```bash
 npm install
-```
-
-Inicie o servidor de desenvolvimento:
-
-```bash
 npm run dev
 ```
 
-Acesse `http://localhost:3000`.
+O front abre em `http://localhost:3000`. O editor pede uma tela de pelo menos 1115px de largura, e o jogo, 1024px. Em telas menores, aparece um aviso no lugar do editor.
 
 ## Cliente da API
 
-O arquivo `src/http/api.ts` é gerado pelo Orval a partir da documentação OpenAPI do back-end. Para regenerar esse cliente, a API precisa estar rodando e expondo `http://localhost:3333/docs/json`.
+`src/http/api.ts` é gerado pelo Orval a partir do OpenAPI do back-end. Não edite esse arquivo à mão. Para regenerar, a API precisa estar no ar e respondendo em `/docs/json`:
 
 ```bash
 npx orval
 ```
+
+Só é preciso regenerar quando rotas, parâmetros ou respostas mudam. O `customFetch` em `src/lib/fetch-client.ts` é escrito à mão: ele adiciona o token e transforma respostas de erro em `HttpError`, com o status e a mensagem da API.
 
 ## Scripts
 
@@ -58,29 +45,53 @@ npx orval
 - `npm run build`: gera a build de produção.
 - `npm run start`: roda a build de produção.
 - `npm run lint`: roda o ESLint.
-- `npm run lint:fix`: corrige problemas simples de lint.
+- `npm run lint:fix`: corrige o que o ESLint consegue resolver sozinho.
 
-## Páginas principais
+## Páginas
 
-- `/`: listagem e busca inicial de labirintos.
-- `/search`: resultados de busca.
-- `/login`: entrada do usuário.
-- `/register`: criação de conta.
-- `/dashboard`: labirintos do usuário autenticado.
-- `/mazes/create`: criação de labirinto com o editor Blockly.
+- `/`: labirintos publicados, com busca.
+- `/search`: resultados da busca.
+- `/login` e `/register`: entrar e criar conta.
+- `/dashboard`: labirintos do usuário logado.
+- `/mazes/create`: editor de labirintos.
 - `/mazes/[id]`: detalhes de um labirinto.
-- `/play/[id]`: execução do labirinto.
-- `/about`: informações sobre a plataforma.
+- `/play/[id]`: o jogo.
+- `/about`: sobre a plataforma.
+
+## Editor de labirintos
+
+Fica em `src/components/MazeBuilder`. Cada nível é uma grade de 12 por 14 casas. O clique esquerdo avança o tipo da casa (vazio, início, caminho, fim) e o direito volta. O botão "Ajuda" explica os controles.
+
+Ao salvar, o editor confere cada nível antes de enviar. Precisa haver um início, um fim e caminho, o caminho precisa ligar os dois, e o trajeto mais curto precisa caber em 149 passos. Esse é o limite da animação do jogo. Os níveis com problema aparecem num modal, e clicar num deles leva até o nível. A API repete as mesmas checagens, e se ela recusar, a mensagem dela aparece num aviso.
+
+## Jogo
+
+Fica em `src/components/MazeGame`. O jogador arrasta blocos de movimento ("mover para frente", "virar"), de lógica ("se caminho", "se caminho… senão") e de repetição ("repetir até chegar"), e clica em Executar.
+
+O botão "Ajuda" abre um modal com o passo a passo e os blocos. O mesmo modal tem o botão "Ver solução", que monta na área de trabalho um programa que resolve o nível atual. Ele tenta primeiro um programa com repetição: seguir em frente ou seguir a parede da direita ou da esquerda. Se nenhum funcionar no nível, usa a sequência mais curta de "mover" e "virar". Quem usa a solução em algum nível termina o labirinto sem que a partida conte nas execuções.
+
+O cálculo está em `src/utils/maze-solver.ts`. O back-end tem uma cópia das mesmas regras em `blockly-back/src/utils/maze-solver.ts`, para validar os níveis. Se mudar o limite de passos ou a direção inicial do personagem, atualize os dois arquivos.
+
+## Mídia do Blockly
+
+O Blockly busca ícones, cursores e sons, como o sprite da lixeira, num endereço externo que hoje responde 404. Por isso esses arquivos ficam em `public/blockly-media`, e o jogo aponta para eles com a opção `media`. Ao atualizar o pacote `blockly`, copie de novo a pasta `node_modules/blockly/media` para `public/blockly-media`.
 
 ## Estrutura
 
 ```text
 src/
   app/                   # Rotas do App Router
-  components/            # Componentes compartilhados e editor/jogo
-  actions/               # Ações de autenticação e sessão
-  http/                  # Cliente gerado da API
-  lib/                   # Helpers, fetch customizado e utilidades
+  components/            # Componentes compartilhados, editor (MazeBuilder) e jogo (MazeGame)
+  actions/               # Server actions de autenticação e sessão
+  hooks/                 # Hooks do TanStack Query (use-*.ts)
+  http/                  # Cliente da API gerado pelo Orval
+  lib/                   # fetch customizado, env e utilidades
+  providers/             # Providers do React, como o QueryClient
+  schemas/               # Schemas Zod do labirinto e dos níveis
+  utils/                 # Helpers do editor e cálculo de solução dos labirintos
+public/
+  blockly-media/         # Mídia do Blockly servida localmente
+  game/                  # Imagens e sons do jogo
 ```
 
 ## Back-end
