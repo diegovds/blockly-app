@@ -150,14 +150,14 @@ async function main() {
     { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false },
     // Usuário autenticado
     { name: '08-dashboard', label: 'Dashboard', role: 'user',   path: '/dashboard',             auth: true  },
-    { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true,  skipMobile: true },
+    { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true },
   ]
 
   // Grupos mobile: máx 3 telas por composição
   const MOBILE_GROUPS = [
     { name: '01-onboarding', role: 'public', screens: ['01-home', '03-login', '04-register'] },
     { name: '02-explorar',   role: 'public', screens: ['02-about', '05-search', '06-maze'] },
-    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard'] },
+    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard', '09-create'] },
     { name: '03-jogar',      role: 'public', screens: ['07-play'] },
   ]
 

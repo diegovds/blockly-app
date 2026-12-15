@@ -253,8 +253,11 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     refreshMain()
   }
 
+  // pointerup cobre mouse e toque. O canvas pode estar reduzido na tela
+  // (celular), então a posição é convertida para a escala de 700 x 600.
+  // Um arraste que vira rolagem gera pointercancel, não pointerup.
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
+    const handler = (e: PointerEvent) => {
       if (
         !mainCanvas.current ||
         mainCanvas.current !== e.target ||
@@ -265,8 +268,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       const newLevels = [...levels]
       const matrix = [...levels[currentLevel].map((r) => [...r])]
       const rect = mainCanvas.current.getBoundingClientRect()
-      const x = Math.floor((e.clientX - rect.left) / 50)
-      const y = Math.floor((e.clientY - rect.top) / 50)
+      const scale = dimensions.width / rect.width
+      const x = Math.floor(((e.clientX - rect.left) * scale) / squareSize)
+      const y = Math.floor(((e.clientY - rect.top) * scale) / squareSize)
+      if (x < 0 || y < 0 || x >= levelWidth || y >= levelHeight) return
       if (e.button === 2) {
         matrix[y][x] = matrix[y][x] - 1
         if (matrix[y][x] < 0) matrix[y][x] = 3
@@ -278,8 +283,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       setLevels(newLevels)
       refreshMain()
     }
-    window.addEventListener('mouseup', handler)
-    return () => window.removeEventListener('mouseup', handler)
+    window.addEventListener('pointerup', handler)
+    return () => window.removeEventListener('pointerup', handler)
   }, [currentLevel, levels, refreshMain])
 
   const initCanvas = (e: ChangeEvent<HTMLInputElement>) => {
@@ -468,27 +473,27 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
       >
         {/* ── Top bar ── */}
         <div
-          className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white"
+          className="flex shrink-0 flex-wrap items-center gap-y-2 border-b px-3 py-2 text-white sm:px-4 lg:h-[50px] lg:flex-nowrap lg:py-0"
           style={{ borderColor: 'rgba(255,255,255,0.07)' }}
         >
           <div className="min-w-0 flex-1">
             <p
-              className="font-mono text-[11px]"
+              className="hidden font-mono text-[11px] sm:block"
               style={{ color: 'rgba(255,255,255,0.3)' }}
             >
               // editor de labirinto
             </p>
             <span
-              className="font-display text-sm font-semibold"
+              className="block truncate font-display text-sm font-semibold"
               style={{ color: 'rgba(255,255,255,0.88)' }}
             >
               Criar novo jogo
             </span>
           </div>
 
-          {/* Level steps */}
+          {/* Level steps: no celular vão para a segunda linha da barra */}
           {levels.length > 0 && (
-            <div className="mx-4 flex shrink-0 items-center gap-1">
+            <div className="order-last flex w-full items-center gap-1 overflow-x-auto lg:order-none lg:mx-4 lg:w-auto lg:shrink-0">
               {levels.map((_, i) => {
                 const isActive = currentLevel === i && !saving
                 const isError = levelsError.indexes.includes(i + 1)
@@ -520,10 +525,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                         }
                       }}
                       title={`Nível ${i + 1}${isError ? ' — erro' : ''}`}
-                      className="flex items-center justify-center rounded-full transition-colors duration-200 disabled:opacity-40"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:opacity-40 lg:h-[22px] lg:w-[22px]"
                       style={{
-                        width: 22,
-                        height: 22,
                         background: isActive
                           ? 'hsl(var(--cat-events))'
                           : isError
@@ -560,9 +563,9 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             </div>
           )}
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ml-2 flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Level actions */}
-            <div className="mr-2 flex items-center gap-1">
+            <div className="mr-1 flex items-center gap-1 sm:mr-2">
               <DarkLevelBtn
                 disabled={saving || !bgImage.url}
                 onClick={() => addLevel('new')}
@@ -607,13 +610,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               type="button"
               disabled={saving}
               onClick={() => setShowInstructions(true)}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition hover:bg-white/[0.07]"
+              aria-label="Como usar o editor"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition-colors hover:bg-white/[0.07]"
               style={{
                 border: '1px solid rgba(255,255,255,0.18)',
                 color: 'rgba(255,255,255,0.65)',
               }}
             >
-              ? Ajuda
+              ?<span className="hidden sm:inline"> Ajuda</span>
             </button>
             <button
               type="submit"
@@ -638,15 +642,16 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         </div>
 
         {/* ── Main split ── */}
-        <div className="flex flex-1 overflow-hidden">
+        {/* No celular canvas e controles empilham e a área inteira rola */}
+        <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           {/* ── Canvas column: ocupa o espaço livre, com o canvas centralizado ── */}
-          <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6">
-            {/* Canvas */}
+          <div className="flex min-w-0 shrink-0 flex-col items-center p-4 lg:flex-1 lg:justify-center lg:p-6">
+            {/* Canvas: reduz para caber na largura */}
             <div
-              className="relative overflow-hidden rounded-xl"
+              className="relative w-full overflow-hidden rounded-xl"
               style={{
-                width: dimensions.width,
-                height: dimensions.height,
+                maxWidth: dimensions.width,
+                aspectRatio: `${dimensions.width} / ${dimensions.height}`,
                 boxShadow:
                   '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
               }}
@@ -655,21 +660,25 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 ref={bgCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="absolute inset-0"
+                className="absolute inset-0 h-full w-full"
                 style={{ imageRendering: 'pixelated' }}
               />
               <canvas
                 ref={mainCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="relative block cursor-crosshair"
-                style={{ imageRendering: 'pixelated' }}
+                className="absolute inset-0 block h-full w-full cursor-crosshair"
+                // manipulation: sem atraso de toque duplo, rolagem continua
+                style={{
+                  imageRendering: 'pixelated',
+                  touchAction: 'manipulation',
+                }}
               />
             </div>
 
             {/* Legend — pill igual ao MazeGame */}
             <div
-              className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5"
+              className="mt-3 flex flex-wrap items-center justify-center gap-1 rounded-lg px-3 py-1.5"
               style={{
                 background: 'rgba(255,255,255,0.05)',
                 border: '1px solid rgba(255,255,255,0.08)',
@@ -771,10 +780,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           </div>
 
           {/* ── Sidebar (controles) ── */}
-          <div
-            className="flex w-[320px] shrink-0 flex-col"
-            style={{ borderLeft: '1px solid rgba(255,255,255,0.06)' }}
-          >
+          <div className="flex w-full shrink-0 flex-col border-t border-white/[0.06] lg:w-[320px] lg:border-l lg:border-t-0">
             <div
               className="flex items-center px-4 py-2.5"
               style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
@@ -962,7 +968,8 @@ function DarkLevelBtn({
       disabled={disabled}
       onClick={onClick}
       title={title}
-      className="flex h-6 w-6 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40"
+      aria-label={title}
+      className="flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40 lg:h-6 lg:w-6"
       style={{
         border: '1px solid rgba(255,255,255,0.18)',
         color: danger ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.65)',

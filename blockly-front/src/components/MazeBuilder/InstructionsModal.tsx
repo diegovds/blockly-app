@@ -30,19 +30,19 @@ const TileFlow = () => (
         },
       },
       {
-        label: 'início',
-        style: {
-          background: 'hsl(var(--cat-loops) / 0.18)',
-          color: 'hsl(var(--cat-loops))',
-          border: '1px solid hsl(var(--cat-loops) / 0.35)',
-        },
-      },
-      {
         label: 'caminho',
         style: {
           background: 'hsl(42,28%,40%)',
           color: 'rgba(255,255,255,0.7)',
           border: '1px solid hsl(42,28%,50%)',
+        },
+      },
+      {
+        label: 'início',
+        style: {
+          background: 'hsl(var(--cat-loops) / 0.18)',
+          color: 'hsl(var(--cat-loops))',
+          border: '1px solid hsl(var(--cat-loops) / 0.35)',
         },
       },
       {
@@ -116,12 +116,12 @@ export default function InstructionsModal({
         <div className="space-y-0.5">
           <div>
             <div className="flex items-center gap-3">
-              <Kbd>btn esq</Kbd>
+              <Kbd>clique</Kbd>
               <span
                 className="text-[13px]"
                 style={{ color: 'rgba(255,255,255,0.65)' }}
               >
-                avança o tile (ciclo)
+                avança o tile (ciclo); no celular, toque
               </span>
             </div>
             <TileFlow />
@@ -132,7 +132,7 @@ export default function InstructionsModal({
               className="text-[13px]"
               style={{ color: 'rgba(255,255,255,0.65)' }}
             >
-              retrocede o tile
+              retrocede o tile (só no computador)
             </span>
           </div>
         </div>
