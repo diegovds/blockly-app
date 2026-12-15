@@ -2,6 +2,7 @@
 
 import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
 import type { ReactNode } from 'react'
+import { FiEye } from 'react-icons/fi'
 
 // Cores reais dos blocos no editor: hue do Blockly (290, 150, 120)
 // convertido com saturação 0.45 e valor 0.65, os padrões da biblioteca
@@ -72,7 +73,16 @@ const STEPS = [
   'Se ele bater numa parede, clique em Resetar, ajuste e tente de novo',
 ]
 
-export default function HowToPlayModal({ onClose }: { onClose: () => void }) {
+export default function HowToPlayModal({
+  onClose,
+  onShowSolution,
+  canShowSolution = true,
+}: {
+  onClose: () => void
+  /** Monta a solução do nível atual; sem ela, o botão não aparece */
+  onShowSolution?: () => void
+  canShowSolution?: boolean
+}) {
   return (
     <AppModal
       open
@@ -183,18 +193,49 @@ export default function HowToPlayModal({ onClose }: { onClose: () => void }) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
-          style={{
-            background: 'hsl(var(--cat-motion))',
-            boxShadow:
-              '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
-          }}
-        >
-          Entendido
-        </button>
+        {onShowSolution && (
+          <p
+            className="mt-5 text-[12px] leading-relaxed"
+            style={{ color: 'rgba(255,255,255,0.45)' }}
+          >
+            Travou?{' '}
+            <span style={{ color: 'rgba(255,255,255,0.7)' }}>Ver solução</span>{' '}
+            monta os blocos que resolvem o nível atual. Se você usar, a
+            conclusão do labirinto não conta nas execuções.
+          </p>
+        )}
+
+        <div className={`flex gap-2 ${onShowSolution ? 'mt-3' : 'mt-5'}`}>
+          {onShowSolution && (
+            <button
+              type="button"
+              disabled={!canShowSolution}
+              onClick={() => {
+                onShowSolution()
+                onClose()
+              }}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-colors hover:bg-white/[0.06] disabled:opacity-35"
+              style={{
+                border: '1px solid rgba(255,255,255,0.14)',
+                color: 'rgba(255,255,255,0.75)',
+              }}
+            >
+              <FiEye className="h-3.5 w-3.5" /> Ver solução
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+            style={{
+              background: 'hsl(var(--cat-motion))',
+              boxShadow:
+                '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
+            }}
+          >
+            Entendido
+          </button>
+        </div>
       </div>
     </AppModal>
   )
@@ -253,7 +294,9 @@ function MiniBlock({
       {slots.map((slot, i) => (
         <div key={slot}>
           {/* barra entre um encaixe e o próximo, como no "se… senão" */}
-          {i > 0 && <div className="h-1 w-full" style={{ background: color }} />}
+          {i > 0 && (
+            <div className="h-1 w-full" style={{ background: color }} />
+          )}
           <div className="flex">
             <div
               className="flex w-12 shrink-0 items-start px-2.5 pt-1 text-white/85"

@@ -15,6 +15,7 @@ import {
   FiXCircle,
 } from 'react-icons/fi'
 import HowToPlayModal from './HowToPlayModal'
+import { findSolution } from './solve-maze'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -347,6 +348,8 @@ export default function MazeGame({
   const [isMobile, setIsMobile] = useState(false)
   const [playToken, setPlayToken] = useState('')
   const [showHelp, setShowHelp] = useState(false)
+  // Usar a solução automática em qualquer nível tira a conclusão das execuções
+  const [usedSolution, setUsedSolution] = useState(false)
   const incrementExecutions = useIncrementExecutions()
 
   // DOM refs
@@ -357,6 +360,7 @@ export default function MazeGame({
   // Stable refs (no re-render on change)
   const workspaceRef = useRef<any>(null)
   const generatorRef = useRef<any>(null)
+  const blocklyRef = useRef<any>(null)
   const imgs = useRef<{
     tiles: HTMLImageElement | null
     pegman: HTMLImageElement | null
@@ -629,6 +633,7 @@ export default function MazeGame({
       if (workspaceRef.current || !editorRef.current) return
 
       const B: any = BlocklyMod.default ?? BlocklyMod
+      blocklyRef.current = B
       generatorRef.current = javascriptGenerator
       const darkTheme = B.Theme.defineTheme('mazeDark', {
         base: B.Themes.Classic,
@@ -1019,7 +1024,10 @@ export default function MazeGame({
 
   const handleNextLevel = useCallback(() => {
     if (levelIdx + 1 >= levels.length) {
-      if (!completionReportedRef.current) {
+      if (usedSolution) {
+        // Não conta a execução, mas descarta a sessão para a próxima partida
+        playSessionRequests.delete(mazeId)
+      } else if (!completionReportedRef.current) {
         completionReportedRef.current = true
         incrementExecutions.mutate(
           { id: mazeId, playToken },
@@ -1044,7 +1052,37 @@ export default function MazeGame({
     workspaceRef.current
       ?.getTopBlocks?.(false)
       ?.forEach((b: any) => b.dispose?.(false))
-  }, [incrementExecutions, levelIdx, levels.length, mazeId, playToken])
+  }, [
+    incrementExecutions,
+    levelIdx,
+    levels.length,
+    mazeId,
+    playToken,
+    usedSolution,
+  ])
+
+  const handleShowSolution = useCallback(() => {
+    const ws = workspaceRef.current
+    const B = blocklyRef.current
+    if (!ws || !B || status === 'running') return
+
+    const solution = findSolution(level, startPos, startDir, finishPos)
+    if (solution.kind === 'unreachable') {
+      toast.error('Não foi possível encontrar um caminho até o fim.')
+      return
+    }
+    if (solution.kind === 'too-long') {
+      toast.error('A solução deste nível é longa demais para ser animada.')
+      return
+    }
+
+    ws.clear()
+    B.serialization.blocks.append({ ...solution.program, x: 24, y: 24 }, ws)
+
+    setUsedSolution(true)
+    handleReset()
+    toast.success('Solução montada. Clique em Executar para ver.')
+  }, [status, level, startPos, startDir, finishPos, handleReset])
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
@@ -1665,6 +1703,15 @@ export default function MazeGame({
                       {levels.length} {levels.length === 1 ? 'nível' : 'níveis'}{' '}
                       resolvidos
                     </p>
+                    {usedSolution && (
+                      <p
+                        className="m-0 text-[12px] leading-relaxed"
+                        style={{ color: 'rgba(255,255,255,0.5)' }}
+                      >
+                        Você usou a solução automática, então esta partida não
+                        conta nas execuções do labirinto.
+                      </p>
+                    )}
                     <Link
                       href={backUrl}
                       prefetch={false}
@@ -1819,7 +1866,13 @@ export default function MazeGame({
         </div>
       </div>
 
-      {showHelp && <HowToPlayModal onClose={() => setShowHelp(false)} />}
+      {showHelp && (
+        <HowToPlayModal
+          onClose={() => setShowHelp(false)}
+          onShowSolution={handleShowSolution}
+          canShowSolution={editorReady && !busy}
+        />
+      )}
     </>
   )
 }
