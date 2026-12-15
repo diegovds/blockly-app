@@ -1,4 +1,8 @@
 import z from 'zod'
+import {
+  MAX_SOLUTION_STEPS,
+  checkLevelSolvable,
+} from '../../utils/maze-solver.js'
 
 const LEVEL_WIDTH = 14
 const LEVEL_HEIGHT = 12
@@ -22,36 +26,56 @@ export const mazeLevelSchema = z
     if (paths < 1) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Cada nível precisa de pelo menos um caminho.',
+        message: 'precisa de pelo menos um caminho.',
       })
     }
 
     if (starts !== 1) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Cada nível precisa de exatamente um início.',
+        message: 'precisa de exatamente um início.',
       })
     }
 
     if (finishes !== 1) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Cada nível precisa de exatamente um fim.',
+        message: 'precisa de exatamente um fim.',
+      })
+    }
+
+    // Só faz sentido procurar a solução com um início, um fim e caminho
+    if (paths < 1 || starts !== 1 || finishes !== 1) return
+
+    const solvability = checkLevelSolvable(level)
+    if (solvability.kind === 'unreachable') {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'o caminho não liga o início ao fim.',
+      })
+    } else if (solvability.kind === 'too-long') {
+      ctx.addIssue({
+        code: 'custom',
+        message: `precisa de ${solvability.steps} passos para ser concluído, e o máximo é ${MAX_SOLUTION_STEPS}.`,
       })
     }
   })
 
-export const mazeLevelsSchema = z.array(mazeLevelSchema).min(1)
+export const mazeLevelsSchema = z
+  .array(mazeLevelSchema)
+  .min(1, 'Adicione pelo menos um nível.')
+
+const mazeNameSchema = z.string().trim().min(1, 'Informe um nome.')
 
 export const createMazeMultipartSchema = z.object({
-  name: z.string().trim().min(1),
+  name: mazeNameSchema,
   image: z.string().min(1),
   preview: z.string().min(1),
   levels: mazeLevelsSchema,
 })
 
 export const updateMazeMultipartSchema = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: mazeNameSchema.optional(),
   levels: mazeLevelsSchema.optional(),
   executions: z.number().int().min(0).optional(),
   newImage: z.string().min(1).optional(),

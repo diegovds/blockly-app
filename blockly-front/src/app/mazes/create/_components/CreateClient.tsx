@@ -2,6 +2,7 @@
 
 import MazeBuilder from '@/components/MazeBuilder'
 import { useCreateMaze } from '@/hooks/use-create-maze'
+import { HttpError } from '@/lib/fetch-client'
 import { Monitor } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -39,9 +40,15 @@ export default function CreateClient() {
         toast.success('Jogo salvo com sucesso!')
         router.push(`/mazes/${maze.id}`)
       },
-      onError: () => {
+      onError: (error) => {
         toast.dismiss(toastId)
-        toast.error('Erro ao salvar o jogo')
+        // 400 traz uma mensagem de validação escrita para o usuário;
+        // outros erros (rede, 500) ficam na mensagem genérica
+        toast.error(
+          error instanceof HttpError && error.status === 400
+            ? error.message
+            : 'Erro ao salvar o jogo',
+        )
       },
     })
   }

@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { z } from 'zod'
 import * as service from './mazes.service.js'
 import { saveFile } from '../../utils/upload.js'
 import { AppError } from '../../utils/app-error.js'
@@ -82,8 +83,8 @@ export async function create(request: FastifyRequest, reply: FastifyReply) {
 
   if (!files.image) throw new AppError(400, 'Imagem obrigatória')
   if (!files.preview) throw new AppError(400, 'Preview obrigatório')
-  if (!data.name) throw new AppError(400, 'Nome obrigatório')
-  if (!data.levels) throw new AppError(400, 'Levels obrigatório')
+  if (!data.name) throw new AppError(400, 'Informe um nome.')
+  if (!data.levels) throw new AppError(400, 'Adicione pelo menos um nível.')
 
   const parsed = createMazeMultipartSchema.safeParse({
     name: data.name,
@@ -92,7 +93,9 @@ export async function create(request: FastifyRequest, reply: FastifyReply) {
     levels: parseJson(data.levels),
   })
 
-  if (!parsed.success) throw new AppError(400, 'Dados do labirinto invalidos')
+  if (!parsed.success) {
+    throw new AppError(400, mazeValidationMessage(parsed.error))
+  }
 
   const maze = await service.create(request.user.sub, parsed.data)
   return reply.status(201).send(maze)
@@ -112,7 +115,9 @@ export async function update(
     newPreview: files.preview,
   })
 
-  if (!parsed.success) throw new AppError(400, 'Dados do labirinto invalidos')
+  if (!parsed.success) {
+    throw new AppError(400, mazeValidationMessage(parsed.error))
+  }
 
   const maze = await service.update(
     request.params.id,
@@ -142,6 +147,37 @@ export async function remove(
 ) {
   await service.remove(request.params.id, request.user.sub)
   return reply.status(204).send()
+}
+
+/**
+ * Mensagem para o usuário a partir do primeiro erro de validação.
+ * Só repassa as mensagens escritas para ele (nome, lista de níveis e as
+ * regras de cada nível); erros de formato, que o front nunca gera, ficam
+ * na mensagem genérica.
+ */
+function mazeValidationMessage(error: z.ZodError) {
+  const issue = error.issues[0]
+  const [field, levelIndex] = issue?.path ?? []
+
+  // too_small: nome vazio ou lista sem níveis, os dois com mensagem própria.
+  // Outros códigos (tipo errado, JSON inválido) caem na mensagem genérica
+  if (
+    (field === 'name' || field === 'levels') &&
+    issue.path.length === 1 &&
+    issue.code === 'too_small'
+  ) {
+    return issue.message
+  }
+  if (
+    field === 'levels' &&
+    typeof levelIndex === 'number' &&
+    issue.path.length === 2 &&
+    issue.code === 'custom'
+  ) {
+    return `Nível ${levelIndex + 1}: ${issue.message}`
+  }
+
+  return 'Dados do labirinto inválidos.'
 }
 
 function parseJson(value: string) {
