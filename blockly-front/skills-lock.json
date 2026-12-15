@@ -1,5 +1,12 @@
 {
   "skills": {
+    "humanizer-pt-br": {
+      "commit": "ada3599ae2732725585f1d93770eeae98c922ff0",
+      "computedHash": "0b9503d639c1496d0007a7b472f1521a1ac11463a439bbfc0c68c92f55f8363d",
+      "skillPath": "SKILL.md",
+      "source": "mackswendhell/humanizer-pt-br",
+      "sourceType": "github"
+    },
     "unslop": {
       "commit": "896748a3220f50b16070b065941d9abba9e9b4f3",
       "computedHash": "304629915f4c8a94e67a467c3b4d2bfe25d092de900a08441aacf0737b7db604",
