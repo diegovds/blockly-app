@@ -3,7 +3,14 @@
 import Link from 'next/link'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 import { postMazesIdPlaySessions } from '@/http/api'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import toast from 'react-hot-toast'
 import {
   FiArrowLeft,
@@ -350,7 +357,6 @@ export default function MazeGame({
   const [editorReady, setEditorReady] = useState(false)
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
-  const [isMobile, setIsMobile] = useState(false)
   // Abaixo de lg, labirinto e blocos dividem a tela em abas
   const [mobileTab, setMobileTab] = useState<'maze' | 'blocks'>('maze')
   const [playToken, setPlayToken] = useState('')
@@ -424,14 +430,6 @@ export default function MazeGame({
     () => getStartDir(level, startPos),
     [level, startPos],
   )
-
-  // Layout compacto (abas) abaixo de lg
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 1024)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
-  }, [])
 
   // Pre-compute tile shapes deterministically
   useEffect(() => {
@@ -1304,25 +1302,18 @@ export default function MazeGame({
         <div className="relative flex flex-1 overflow-hidden">
           {/* ── Canvas column ── */}
           <div
-            className={`absolute inset-0 flex flex-col items-center justify-start overflow-y-auto p-4 lg:visible lg:static lg:shrink-0 lg:justify-center lg:overflow-visible lg:p-6 ${
+            className={`absolute inset-0 flex flex-col items-center justify-start overflow-y-auto p-4 lg:visible lg:static lg:min-w-[calc(var(--maze-w)+48px)] lg:shrink-0 lg:justify-center lg:overflow-visible lg:border-r lg:border-white/[0.06] lg:p-6 ${
               mobileTab === 'maze' ? '' : 'invisible'
             }`}
-            style={
-              isMobile
-                ? undefined
-                : {
-                    borderRight: '1px solid rgba(255,255,255,0.06)',
-                    minWidth: W + 48,
-                  }
-            }
+            // Tamanhos por breakpoint em CSS, não em JS: o primeiro render
+            // (servidor) já sai certo no celular, sem abrir grande e encolher
+            style={{ '--maze-w': `${W}px` } as CSSProperties}
           >
             {/* Canvas: reduz para caber na largura; no celular os overlays
                 cobrem o painel inteiro, não só o canvas */}
             <div
-              className="shrink-0 overflow-hidden rounded-xl lg:relative"
+              className="w-full max-w-[var(--maze-w)] shrink-0 overflow-hidden rounded-xl lg:relative lg:w-[var(--maze-w)]"
               style={{
-                width: isMobile ? '100%' : W,
-                maxWidth: W,
                 aspectRatio: `${W} / ${H}`,
                 boxShadow:
                   '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
@@ -1341,6 +1332,27 @@ export default function MazeGame({
                   height={H}
                   className="absolute inset-0 block h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
                 />
+                {/* Carregando: só sobre o canvas, inclusive no celular */}
+                {(!imagesLoaded || !editorReady) && status === 'idle' && (
+                  <div
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                    style={{ background: 'rgba(10,17,32,0.75)' }}
+                  >
+                    <div
+                      className="h-7 w-7 animate-spin rounded-full border-2"
+                      style={{
+                        borderColor: 'rgba(255,255,255,0.15)',
+                        borderTopColor: 'rgba(255,255,255,0.7)',
+                      }}
+                    />
+                    <p
+                      className="font-mono text-[11px]"
+                      style={{ color: 'rgba(255,255,255,0.4)' }}
+                    >
+                      carregando…
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* ── SUCCESS overlay ── */}
@@ -1716,28 +1728,6 @@ export default function MazeGame({
                       ← Voltar ao jogo
                     </Link>
                   </div>
-                </div>
-              )}
-
-              {/* Loading */}
-              {(!imagesLoaded || !editorReady) && status === 'idle' && (
-                <div
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3"
-                  style={{ background: 'rgba(10,17,32,0.75)' }}
-                >
-                  <div
-                    className="h-7 w-7 animate-spin rounded-full border-2"
-                    style={{
-                      borderColor: 'rgba(255,255,255,0.15)',
-                      borderTopColor: 'rgba(255,255,255,0.7)',
-                    }}
-                  />
-                  <p
-                    className="font-mono text-[11px]"
-                    style={{ color: 'rgba(255,255,255,0.4)' }}
-                  >
-                    carregando…
-                  </p>
                 </div>
               )}
             </div>
