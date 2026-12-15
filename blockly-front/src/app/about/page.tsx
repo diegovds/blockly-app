@@ -53,7 +53,7 @@ export default function About() {
               <span className="inline-flex items-baseline gap-1.5 sm:gap-2">
                 <span className="font-light text-white/70">My</span>
                 <span
-                  className="font-bold"
+                  className="font-semibold"
                   style={{ color: 'hsl(var(--cat-loops))' }}
                 >
                   BLOCKLY
@@ -70,7 +70,7 @@ export default function About() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/mazes/create"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110"
               >
                 <Icon name="plus" className="h-4 w-4" />
                 Criar jogo
@@ -86,12 +86,9 @@ export default function About() {
           </div>
 
           <div className="relative hidden lg:block">
-            <div className="absolute -right-3 -top-3 h-20 w-20 rounded-md bg-blockly-events" />
-            <div className="relative rounded-[14px] border-4 border-white bg-surface p-5 shadow-[12px_12px_0_hsl(var(--cat-events))]">
+            <div className="relative rounded-2xl bg-surface p-5 shadow-[0_24px_48px_-24px_rgb(0_0_0_/_0.6)]">
               <div className="mb-4 flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-3">
-                  maze preview
-                </span>
+                <span className="text-xs text-ink-3">Exemplo de nível</span>
                 <BlockChip color="loops" size="sm" className="after:hidden">
                   lógica
                 </BlockChip>
@@ -103,36 +100,39 @@ export default function About() {
       </section>
 
       <section className="px-6 py-8 lg:px-9">
-        <div className="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-          // COMO FUNCIONA
+        <div className="mb-4 font-mono text-xs text-ink-3">
+          // como funciona
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
+        {/* Os passos se encadeiam como blocos: uma lista, não três cards iguais */}
+        <ol className="divide-y divide-border rounded-xl border border-border bg-surface">
           {pillars.map((item) => (
-            <article
+            <li
               key={item.step}
-              className="rounded-xl border border-border bg-surface p-5 shadow-[0_1px_0_0_hsl(var(--border))]"
+              className="grid gap-3 p-5 sm:grid-cols-[48px_220px_1fr] sm:items-baseline sm:gap-6"
             >
               <BlockChip
                 color={item.color}
                 size="sm"
-                className="mb-5 after:hidden"
+                className="w-fit after:hidden"
               >
                 {item.step}
               </BlockChip>
               <h2 className="font-display text-xl font-semibold text-ink">
                 {item.title}
               </h2>
-              <p className="mt-3 text-sm leading-6 text-ink-3">{item.text}</p>
-            </article>
+              <p className="max-w-[640px] text-sm leading-6 text-ink-3">
+                {item.text}
+              </p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="px-6 pb-10 lg:px-9">
         <div className="grid gap-5 rounded-xl border border-border bg-surface p-5 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <div className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-              // PARA QUEM
+            <div className="mb-2 font-mono text-xs text-ink-3">
+              // para quem
             </div>
             <h2 className="font-display text-2xl font-semibold text-ink">
               Feito para aulas, oficinas e desafios rápidos.

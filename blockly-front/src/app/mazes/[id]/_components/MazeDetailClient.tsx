@@ -50,7 +50,7 @@ export default function MazeDetailClient({ maze }: Props) {
 
   const handleCopy = () => {
     copyToClipboard(`${window.location.origin}/mazes/${maze.id}`)
-    toast.success('Link copiado!')
+    toast.success('Link copiado.')
   }
 
   const pipCount = Math.min(levelCount, 20)
@@ -65,7 +65,7 @@ export default function MazeDetailClient({ maze }: Props) {
       <div className="mb-7">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors"
           style={{ color: 'rgba(255,255,255,0.28)' }}
           onMouseEnter={(e) =>
             (e.currentTarget.style.color = 'rgba(255,255,255,0.65)')
@@ -95,45 +95,25 @@ export default function MazeDetailClient({ maze }: Props) {
         <div className="flex flex-col gap-3">
           {/* Wrapper w-fit: terminal + meta terão a mesma largura */}
           <div className="flex w-fit max-w-full flex-col gap-3">
-            {/* Terminal frame */}
+            {/* Moldura do preview */}
             <div
               className="w-full overflow-hidden rounded-xl"
               style={{ border: `1px solid ${BORDER}`, background: SURFACE }}
             >
-              {/* Barra de título estilo terminal */}
+              {/* O que o preview mostra e o código para buscar o jogo */}
               <div
-                className="flex h-9 items-center gap-2 px-4"
+                className="flex h-10 items-center justify-between px-4 text-xs"
                 style={{ borderBottom: `1px solid ${BORDER}` }}
               >
-                <div className="flex gap-1.5">
-                  <div
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: 'rgba(255,255,255,0.1)' }}
-                  />
-                  <div
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: 'rgba(255,255,255,0.1)' }}
-                  />
-                  <div
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: 'rgba(255,255,255,0.1)' }}
-                  />
-                </div>
-                <span
-                  className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em]"
-                  style={{ color: 'rgba(255,255,255,0.2)' }}
-                >
-                  maze.preview
+                <span style={{ color: 'rgba(255,255,255,0.55)' }}>
+                  {levelCount > 1 ? `Nível 1 de ${levelCount}` : 'Nível único'}
                 </span>
                 <span
-                  className="ml-auto rounded px-1.5 py-0.5 font-mono text-[9px]"
-                  style={{
-                    background: 'hsl(var(--cat-funcs)/0.15)',
-                    color: 'hsl(var(--cat-funcs))',
-                    border: '1px solid hsl(var(--cat-funcs)/0.25)',
-                  }}
+                  className="font-mono"
+                  style={{ color: 'rgba(255,255,255,0.4)' }}
+                  title="Código do jogo, para buscar"
                 >
-                  #{maze.code}
+                  cód. {maze.code}
                 </span>
               </div>
 
@@ -241,7 +221,7 @@ export default function MazeDetailClient({ maze }: Props) {
             style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
           >
             <p
-              className="mb-2.5 font-mono text-[9px] uppercase tracking-[0.14em]"
+              className="mb-2.5 font-mono text-[11px]"
               style={{ color: 'rgba(255,255,255,0.2)' }}
             >
               níveis incluídos
@@ -260,7 +240,7 @@ export default function MazeDetailClient({ maze }: Props) {
                     style={{
                       fontFamily: 'var(--font-mono,monospace)',
                       fontSize: 7,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       color: 'hsl(var(--cat-events))',
                     }}
                   >
@@ -270,7 +250,7 @@ export default function MazeDetailClient({ maze }: Props) {
               ))}
               {extraLevels > 0 && (
                 <span
-                  className="ml-1 self-center font-mono text-[10px]"
+                  className="ml-1 self-center font-mono text-[11px]"
                   style={{ color: 'rgba(255,255,255,0.25)' }}
                 >
                   +{extraLevels}
@@ -284,7 +264,7 @@ export default function MazeDetailClient({ maze }: Props) {
             <button
               type="button"
               onClick={handlePlay}
-              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl font-semibold text-white transition-[filter] hover:brightness-110"
               style={{
                 background: 'hsl(var(--cat-loops))',
                 boxShadow:
@@ -337,7 +317,7 @@ function TerminalStat({
       style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
     >
       <span
-        className="font-mono text-[11px] uppercase tracking-[0.1em]"
+        className="font-mono text-[11px]"
         style={{ color: 'rgba(255,255,255,0.28)' }}
       >
         <span style={{ color: 'rgba(255,255,255,0.15)' }}>//</span> {key_}

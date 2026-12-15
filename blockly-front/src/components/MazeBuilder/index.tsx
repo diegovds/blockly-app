@@ -473,7 +473,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         >
           <div className="min-w-0 flex-1">
             <p
-              className="font-mono text-[9px] uppercase tracking-[0.16em]"
+              className="font-mono text-[11px]"
               style={{ color: 'rgba(255,255,255,0.3)' }}
             >
               // editor de labirinto
@@ -520,10 +520,10 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                         }
                       }}
                       title={`Nível ${i + 1}${isError ? ' — erro' : ''}`}
-                      className="flex items-center justify-center rounded-full transition-all duration-200 disabled:opacity-40"
+                      className="flex items-center justify-center rounded-full transition-colors duration-200 disabled:opacity-40"
                       style={{
-                        width: isActive ? 22 : 18,
-                        height: isActive ? 22 : 18,
+                        width: 22,
+                        height: 22,
                         background: isActive
                           ? 'hsl(var(--cat-events))'
                           : isError
@@ -536,16 +536,13 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                               ? 'hsl(var(--cat-danger)/0.6)'
                               : 'rgba(255,255,255,0.18)'
                         }`,
-                        boxShadow: isActive
-                          ? '0 0 10px hsl(var(--cat-events)/0.5)'
-                          : undefined,
                       }}
                     >
                       <span
                         style={{
                           fontFamily: 'var(--font-mono,monospace)',
-                          fontSize: 8,
-                          fontWeight: 700,
+                          fontSize: 11,
+                          fontWeight: 600,
                           lineHeight: 1,
                           color: isActive
                             ? 'hsl(219,46%,7%)'
@@ -621,7 +618,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
+              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-35"
               style={{
                 background: 'hsl(var(--cat-loops))',
                 boxShadow:
@@ -642,12 +639,9 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
         {/* ── Main split ── */}
         <div className="flex flex-1 overflow-hidden">
-          {/* ── Canvas column ── */}
-          <div
-            className="flex shrink-0 flex-col items-center justify-center p-6"
-            style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}
-          >
-            {/* Canvas com glow */}
+          {/* ── Canvas column: ocupa o espaço livre, com o canvas centralizado ── */}
+          <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6">
+            {/* Canvas */}
             <div
               className="relative overflow-hidden rounded-xl"
               style={{
@@ -682,7 +676,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               }}
             >
               <span
-                className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+                className="mr-2 font-mono text-[11px]"
                 style={{ color: 'rgba(255,255,255,0.3)' }}
               >
                 legenda
@@ -758,14 +752,14 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 <div key={key} className="flex items-center gap-1.5">
                   {content}
                   <span
-                    className="font-mono text-[10px] font-medium"
+                    className="font-mono text-[11px] font-medium"
                     style={{ color: 'rgba(255,255,255,0.72)' }}
                   >
                     {key}
                   </span>
                   {i < arr.length - 1 && (
                     <span
-                      className="mx-1.5 text-[9px]"
+                      className="mx-1.5 text-[11px]"
                       style={{ color: 'rgba(255,255,255,0.15)' }}
                     >
                       ·
@@ -778,15 +772,15 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
           {/* ── Sidebar (controles) ── */}
           <div
-            className="flex w-[260px] shrink-0 flex-col"
-            style={{ borderRight: '1px solid rgba(255,255,255,0.06)' }}
+            className="flex w-[320px] shrink-0 flex-col"
+            style={{ borderLeft: '1px solid rgba(255,255,255,0.06)' }}
           >
             <div
               className="flex items-center px-4 py-2.5"
               style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
             >
               <span
-                className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                className="font-mono text-[11px]"
                 style={{ color: 'rgba(255,255,255,0.25)' }}
               >
                 // controles
@@ -797,7 +791,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               {/* Nome */}
               <div className="space-y-1.5">
                 <label
-                  className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                  className="font-mono text-[11px]"
                   style={{ color: 'rgba(255,255,255,0.35)' }}
                 >
                   nome do jogo
@@ -814,7 +808,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   {...register('name')}
                 />
                 {errors.name && (
-                  <p className="font-mono text-[10px] text-blockly-danger">
+                  <p className="font-mono text-[11px] text-blockly-danger">
                     {errors.name.message}
                   </p>
                 )}
@@ -823,7 +817,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               {/* Imagem */}
               <div className="space-y-1.5">
                 <label
-                  className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                  className="font-mono text-[11px]"
                   style={{ color: 'rgba(255,255,255,0.35)' }}
                 >
                   imagem de fundo
@@ -831,7 +825,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 {!saving ? (
                   <label
                     htmlFor="bgFile"
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-all"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors"
                     style={{ border: '1px dashed rgba(255,255,255,0.12)' }}
                   >
                     <BiImageAdd
@@ -869,12 +863,12 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   onChange={initCanvas}
                 />
                 {fileError === 'notFound' && (
-                  <p className="font-mono text-[10px] text-blockly-danger">
+                  <p className="font-mono text-[11px] text-blockly-danger">
                     imagem obrigatória
                   </p>
                 )}
                 {fileError === 'format' && (
-                  <p className="font-mono text-[10px] text-blockly-danger">
+                  <p className="font-mono text-[11px] text-blockly-danger">
                     formato inválido
                   </p>
                 )}
@@ -890,7 +884,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   }}
                 >
                   <p
-                    className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em]"
+                    className="mb-1 font-mono text-[11px]"
                     style={{ color: 'rgba(255,255,255,0.25)' }}
                   >
                     níveis criados
@@ -900,7 +894,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                       {levels.length}
                     </span>
                     <span
-                      className="font-mono text-[10px]"
+                      className="font-mono text-[11px]"
                       style={{ color: 'rgba(255,255,255,0.3)' }}
                     >
                       de 10

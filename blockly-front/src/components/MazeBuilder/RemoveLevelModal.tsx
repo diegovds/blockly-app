@@ -38,7 +38,7 @@ export default function RemoveLevelModal({ onClose, onConfirm }: Props) {
           </svg>
         </div>
 
-        <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-danger">
+        <p className="mb-0.5 font-mono text-[11px] text-blockly-danger">
           // atenção
         </p>
         <AppModalTitle
@@ -67,7 +67,7 @@ export default function RemoveLevelModal({ onClose, onConfirm }: Props) {
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
             style={{
               background: 'hsl(var(--cat-danger))',
               boxShadow:

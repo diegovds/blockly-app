@@ -91,9 +91,7 @@ export default function LoginForm() {
 
       <div className="grid place-items-center p-8 lg:p-12">
         <div className="w-full max-w-[380px]">
-          <div className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
-            BEM-VINDO DE VOLTA
-          </div>
+          <div className="mb-2 font-mono text-xs text-ink-3">// entrar</div>
           <h2 className="font-display text-3xl font-semibold text-ink">
             Entrar na sua conta
           </h2>
@@ -146,7 +144,7 @@ export default function LoginForm() {
             <button
               type="submit"
               disabled={login.isPending}
-              className="mb-6 mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-60"
+              className="mb-6 mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-motion px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110 disabled:opacity-60"
             >
               {login.isPending ? 'Entrando...' : 'Entrar'}
             </button>

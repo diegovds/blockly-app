@@ -69,7 +69,7 @@ export default function Navbar({ session }: Props) {
 
           {/* Desktop avatar */}
           {session && (
-            <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion font-display text-xs font-bold text-white md:grid">
+            <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-blockly-funcs font-display text-xs font-semibold text-white md:grid">
               {session.user.name.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -77,7 +77,7 @@ export default function Navbar({ session }: Props) {
           {/* Mobile: avatar + hamburger */}
           <div className="ml-auto flex items-center gap-2 md:hidden">
             {session && (
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blockly-funcs to-blockly-motion font-display text-xs font-bold text-white">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blockly-funcs font-display text-xs font-semibold text-white">
                 {session.user.name.slice(0, 2).toUpperCase()}
               </div>
             )}

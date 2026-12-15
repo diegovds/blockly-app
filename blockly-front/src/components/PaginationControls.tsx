@@ -30,7 +30,7 @@ export function PaginationControls({
       >
         Anterior
       </button>
-      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">
+      <span className="font-mono text-[11px] text-ink-3">
         {meta.page} / {meta.totalPages}
       </span>
       <button

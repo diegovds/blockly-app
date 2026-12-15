@@ -40,9 +40,7 @@ export default function SearchClient({ q }: Props) {
   return (
     <>
       <header className="mb-6">
-        <div className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-          // RESULTADOS
-        </div>
+        <div className="mb-1 font-mono text-xs text-ink-3">// resultados</div>
         <h1 className="font-display text-[28px] font-semibold leading-tight text-ink">
           {q ? (
             isLoading ? (
@@ -144,9 +142,7 @@ function ResultSection({
   return (
     <section className="mb-8">
       <div className="mb-3 flex items-center gap-3">
-        <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-          {title}
-        </h2>
+        <h2 className="font-mono text-xs text-ink-3">{title}</h2>
         <span className="rounded bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-3">
           {count}
         </span>

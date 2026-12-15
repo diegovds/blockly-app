@@ -77,7 +77,7 @@ export function AppModal({
           contentClassName,
         )}
         style={{
-          animation: 'app-modal-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
+          animation: 'app-modal-in 0.22s cubic-bezier(0.2,0,0,1) both',
           ...contentStyle,
         }}
       >

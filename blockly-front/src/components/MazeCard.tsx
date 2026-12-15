@@ -67,7 +67,7 @@ export default function MazeCard({
             onDelete()
           }}
           aria-label="Excluir jogo"
-          className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-md bg-ink/60 text-white/70 backdrop-blur-sm transition-all duration-200 hover:bg-blockly-danger hover:text-white md:opacity-0 md:group-hover:opacity-100"
+          className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-md bg-ink/60 text-white/70 transition-[background-color,color,opacity] duration-200 hover:bg-blockly-danger hover:text-white md:opacity-0 md:group-hover:opacity-100"
         >
           <svg
             width="13"
@@ -105,7 +105,7 @@ export default function MazeCard({
             <img
               src={levelPreview.src}
               alt={maze.name}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : levelPreview.status === 'unavailable' ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -121,7 +121,7 @@ export default function MazeCard({
             alt={maze.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 16vw"
-            className={`object-cover transition-all duration-500 group-hover:scale-[1.04] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => setImgLoaded(true)}
             onError={() => {
               setImgLoaded(true)
@@ -134,18 +134,13 @@ export default function MazeCard({
         )}
 
         {/* Overlay play no hover */}
-        <div className="absolute inset-0 flex items-center justify-center bg-ink/0 transition-all duration-300 group-hover:bg-ink/45">
-          <div className="flex h-11 w-11 scale-75 items-center justify-center rounded-full bg-white/95 text-ink opacity-0 shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+        <div className="absolute inset-0 flex items-center justify-center bg-ink/0 transition-colors duration-200 group-hover:bg-ink/45">
+          <div className="flex h-11 w-11 scale-95 items-center justify-center rounded-full bg-white/95 text-ink opacity-0 shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-[transform,opacity] duration-200 group-hover:scale-100 group-hover:opacity-100">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
           </div>
         </div>
-
-        {/* Badge de código */}
-        <span className="absolute left-2 top-2 rounded bg-blockly-funcs px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]">
-          #{maze.code}
-        </span>
       </Link>
 
       {/* Info */}
@@ -166,13 +161,19 @@ export default function MazeCard({
             <span className="h-1.5 w-1.5 rounded-full bg-blockly-loops" />
             {maze.executions} {maze.executions === 1 ? 'jogada' : 'jogadas'}
           </span>
+          <span
+            className="ml-auto font-mono"
+            title="Código do jogo, para buscar"
+          >
+            cód. {maze.code}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-[11px] text-ink-3">
             por <span className="font-medium text-ink-2">{authorName}</span>
           </span>
-          <span className="font-mono text-[10px] text-ink-3">
+          <span className="font-mono text-[11px] text-ink-3">
             {dayjs(maze.createdAt).format('DD/MM/YY')}
           </span>
         </div>

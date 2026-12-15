@@ -73,9 +73,7 @@ export default function RegisterForm() {
     <section className="grid min-h-[calc(100vh-72px)] overflow-hidden bg-background lg:grid-cols-[1fr_1.1fr]">
       <div className="grid place-items-center p-8 lg:p-12">
         <div className="w-full max-w-[400px]">
-          <div className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
-            NOVA CONTA
-          </div>
+          <div className="mb-2 font-mono text-xs text-ink-3">// nova conta</div>
           <h1 className="font-display text-3xl font-semibold text-ink">
             Comece a criar labirintos
           </h1>
@@ -136,7 +134,7 @@ export default function RegisterForm() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5 disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110 disabled:opacity-60"
             >
               {loading ? 'Criando...' : 'Criar minha conta'}
             </button>

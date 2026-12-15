@@ -37,7 +37,7 @@ export default function CreateClient() {
     createMaze.mutate(formData, {
       onSuccess: (maze) => {
         toast.dismiss(toastId)
-        toast.success('Jogo salvo com sucesso!')
+        toast.success('Jogo salvo.')
         router.push(`/mazes/${maze.id}`)
       },
       onError: (error) => {

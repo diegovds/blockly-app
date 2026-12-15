@@ -47,9 +47,7 @@ export default function Loading() {
       </div>
 
       <div className="mt-8 flex items-center gap-1.5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/35">
-          carregando
-        </span>
+        <span className="font-mono text-[11px] text-ink/35">carregando</span>
         <span className="cursor-blink font-mono text-[11px] text-ink/35">
           _
         </span>

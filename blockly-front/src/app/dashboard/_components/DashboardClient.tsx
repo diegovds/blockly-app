@@ -56,7 +56,7 @@ export default function DashboardClient({ user }: Props) {
     <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
       <section className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
+          <div className="mb-1 font-mono text-xs text-ink-3">
             // {profile.name}
           </div>
           <h1 className="font-display text-3xl font-semibold leading-tight text-ink">
@@ -72,7 +72,7 @@ export default function DashboardClient({ user }: Props) {
 
         <Link
           href="/mazes/create"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition hover:-translate-y-0.5"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110"
         >
           <Icon name="plus" className="h-4 w-4" />
           Novo jogo
@@ -189,7 +189,7 @@ export default function DashboardClient({ user }: Props) {
               border: '1px solid hsl(var(--cat-danger)/0.18)',
             }}
           >
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-blockly-danger/70">
+            <p className="font-mono text-[11px] text-blockly-danger/70">
               // deletando
             </p>
             <p className="mt-0.5 font-display text-[15px] font-semibold text-ink">
@@ -197,7 +197,7 @@ export default function DashboardClient({ user }: Props) {
             </p>
           </div>
 
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+          <p className="mt-3 font-mono text-[11px] text-ink-3">
             esta ação não pode ser desfeita.
           </p>
 
@@ -206,7 +206,7 @@ export default function DashboardClient({ user }: Props) {
             <button
               onClick={confirmDelete}
               disabled={deleteMaze.isPending}
-              className="inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-white transition hover:-translate-y-px disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-60"
               style={{
                 background: 'hsl(var(--cat-danger))',
                 boxShadow:
@@ -248,9 +248,7 @@ function Stat({
     <div
       className={`rounded-[10px] border border-t-4 border-border ${borderColor} bg-surface px-3.5 py-3`}
     >
-      <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-3">
-        {label}
-      </div>
+      <div className="font-mono text-[11px] text-ink-3">{label}</div>
       <div className="mt-1 font-display text-[22px] font-semibold leading-none text-ink">
         {value}
       </div>

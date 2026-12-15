@@ -9,10 +9,10 @@ export function HomeEmptyState() {
         <MazeSample size={230} variant="sun" />
       </div>
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">
+        <p className="font-mono text-[11px] text-ink-3">
           nenhum jogo encontrado
         </p>
-        <h3 className="mt-3 font-display text-4xl font-black leading-tight text-ink">
+        <h3 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink">
           Seja a primeira pessoa a publicar um labirinto.
         </h3>
         <p className="mt-4 max-w-xl text-sm leading-6 text-ink-3">
@@ -21,7 +21,7 @@ export function HomeEmptyState() {
         </p>
         <Link
           href="/mazes/create"
-          className="mt-7 inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-6 py-3 font-display font-black text-white shadow-[5px_5px_0_hsl(var(--cat-events))] transition hover:-translate-y-0.5"
+          className="mt-7 inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-6 py-3 font-display font-semibold text-white shadow-[5px_5px_0_hsl(var(--cat-events))] transition-[filter] hover:brightness-110"
         >
           Criar primeiro jogo
           <Icon name="plus" className="h-4 w-4" />

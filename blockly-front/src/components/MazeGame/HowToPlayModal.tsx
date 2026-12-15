@@ -97,7 +97,7 @@ export default function HowToPlayModal({
       <div className="h-[3px] bg-blockly-motion" />
 
       <div className="p-6">
-        <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-motion">
+        <p className="mb-0.5 font-mono text-[11px] text-blockly-motion">
           // ajuda
         </p>
         <AppModalTitle
@@ -120,7 +120,7 @@ export default function HowToPlayModal({
           {STEPS.map((step, i) => (
             <li key={step} className="flex items-start gap-3">
               <span
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[10px] font-semibold tabular-nums"
+                className="grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[11px] font-semibold tabular-nums"
                 style={{
                   background: 'rgba(255,255,255,0.07)',
                   border: '1px solid rgba(255,255,255,0.12)',
@@ -226,7 +226,7 @@ export default function HowToPlayModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
             style={{
               background: 'hsl(var(--cat-motion))',
               boxShadow:
@@ -250,7 +250,7 @@ function SectionLabel({
 }) {
   return (
     <p
-      className={`mb-2 font-mono text-[9px] uppercase tracking-[0.16em] ${className}`}
+      className={`mb-2 font-mono text-[11px] ${className}`}
       style={{ color: 'rgba(255,255,255,0.25)' }}
     >
       {children}
@@ -334,7 +334,7 @@ function MiniBlock({
 
 function Field({ children }: { children: ReactNode }) {
   return (
-    <span className="ml-1 rounded-[3px] bg-white/90 px-1 py-px text-[10px] text-black/75">
+    <span className="ml-1 rounded-[3px] bg-white/90 px-1 py-px text-[11px] text-black/75">
       {children}
     </span>
   )

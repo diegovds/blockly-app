@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-background px-6">
       {/* 404 fantasma de fundo */}
       <span
-        className="pointer-events-none absolute select-none font-mono font-bold leading-none text-ink"
+        className="pointer-events-none absolute select-none font-mono font-semibold leading-none text-ink"
         style={{ fontSize: 'clamp(140px, 28vw, 300px)', opacity: 0.04 }}
         aria-hidden
       >
@@ -49,9 +49,7 @@ export default function NotFound() {
 
       {/* Conteúdo */}
       <div className="relative z-10 max-w-[440px] animate-fade-up text-center">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/35">
-          // erro 404
-        </p>
+        <p className="mb-3 font-mono text-[11px] text-ink/35">// erro 404</p>
         <h1 className="font-display text-[40px] font-semibold leading-[1.1] tracking-tight text-ink">
           Labirinto não encontrado
         </h1>
@@ -63,7 +61,7 @@ export default function NotFound() {
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ink px-6 text-sm font-semibold text-white shadow-[0_2px_0_0_rgba(0,0,0,0.2),inset_0_-2px_0_rgba(0,0,0,0.15)] transition hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ink px-6 text-sm font-semibold text-white shadow-[0_2px_0_0_rgba(0,0,0,0.2),inset_0_-2px_0_rgba(0,0,0,0.15)] transition-[filter] hover:brightness-110"
           >
             ← Voltar ao início
           </Link>

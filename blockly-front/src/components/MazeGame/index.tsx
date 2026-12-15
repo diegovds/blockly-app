@@ -1110,7 +1110,7 @@ export default function MazeGame({
     <>
       <style>{`
         @keyframes overlay-in {
-          from { opacity: 0; transform: scale(0.88) translateY(10px); }
+          from { opacity: 0; transform: scale(0.97) translateY(6px); }
           to   { opacity: 1; transform: scale(1)    translateY(0);    }
         }
       `}</style>
@@ -1145,7 +1145,7 @@ export default function MazeGame({
                 {mazeName}
               </span>
               <span
-                className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider"
+                className="shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px]"
                 style={{
                   background: 'rgba(255,255,255,0.09)',
                   border: '1px solid rgba(255,255,255,0.1)',
@@ -1168,7 +1168,7 @@ export default function MazeGame({
                 <div key={i} className="flex items-center">
                   {i > 0 && (
                     <div
-                      className="transition-all duration-300"
+                      className="transition-colors duration-200"
                       style={{
                         width: isMany ? 4 : 8,
                         height: 1,
@@ -1180,7 +1180,7 @@ export default function MazeGame({
                   )}
                   {isMany ? (
                     <div
-                      className="rounded-full transition-all duration-300"
+                      className="rounded-full transition-colors duration-200"
                       style={{
                         width: isActive ? 20 : isDone ? 6 : 5,
                         height: 4,
@@ -1189,17 +1189,14 @@ export default function MazeGame({
                           : isDone
                             ? 'hsl(var(--cat-loops) / 0.7)'
                             : 'rgba(255,255,255,0.2)',
-                        boxShadow: isActive
-                          ? '0 0 8px hsl(var(--cat-events) / 0.6)'
-                          : undefined,
                       }}
                     />
                   ) : (
                     <div
-                      className="relative flex items-center justify-center rounded-full transition-all duration-300"
+                      className="relative flex items-center justify-center rounded-full transition-colors duration-200"
                       style={{
-                        width: isActive ? 22 : 17,
-                        height: isActive ? 22 : 17,
+                        width: 22,
+                        height: 22,
                         background: isActive
                           ? 'hsl(var(--cat-events))'
                           : isDone
@@ -1212,9 +1209,6 @@ export default function MazeGame({
                               ? 'hsl(var(--cat-loops) / 0.5)'
                               : 'rgba(255,255,255,0.15)'
                         }`,
-                        boxShadow: isActive
-                          ? '0 0 10px hsl(var(--cat-events) / 0.5)'
-                          : undefined,
                       }}
                     >
                       {isDone ? (
@@ -1234,8 +1228,8 @@ export default function MazeGame({
                         <span
                           style={{
                             fontFamily: 'var(--font-mono, monospace)',
-                            fontSize: 8,
-                            fontWeight: 700,
+                            fontSize: 11,
+                            fontWeight: 600,
                             lineHeight: 1,
                             color: isActive
                               ? 'hsl(219,46%,7%)'
@@ -1283,7 +1277,7 @@ export default function MazeGame({
               type="button"
               disabled={!canRun}
               onClick={handleRun}
-              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px disabled:opacity-35"
+              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-35"
               style={{
                 background: 'hsl(var(--cat-loops))',
                 boxShadow:
@@ -1343,7 +1337,7 @@ export default function MazeGame({
                   <div
                     style={{
                       animation:
-                        'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
+                        'overlay-in 0.22s cubic-bezier(0.2,0,0,1) both',
                       background: 'hsl(219,46%,11%)',
                       borderRadius: 18,
                       border: '1px solid rgba(255,255,255,0.09)',
@@ -1382,7 +1376,7 @@ export default function MazeGame({
                       <p
                         style={{
                           fontFamily: 'var(--font-display,sans-serif)',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           fontSize: 20,
                           color: 'rgba(255,255,255,0.92)',
                           margin: 0,
@@ -1390,17 +1384,15 @@ export default function MazeGame({
                         }}
                       >
                         {levelIdx + 1 < levels.length
-                          ? `Nível ${levelIdx + 1} concluído!`
-                          : 'Todos os níveis completos!'}
+                          ? `Nível ${levelIdx + 1} concluído`
+                          : 'Todos os níveis concluídos'}
                       </p>
                       <p
                         style={{
                           fontFamily: 'var(--font-mono,monospace)',
-                          fontSize: 10,
-                          color: 'rgba(255,255,255,0.4)',
+                          fontSize: 12,
+                          color: 'rgba(255,255,255,0.5)',
                           margin: '4px 0 0',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.1em',
                         }}
                       >
                         {levelIdx + 1 < levels.length
@@ -1426,15 +1418,13 @@ export default function MazeGame({
                             padding: '5px 12px',
                             borderBottom: '1px solid rgba(255,255,255,0.08)',
                             fontFamily: 'var(--font-mono,monospace)',
-                            fontSize: 9,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.1em',
+                            fontSize: 11,
                           }}
                         >
                           <span
                             style={{
                               color: 'hsl(125,32%,52%)',
-                              fontWeight: 700,
+                              fontWeight: 600,
                             }}
                           >
                             código gerado
@@ -1498,7 +1488,7 @@ export default function MazeGame({
                         borderRadius: 11,
                         padding: '11px 0',
                         fontFamily: 'var(--font-display,sans-serif)',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: 15,
                         cursor: 'pointer',
                         boxShadow:
@@ -1525,7 +1515,7 @@ export default function MazeGame({
                   <div
                     style={{
                       animation:
-                        'overlay-in 0.22s cubic-bezier(0.34,1.4,0.64,1) both',
+                        'overlay-in 0.22s cubic-bezier(0.2,0,0,1) both',
                       background: 'hsl(219,46%,11%)',
                       borderRadius: 18,
                       border: '1px solid rgba(255,255,255,0.09)',
@@ -1564,21 +1554,20 @@ export default function MazeGame({
                       <p
                         style={{
                           fontFamily: 'var(--font-display,sans-serif)',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           fontSize: 18,
                           color: 'rgba(255,255,255,0.92)',
                           margin: 0,
                         }}
                       >
-                        Caminho bloqueado!
+                        Caminho bloqueado
                       </p>
                       <p
                         style={{
                           fontFamily: 'var(--font-mono,monospace)',
-                          fontSize: 10,
-                          color: 'rgba(255,255,255,0.4)',
+                          fontSize: 12,
+                          color: 'rgba(255,255,255,0.5)',
                           margin: '4px 0 0',
-                          letterSpacing: '0.06em',
                         }}
                       >
                         tente uma sequência diferente
@@ -1594,7 +1583,7 @@ export default function MazeGame({
                         borderRadius: 11,
                         padding: '10px 0',
                         fontFamily: 'var(--font-display,sans-serif)',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: 14,
                         cursor: 'pointer',
                         boxShadow:
@@ -1619,7 +1608,7 @@ export default function MazeGame({
                   <div
                     style={{
                       animation:
-                        'overlay-in 0.25s cubic-bezier(0.34,1.4,0.64,1) both',
+                        'overlay-in 0.25s cubic-bezier(0.2,0,0,1) both',
                       background: 'hsl(219,46%,11%)',
                       borderRadius: 18,
                       border: '1px solid rgba(255,255,255,0.09)',
@@ -1658,23 +1647,21 @@ export default function MazeGame({
                     <p
                       style={{
                         fontFamily: 'var(--font-display,sans-serif)',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: 22,
                         color: 'rgba(255,255,255,0.92)',
                         margin: 0,
                         lineHeight: 1.2,
                       }}
                     >
-                      Jogo concluído!
+                      Jogo concluído
                     </p>
                     <p
                       style={{
                         fontFamily: 'var(--font-mono,monospace)',
-                        fontSize: 10,
-                        color: 'rgba(255,255,255,0.4)',
+                        fontSize: 12,
+                        color: 'rgba(255,255,255,0.5)',
                         margin: 0,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
                       }}
                     >
                       {levels.length} {levels.length === 1 ? 'nível' : 'níveis'}{' '}
@@ -1700,7 +1687,7 @@ export default function MazeGame({
                         borderRadius: 11,
                         padding: '11px 0',
                         fontFamily: 'var(--font-display,sans-serif)',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: 15,
                         textDecoration: 'none',
                         border: '1px solid rgba(255,255,255,0.12)',
@@ -1746,7 +1733,7 @@ export default function MazeGame({
               }}
             >
               <span
-                className="mr-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+                className="mr-2 font-mono text-[11px]"
                 style={{ color: 'rgba(255,255,255,0.35)' }}
               >
                 legenda
@@ -1797,14 +1784,14 @@ export default function MazeGame({
                     />
                   )}
                   <span
-                    className="font-mono text-[10px] font-medium"
+                    className="font-mono text-[11px] font-medium"
                     style={{ color: 'rgba(255,255,255,0.72)' }}
                   >
                     {label}
                   </span>
                   {i < arr.length - 1 && (
                     <span
-                      className="mx-2 text-[9px]"
+                      className="mx-2 text-[11px]"
                       style={{ color: 'rgba(255,255,255,0.15)' }}
                     >
                       ·
@@ -1822,13 +1809,13 @@ export default function MazeGame({
               style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
             >
               <span
-                className="font-mono text-[9px] uppercase tracking-[0.16em]"
+                className="font-mono text-[11px]"
                 style={{ color: 'rgba(255,255,255,0.25)' }}
               >
                 // editor de blocos
               </span>
               <span
-                className="ml-auto font-mono text-[9px]"
+                className="ml-auto font-mono text-[11px]"
                 style={{ color: 'rgba(255,255,255,0.2)' }}
               >
                 {!editorReady

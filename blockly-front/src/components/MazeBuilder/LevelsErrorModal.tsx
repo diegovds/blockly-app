@@ -56,7 +56,7 @@ export default function LevelsErrorModal({
           </svg>
         </div>
 
-        <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-vars">
+        <p className="mb-0.5 font-mono text-[11px] text-blockly-vars">
           // incompleto
         </p>
         <AppModalTitle

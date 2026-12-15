@@ -20,8 +20,8 @@ export function HomeClient() {
       <HomeHero totalMazes={meta?.totalCategories} />
 
       <section id="jogos" className="px-6 pb-8 pt-3 lg:px-9">
-        <div className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-ink-3">
-          // CRIADOS RECENTEMENTE
+        <div className="mb-3 font-mono text-xs text-ink-3">
+          // criados recentemente
         </div>
 
         {isLoading ? (

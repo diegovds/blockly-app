@@ -56,14 +56,14 @@ const TileFlow = () => (
     ].map(({ label, style }, i, arr) => (
       <span key={label} className="flex items-center gap-1">
         <span
-          className="rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold leading-none"
+          className="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none"
           style={style}
         >
           {label}
         </span>
         {i < arr.length - 1 && (
           <span
-            className="text-[9px]"
+            className="text-[11px]"
             style={{ color: 'rgba(255,255,255,0.2)' }}
           >
             →
@@ -71,7 +71,7 @@ const TileFlow = () => (
         )}
       </span>
     ))}
-    <span className="text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
+    <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
       → vazio…
     </span>
   </div>
@@ -96,7 +96,7 @@ export default function InstructionsModal({
       <div className="h-[3px] bg-blockly-motion" />
 
       <div className="p-6">
-        <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-blockly-motion">
+        <p className="mb-0.5 font-mono text-[11px] text-blockly-motion">
           // ajuda
         </p>
         <AppModalTitle
@@ -108,7 +108,7 @@ export default function InstructionsModal({
 
         {/* Canvas */}
         <p
-          className="mb-2 mt-5 font-mono text-[9px] uppercase tracking-[0.16em]"
+          className="mb-2 mt-5 font-mono text-[11px]"
           style={{ color: 'rgba(255,255,255,0.25)' }}
         >
           canvas
@@ -144,7 +144,7 @@ export default function InstructionsModal({
 
         {/* Níveis */}
         <p
-          className="mb-2 font-mono text-[9px] uppercase tracking-[0.16em]"
+          className="mb-2 font-mono text-[11px]"
           style={{ color: 'rgba(255,255,255,0.25)' }}
         >
           níveis
@@ -192,7 +192,7 @@ export default function InstructionsModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 active:translate-y-0"
+          className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
           style={{
             background: 'hsl(var(--cat-motion))',
             boxShadow:

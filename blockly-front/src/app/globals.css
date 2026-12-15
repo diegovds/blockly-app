@@ -39,10 +39,13 @@
 
     --font-display: var(--font-outfit), Outfit, system-ui, sans-serif;
     --font-ui: var(--font-inter), Inter, system-ui, sans-serif;
-    --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
+    --font-mono:
+      var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
   }
 
-  * { @apply border-border box-border; }
+  * {
+    @apply box-border border-border;
+  }
 
   html {
     scroll-behavior: smooth;
@@ -64,19 +67,33 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
     min-height: 100dvh;
     max-width: 1600px;
     margin-left: auto;
     margin-right: auto;
   }
 
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; border-radius: 99px; }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--cat-loops) / 0.55); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--cat-loops) / 0.85); }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--cat-loops) / 0.55);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--cat-loops) / 0.85);
+  }
 
-  html { scrollbar-width: thin; scrollbar-color: hsl(var(--cat-loops) / 0.55) transparent; }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--cat-loops) / 0.55) transparent;
+  }
 
   ::selection {
     background: hsl(var(--primary) / 0.3);
@@ -86,39 +103,47 @@
 
 @layer components {
   .maze-card {
-    @apply relative overflow-hidden rounded-lg border bg-card text-card-foreground transition-all duration-300;
-    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.14), 0 12px 28px -18px hsl(var(--ink) / 0.28);
+    @apply relative overflow-hidden rounded-lg border bg-card text-card-foreground transition-[border-color,box-shadow] duration-200;
+    box-shadow:
+      0 2px 0 0 hsl(var(--ink) / 0.14),
+      0 12px 28px -18px hsl(var(--ink) / 0.28);
   }
   .maze-card:hover {
     border-color: hsl(var(--cat-motion) / 0.35);
-    box-shadow: 0 3px 0 0 hsl(var(--ink) / 0.16), 0 18px 34px -20px hsl(var(--ink) / 0.35);
-    transform: translateY(-2px);
+    box-shadow:
+      0 3px 0 0 hsl(var(--ink) / 0.16),
+      0 18px 34px -20px hsl(var(--ink) / 0.35);
   }
 
   .glow-btn {
     @apply relative overflow-hidden;
-    transition: box-shadow 0.2s, transform 0.15s;
+    transition:
+      box-shadow 0.2s,
+      transform 0.12s;
   }
   .glow-btn:hover:not(:disabled) {
-    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.18), 0 14px 28px -18px hsl(var(--ink) / 0.4);
-    transform: translateY(-1px);
+    box-shadow:
+      0 2px 0 0 hsl(var(--ink) / 0.18),
+      0 14px 28px -18px hsl(var(--ink) / 0.4);
   }
   .glow-btn:active:not(:disabled) {
-    transform: translateY(0);
+    transform: scale(0.98);
   }
 
   .tag-mono {
-    @apply font-mono text-xs tracking-widest uppercase;
+    @apply font-mono text-xs;
     color: hsl(var(--cat-motion));
   }
 
   .panel {
     @apply rounded-lg border bg-card p-6;
-    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.12), 0 12px 28px -18px hsl(var(--ink) / 0.22);
+    box-shadow:
+      0 2px 0 0 hsl(var(--ink) / 0.12),
+      0 12px 28px -18px hsl(var(--ink) / 0.22);
   }
 
   .input-field {
-    @apply w-full rounded-md border bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all;
+    @apply w-full rounded-md border bg-card px-4 py-2.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground;
     border-color: hsl(var(--border));
   }
   .input-field:focus {
@@ -128,23 +153,50 @@
 }
 
 @layer utilities {
-  .animate-fade-up { animation: fade-up 0.4s ease-out both; }
-  .animate-fade-up-1 { animation: fade-up 0.4s 0.05s ease-out both; }
-  .animate-fade-up-2 { animation: fade-up 0.4s 0.10s ease-out both; }
-  .animate-fade-up-3 { animation: fade-up 0.4s 0.15s ease-out both; }
-  .animate-fade-up-4 { animation: fade-up 0.4s 0.20s ease-out both; }
+  .animate-fade-up {
+    animation: fade-up 0.4s ease-out both;
+  }
+  .animate-fade-up-1 {
+    animation: fade-up 0.4s 0.05s ease-out both;
+  }
+  .animate-fade-up-2 {
+    animation: fade-up 0.4s 0.1s ease-out both;
+  }
+  .animate-fade-up-3 {
+    animation: fade-up 0.4s 0.15s ease-out both;
+  }
+  .animate-fade-up-4 {
+    animation: fade-up 0.4s 0.2s ease-out both;
+  }
 
-  .text-glow { text-shadow: 0 0 20px hsl(var(--primary) / 0.6); }
+  .text-glow {
+    text-shadow: 0 0 20px hsl(var(--primary) / 0.6);
+  }
 
-  .border-glow { border-color: hsl(var(--primary) / 0.4); box-shadow: 0 0 12px hsl(var(--primary) / 0.15); }
+  .border-glow {
+    border-color: hsl(var(--primary) / 0.4);
+    box-shadow: 0 0 12px hsl(var(--primary) / 0.15);
+  }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes app-modal-in {
-  from { opacity: 0; transform: scale(0.88) translateY(12px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }

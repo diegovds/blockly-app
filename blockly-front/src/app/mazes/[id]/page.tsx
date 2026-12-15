@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!maze) return { title: 'Jogo não encontrado' }
   return {
     title: `My BLOCKLY Maze | ${maze.name}`,
-    description: `Jogo criado por ${maze.user?.name}. Jogue agora!`,
+    description: `Jogo criado por ${maze.user?.name}. Resolva o labirinto com blocos.`,
   }
 }
 
