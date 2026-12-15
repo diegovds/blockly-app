@@ -43,6 +43,19 @@ function loadImage(src: string) {
   return image
 }
 
+/**
+ * full: 700 x 600, o tamanho do nível, para a página de detalhes.
+ * card: 800 x 600 (4:3, a proporção do card), com o nível reduzido e
+ * centralizado: object-cover não recorta nada, e o selo do código no canto
+ * do card não cobre o personagem quando ele está na primeira linha.
+ */
+export type PreviewFrame = 'full' | 'card'
+
+const FRAMES: Record<PreviewFrame, { width: number; scale: number }> = {
+  full: { width: dimensions.width, scale: 1 },
+  card: { width: (dimensions.height * 4) / 3, scale: 0.75 },
+}
+
 // Um mesmo nível aparece em vários cards e páginas: desenha uma vez só
 const previews = new Map<string, Promise<string>>()
 
@@ -50,27 +63,31 @@ const previews = new Map<string, Promise<string>>()
  * Desenha o nível como o preview que o editor gera ao salvar: tiles do
  * caminho, personagem no início e marcador no fim. No lugar da imagem de
  * fundo, que estes labirintos não têm, usa o fundo escuro com a grade do jogo.
- * Retorna um data URL PNG de 700 x 600.
+ * Retorna um data URL PNG.
  */
-export function renderLevelPreview(level: Level): Promise<string> {
-  const key = JSON.stringify(level)
+export function renderLevelPreview(
+  level: Level,
+  frame: PreviewFrame = 'full',
+): Promise<string> {
+  const key = `${frame}:${JSON.stringify(level)}`
   let preview = previews.get(key)
   if (!preview) {
-    preview = draw(level)
+    preview = draw(level, frame)
     previews.set(key, preview)
     preview.catch(() => previews.delete(key))
   }
   return preview
 }
 
-async function draw(level: Level) {
+async function draw(level: Level, frame: PreviewFrame) {
   const [tiles, pegman, marker] = await Promise.all([
     loadImage(tilesSrc),
     loadImage(pegmanSrc),
     loadImage(markerSrc),
   ])
 
-  const { width, height } = dimensions
+  const { height } = dimensions
+  const { width, scale } = FRAMES[frame]
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -79,18 +96,30 @@ async function draw(level: Level) {
   ctx.fillStyle = NO_IMAGE_BACKGROUND
   ctx.fillRect(0, 0, width, height)
 
+  // Centraliza o nível na escala do frame
+  const offsetX = (width - dimensions.width * scale) / 2
+  const offsetY = (height - dimensions.height * scale) / 2
+  ctx.translate(offsetX, offsetY)
+  ctx.scale(scale, scale)
+
+  // A grade usa as mesmas coordenadas dos tiles, então continua alinhada
+  // com eles e cobre a folga em volta do nível
+  const left = -Math.ceil(offsetX / scale / squareSize) * squareSize
+  const top = -Math.ceil(offsetY / scale / squareSize) * squareSize
+  const right = dimensions.width - left
+  const bottom = dimensions.height - top
   ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
-  ctx.lineWidth = 1
-  for (let x = 0.5; x <= width; x += squareSize) {
+  ctx.lineWidth = 1 / scale
+  for (let x = left; x <= right; x += squareSize) {
     ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, height)
+    ctx.moveTo(x, top)
+    ctx.lineTo(x, bottom)
     ctx.stroke()
   }
-  for (let y = 0.5; y <= height; y += squareSize) {
+  for (let y = top; y <= bottom; y += squareSize) {
     ctx.beginPath()
-    ctx.moveTo(0, y)
-    ctx.lineTo(width, y)
+    ctx.moveTo(left, y)
+    ctx.lineTo(right, y)
     ctx.stroke()
   }
 
@@ -132,7 +161,8 @@ async function draw(level: Level) {
           50,
           50,
           x * squareSize + 1.5,
-          y * squareSize - 8,
+          // Na 1ª linha o sprite sairia pelo topo da imagem
+          Math.max(offsetY > 0 ? -8 : 0, y * squareSize - 8),
           50,
           50,
         )
@@ -144,7 +174,7 @@ async function draw(level: Level) {
           20,
           34,
           x * squareSize + 15,
-          y * squareSize - 8,
+          Math.max(offsetY > 0 ? -8 : 0, y * squareSize - 8),
           20,
           34,
         )

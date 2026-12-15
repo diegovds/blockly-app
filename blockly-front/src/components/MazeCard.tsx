@@ -48,7 +48,7 @@ export default function MazeCard({
   const imageSrc = maze.previewUrl || maze.imageUrl
   // Sem imagem (como nos labirintos do seed) ou com erro: desenha o 1º nível
   const needsLevelPreview = !imageSrc || imgError
-  const levelPreview = useLevelPreview(levels, needsLevelPreview)
+  const levelPreview = useLevelPreview(levels, needsLevelPreview, 'card')
   const loading = needsLevelPreview
     ? levelPreview.status === 'idle' || levelPreview.status === 'loading'
     : !imgLoaded

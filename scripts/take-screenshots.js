@@ -145,7 +145,7 @@ async function main() {
     { name: '02-about',     label: 'Sobre',     role: 'public', path: '/about',                 auth: false },
     { name: '03-login',     label: 'Login',     role: 'public', path: '/login',                 auth: false },
     { name: '04-register',  label: 'Cadastro',  role: 'public', path: '/register',              auth: false },
-    { name: '05-search',    label: 'Busca',     role: 'public', path: '/search?q=Primeira',     auth: false },
+    { name: '05-search',    label: 'Busca',     role: 'public', path: '/search?q=Escada',     auth: false },
     { name: '06-maze',      label: 'Labirinto', role: 'public', path: `/mazes/${mazeId}`,       auth: false },
     { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false, skipMobile: true },
     // Usuário autenticado

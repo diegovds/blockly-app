@@ -1,6 +1,10 @@
 'use client'
 
-import { parseLevels, renderLevelPreview } from '@/utils/level-preview'
+import {
+  parseLevels,
+  renderLevelPreview,
+  type PreviewFrame,
+} from '@/utils/level-preview'
 import { useEffect, useMemo, useState } from 'react'
 
 type LevelPreview =
@@ -16,6 +20,7 @@ type LevelPreview =
 export function useLevelPreview(
   levels: unknown,
   enabled: boolean,
+  frame: PreviewFrame = 'full',
 ): LevelPreview {
   const firstLevel = useMemo(() => parseLevels(levels)[0], [levels])
   const [preview, setPreview] = useState<LevelPreview>({ status: 'idle' })
@@ -32,7 +37,7 @@ export function useLevelPreview(
 
     let ignore = false
     setPreview({ status: 'loading' })
-    renderLevelPreview(firstLevel)
+    renderLevelPreview(firstLevel, frame)
       .then((src) => {
         if (!ignore) setPreview({ status: 'ready', src })
       })
@@ -43,7 +48,7 @@ export function useLevelPreview(
     return () => {
       ignore = true
     }
-  }, [enabled, firstLevel])
+  }, [enabled, firstLevel, frame])
 
   return preview
 }

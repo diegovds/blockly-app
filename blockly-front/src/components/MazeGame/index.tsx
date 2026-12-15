@@ -518,7 +518,8 @@ export default function MazeGame({
           20,
           34,
           finishPos.x * SQ + 15,
-          finishPos.y * SQ - 8,
+          // Na 1ª linha o marcador sairia pelo topo do canvas
+          Math.max(0, finishPos.y * SQ - 8),
           20,
           34,
         )
@@ -534,7 +535,7 @@ export default function MazeGame({
           PEGMAN_FRAME_W,
           PEGMAN_FRAME_H,
           px * SQ + SQ / 2 - pegmanW / 2 + PEGMAN_OFFSET_X,
-          py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y,
+          Math.max(0, py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y),
           pegmanW,
           pegmanH,
         )

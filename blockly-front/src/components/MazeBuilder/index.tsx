@@ -138,7 +138,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               50,
               50,
               x * squareSize + 1.5,
-              y * squareSize - 8,
+              Math.max(0, y * squareSize - 8),
               50,
               50,
             )
@@ -150,7 +150,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
               20,
               34,
               x * squareSize + 15,
-              y * squareSize - 8,
+              Math.max(0, y * squareSize - 8),
               20,
               34,
             )
@@ -373,7 +373,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 50,
                 50,
                 x * squareSize + 1.5,
-                y * squareSize - 8,
+                Math.max(0, y * squareSize - 8),
                 50,
                 50,
               )
@@ -386,7 +386,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 20,
                 34,
                 x * squareSize + 15,
-                y * squareSize - 8,
+                Math.max(0, y * squareSize - 8),
                 20,
                 34,
               )
