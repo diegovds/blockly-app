@@ -805,6 +805,8 @@ export default function MazeGame({
       workspaceRef.current = B.inject(editorRef.current, {
         toolbox,
         theme: darkTheme,
+        // Servido localmente: o padrão (blockly-demo.appspot.com) retorna 404 e quebra o sprite da lixeira
+        media: '/blockly-media/',
         scrollbars: false,
         trashcan: true,
         move: { scrollbars: false, drag: true, wheel: true },
