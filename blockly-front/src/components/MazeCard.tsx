@@ -1,5 +1,6 @@
 'use client'
 
+import { useLevelPreview } from '@/hooks/use-level-preview'
 import type {
   GetMazes200,
   GetMazesId200,
@@ -11,6 +12,7 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Image from 'next/image'
 import Link from 'next/link'
+import { parseLevels } from '@/utils/level-preview'
 import { useState } from 'react'
 
 dayjs.locale('pt-br')
@@ -31,7 +33,6 @@ type Props = {
   authorName?: string
 }
 
-
 export default function MazeCard({
   maze,
   onDelete,
@@ -42,8 +43,15 @@ export default function MazeCard({
   const [imgError, setImgError] = useState(false)
   const delay = `${index * 60}ms`
   const authorName = authorNameProp ?? maze.user?.name ?? 'desconhecido'
-  const levelCount = getLevelCount(maze)
+  const levels = 'levels' in maze ? maze.levels : undefined
+  const levelCount = parseLevels(levels).length
   const imageSrc = maze.previewUrl || maze.imageUrl
+  // Sem imagem (como nos labirintos do seed) ou com erro: desenha o 1º nível
+  const needsLevelPreview = !imageSrc || imgError
+  const levelPreview = useLevelPreview(levels, needsLevelPreview)
+  const loading = needsLevelPreview
+    ? levelPreview.status === 'idle' || levelPreview.status === 'loading'
+    : !imgLoaded
 
   return (
     <article
@@ -85,19 +93,28 @@ export default function MazeCard({
         className="relative block overflow-hidden bg-[#d8d2bf]"
         style={{ aspectRatio: '4 / 3' }}
       >
-        {!imgLoaded && !imgError && (
+        {loading && (
           <div className="absolute inset-0 grid place-items-center">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-ink/20 border-t-ink/60" />
           </div>
         )}
 
-        {imgError || !imageSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src="/maze-default.svg"
-            alt="sem imagem"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+        {needsLevelPreview ? (
+          levelPreview.status === 'ready' ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={levelPreview.src}
+              alt={maze.name}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+          ) : levelPreview.status === 'unavailable' ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/maze-default.svg"
+              alt="sem imagem"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : null
         ) : (
           <Image
             src={imageSrc}
@@ -162,18 +179,4 @@ export default function MazeCard({
       </Link>
     </article>
   )
-}
-
-function getLevelCount(maze: Maze) {
-  const levels = 'levels' in maze ? maze.levels : undefined
-  if (Array.isArray(levels)) return levels.length
-  if (typeof levels === 'string') {
-    try {
-      const parsed = JSON.parse(levels)
-      return Array.isArray(parsed) ? parsed.length : 0
-    } catch {
-      return 0
-    }
-  }
-  return 0
 }

@@ -1,0 +1,153 @@
+import {
+  dimensions,
+  markerSrc,
+  pegmanSrc,
+  shapes,
+  squareSize,
+  tilesSrc,
+} from './mazeBuilderUtilities'
+
+export type Level = number[][]
+
+/** Os níveis chegam da API como `unknown`: array ou string JSON */
+export function parseLevels(levels: unknown): Level[] {
+  const value =
+    typeof levels === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(levels)
+          } catch {
+            return []
+          }
+        })()
+      : levels
+  return Array.isArray(value) ? (value as Level[]) : []
+}
+
+const images = new Map<string, Promise<HTMLImageElement>>()
+
+function loadImage(src: string) {
+  let image = images.get(src)
+  if (!image) {
+    image = new Promise((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = reject
+      img.src = src
+    })
+    images.set(src, image)
+  }
+  return image
+}
+
+// Um mesmo nível aparece em vários cards e páginas: desenha uma vez só
+const previews = new Map<string, Promise<string>>()
+
+/**
+ * Desenha o nível como o preview que o editor gera ao salvar: tiles do
+ * caminho, personagem no início e marcador no fim. No lugar da imagem de
+ * fundo, que estes labirintos não têm, usa o fundo escuro com a grade do jogo.
+ * Retorna um data URL PNG de 700 x 600.
+ */
+export function renderLevelPreview(level: Level): Promise<string> {
+  const key = JSON.stringify(level)
+  let preview = previews.get(key)
+  if (!preview) {
+    preview = draw(level)
+    previews.set(key, preview)
+    preview.catch(() => previews.delete(key))
+  }
+  return preview
+}
+
+async function draw(level: Level) {
+  const [tiles, pegman, marker] = await Promise.all([
+    loadImage(tilesSrc),
+    loadImage(pegmanSrc),
+    loadImage(markerSrc),
+  ])
+
+  const { width, height } = dimensions
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')!
+
+  ctx.fillStyle = 'hsl(219, 46%, 10%)'
+  ctx.fillRect(0, 0, width, height)
+
+  ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
+  ctx.lineWidth = 1
+  for (let x = 0.5; x <= width; x += squareSize) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, height)
+    ctx.stroke()
+  }
+  for (let y = 0.5; y <= height; y += squareSize) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(width, y)
+    ctx.stroke()
+  }
+
+  const rows = level.length
+  const cols = level[0]?.length ?? 0
+  const at = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= cols || y >= rows || level[y][x] === 0 ? '0' : '1'
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const cell = level[y][x]
+      if (cell === 0) continue
+
+      let shape = `${at(x, y)}${at(x, y - 1)}${at(x - 1, y)}${at(x, y + 1)}${at(x + 1, y)}`
+      if (shape === '10000') shape = '11111'
+      const [left, top] = shapes[shape as keyof typeof shapes] ?? shapes.null0
+      ctx.drawImage(
+        tiles,
+        left * squareSize,
+        top * squareSize,
+        squareSize,
+        squareSize,
+        x * squareSize,
+        y * squareSize,
+        squareSize,
+        squareSize,
+      )
+    }
+  }
+
+  // Personagem e marcador por cima dos tiles, como no editor
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (level[y][x] === 2) {
+        ctx.drawImage(
+          pegman,
+          0,
+          0,
+          50,
+          50,
+          x * squareSize + 1.5,
+          y * squareSize - 8,
+          50,
+          50,
+        )
+      } else if (level[y][x] === 3) {
+        ctx.drawImage(
+          marker,
+          0,
+          0,
+          20,
+          34,
+          x * squareSize + 15,
+          y * squareSize - 8,
+          20,
+          34,
+        )
+      }
+    }
+  }
+
+  return canvas.toDataURL('image/png')
+}

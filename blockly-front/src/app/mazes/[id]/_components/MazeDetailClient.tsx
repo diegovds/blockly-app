@@ -1,7 +1,9 @@
 'use client'
 
 import { Icon } from '@/components/ui/icon'
+import { useLevelPreview } from '@/hooks/use-level-preview'
 import type { GetMazesId200 } from '@/http/api'
+import { parseLevels } from '@/utils/level-preview'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
@@ -23,8 +25,15 @@ export default function MazeDetailClient({ maze }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
-  const levels = useMemo(() => getLevels(maze.levels), [maze.levels])
+  const levels = useMemo(() => parseLevels(maze.levels), [maze.levels])
   const levelCount = Math.max(levels.length, 1)
+  const imageSrc = maze.previewUrl || maze.imageUrl
+  // Sem imagem (como nos labirintos do seed) ou com erro: desenha o 1º nível
+  const needsLevelPreview = !imageSrc || imgError
+  const levelPreview = useLevelPreview(maze.levels, needsLevelPreview)
+  const loading = needsLevelPreview
+    ? levelPreview.status === 'idle' || levelPreview.status === 'loading'
+    : !imgLoaded
 
   useEffect(() => {
     const img = imgRef.current
@@ -131,7 +140,7 @@ export default function MazeDetailClient({ maze }: Props) {
               {/* Imagem */}
               <div className="p-4">
                 <div className="relative aspect-[7/6] w-[min(560px,calc(100vw-5rem))] overflow-hidden rounded-lg">
-                  {!imgLoaded && !imgError && (
+                  {loading && (
                     <div className="absolute inset-0 grid place-items-center">
                       <div
                         className="h-7 w-7 animate-spin rounded-full border-2"
@@ -142,19 +151,28 @@ export default function MazeDetailClient({ maze }: Props) {
                       />
                     </div>
                   )}
-                  {imgError && (
+                  {needsLevelPreview && levelPreview.status === 'ready' && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src="/maze-default.svg"
-                      alt="sem imagem de fundo"
-                      className="block h-full w-full object-contain"
+                      src={levelPreview.src}
+                      alt={maze.name}
+                      className="block h-auto w-full"
                     />
                   )}
-                  {!imgError && (
+                  {needsLevelPreview &&
+                    levelPreview.status === 'unavailable' && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src="/maze-default.svg"
+                        alt="sem imagem de fundo"
+                        className="block h-full w-full object-contain"
+                      />
+                    )}
+                  {!needsLevelPreview && (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       ref={imgRef}
-                      src={maze.previewUrl || maze.imageUrl || undefined}
+                      src={imageSrc}
                       alt={maze.name}
                       className={`block h-auto w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                       onLoad={() => setImgLoaded(true)}
@@ -332,17 +350,4 @@ function TerminalStat({
       </span>
     </div>
   )
-}
-
-function getLevels(levels: unknown): unknown[] {
-  if (Array.isArray(levels)) return levels
-  if (typeof levels === 'string') {
-    try {
-      const parsed = JSON.parse(levels)
-      return Array.isArray(parsed) ? parsed : []
-    } catch {
-      return []
-    }
-  }
-  return []
 }
