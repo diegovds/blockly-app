@@ -351,6 +351,8 @@ export default function MazeGame({
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const [generatedCode, setGeneratedCode] = useState('')
   const [isMobile, setIsMobile] = useState(false)
+  // Abaixo de lg, labirinto e blocos dividem a tela em abas
+  const [mobileTab, setMobileTab] = useState<'maze' | 'blocks'>('maze')
   const [playToken, setPlayToken] = useState('')
   const [showHelp, setShowHelp] = useState(false)
   // Usar a solução automática em qualquer nível tira a conclusão das execuções
@@ -423,7 +425,7 @@ export default function MazeGame({
     [level, startPos],
   )
 
-  // Mobile detection
+  // Layout compacto (abas) abaixo de lg
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 1024)
     check()
@@ -795,7 +797,10 @@ export default function MazeGame({
         scrollbars: false,
         trashcan: true,
         move: { scrollbars: false, drag: true, wheel: true },
-        zoom: { startScale: 1.0 },
+        zoom: {
+          startScale: window.innerWidth < 640 ? 0.8 : 1.0,
+          pinch: true,
+        },
       })
 
       // Inject dark theme CSS — most reliable approach across Blockly versions
@@ -896,6 +901,7 @@ export default function MazeGame({
 
     if (!hasMazeBlocks(ws)) {
       ws.getToolbox?.()?.clearSelection?.()
+      setMobileTab('blocks')
       toast.error(
         'Arraste um bloco para o espaço de trabalho antes de executar.',
       )
@@ -904,6 +910,8 @@ export default function MazeGame({
 
     const code = gen ? getWorkspaceCode(ws, gen) : getMazeBlocksCode(ws)
     setGeneratedCode(code.trim())
+    // No celular a animação acontece na aba do labirinto
+    setMobileTab('maze')
     setStatus('running')
     resetPegman()
 
@@ -1055,8 +1063,11 @@ export default function MazeGame({
 
     ws.clear()
     B.serialization.blocks.append({ ...solution.program, x: 24, y: 24 }, ws)
+    // Traz os blocos para a vista: no celular a área é estreita e eles ficariam cortados
+    ws.scrollCenter()
 
     setUsedSolution(true)
+    setMobileTab('blocks')
     handleReset()
     toast.success('Solução montada. Clique em Executar para ver.')
   }, [status, level, startPos, startDir, finishPos, handleReset])
@@ -1065,46 +1076,6 @@ export default function MazeGame({
 
   const busy = status === 'running'
   const canRun = editorReady && !busy && Boolean(playToken)
-
-  // Block mobile
-  if (isMobile) {
-    return (
-      <main className="flex min-h-[calc(100vh-72px)] items-center justify-center bg-background px-6">
-        <div className="max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-[0_1px_0_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--ink)/0.2)]">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-ink text-white">
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
-          </div>
-          <h1 className="font-display text-xl font-semibold text-ink">
-            Abra no computador
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-ink-3">
-            O jogo usa um editor de blocos e canvas interativo que precisam de
-            uma tela maior para funcionar corretamente.
-          </p>
-          <Link
-            href={backUrl}
-            prefetch={false}
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-ink-2 px-4 text-sm font-semibold text-ink-2 hover:bg-surface-2"
-          >
-            ← Voltar
-          </Link>
-        </div>
-      </main>
-    )
-  }
 
   return (
     <>
@@ -1123,7 +1094,7 @@ export default function MazeGame({
       >
         {/* ── Top bar ── */}
         <div
-          className="flex h-[50px] shrink-0 items-center gap-0 border-b px-4 text-white"
+          className="flex h-[50px] shrink-0 items-center gap-0 border-b px-2 text-white sm:px-4"
           style={{ borderColor: 'rgba(255,255,255,0.07)' }}
         >
           <Link
@@ -1131,17 +1102,18 @@ export default function MazeGame({
             prefetch={false}
             className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-[11px] text-white/40 transition hover:bg-white/[0.06] hover:text-white/80"
           >
-            <FiArrowLeft className="h-3.5 w-3.5" /> voltar
+            <FiArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">voltar</span>
           </Link>
 
           <div
-            className="mx-3 h-4 w-px"
+            className="mx-1.5 h-4 w-px sm:mx-3"
             style={{ background: 'rgba(255,255,255,0.08)' }}
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2.5">
-              <span className="max-w-[200px] truncate font-display text-sm font-semibold text-white/90">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="min-w-0 max-w-[200px] truncate font-display text-sm font-semibold text-white/90">
                 {mazeName}
               </span>
               <span
@@ -1157,8 +1129,8 @@ export default function MazeGame({
             </div>
           </div>
 
-          {/* Progress steps */}
-          <div className="mx-4 flex shrink-0 items-center">
+          {/* Progress steps: no celular o "n / total" ao lado do nome basta */}
+          <div className="mx-4 hidden shrink-0 items-center lg:flex">
             {levels.map((_, i) => {
               const isActive = i === levelIdx
               const isDone = i < levelIdx
@@ -1246,10 +1218,11 @@ export default function MazeGame({
             })}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ml-2 flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setShowHelp(true)}
+              aria-label="Como jogar"
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition-colors hover:bg-white/[0.06] hover:text-white/80"
               style={{
                 border: '1px solid rgba(255,255,255,0.1)',
@@ -1257,7 +1230,8 @@ export default function MazeGame({
               }}
               title="Como jogar"
             >
-              <FiHelpCircle className="h-3 w-3" /> Ajuda
+              <FiHelpCircle className="h-3 w-3" />
+              <span className="hidden sm:inline">Ajuda</span>
             </button>
             <button
               type="button"
@@ -1270,8 +1244,12 @@ export default function MazeGame({
                   : 'rgba(255,255,255,0.5)',
               }}
               title={busy ? 'Parar execução' : 'Resetar'}
+              aria-label={busy ? 'Parar execução' : 'Resetar'}
             >
-              <FiRotateCcw className="h-3 w-3" /> {busy ? 'Parar' : 'Resetar'}
+              <FiRotateCcw className="h-3 w-3" />
+              <span className="hidden sm:inline">
+                {busy ? 'Parar' : 'Resetar'}
+              </span>
             </button>
             <button
               type="button"
@@ -1290,40 +1268,82 @@ export default function MazeGame({
           </div>
         </div>
 
+        {/* ── Abas (só no layout compacto) ── */}
+        <div
+          role="tablist"
+          aria-label="Painéis do jogo"
+          className="flex shrink-0 gap-1 border-b p-1.5 lg:hidden"
+          style={{ borderColor: 'rgba(255,255,255,0.07)' }}
+        >
+          {(
+            [
+              ['maze', 'Labirinto'],
+              ['blocks', 'Blocos'],
+            ] as const
+          ).map(([tab, label]) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === tab}
+              onClick={() => setMobileTab(tab)}
+              className={`h-9 flex-1 rounded-lg text-sm font-medium transition-colors ${
+                mobileTab === tab
+                  ? 'bg-white/10 text-white'
+                  : 'text-white/50 hover:text-white/80'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {/* ── Main split ── */}
-        <div className="flex flex-1 overflow-hidden">
+        {/* No layout compacto os dois painéis ficam sobrepostos e o inativo só
+            fica invisível: o Blockly continua com tamanho e não precisa de resize */}
+        <div className="relative flex flex-1 overflow-hidden">
           {/* ── Canvas column ── */}
           <div
-            className="flex shrink-0 flex-col items-center justify-center p-6"
-            style={{
-              borderRight: '1px solid rgba(255,255,255,0.06)',
-              minWidth: W + 48,
-            }}
+            className={`absolute inset-0 flex flex-col items-center justify-start overflow-y-auto p-4 lg:visible lg:static lg:shrink-0 lg:justify-center lg:overflow-visible lg:p-6 ${
+              mobileTab === 'maze' ? '' : 'invisible'
+            }`}
+            style={
+              isMobile
+                ? undefined
+                : {
+                    borderRight: '1px solid rgba(255,255,255,0.06)',
+                    minWidth: W + 48,
+                  }
+            }
           >
-            {/* Canvas */}
+            {/* Canvas: reduz para caber na largura; no celular os overlays
+                cobrem o painel inteiro, não só o canvas */}
             <div
-              className="relative overflow-hidden rounded-xl"
+              className="shrink-0 overflow-hidden rounded-xl lg:relative"
               style={{
-                width: W,
-                height: H,
+                width: isMobile ? '100%' : W,
+                maxWidth: W,
+                aspectRatio: `${W} / ${H}`,
                 boxShadow:
                   '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
               }}
             >
-              <canvas
-                ref={bgRef}
-                width={W}
-                height={H}
-                className="absolute inset-0 block"
-                style={{ imageRendering: 'pixelated' }}
-              />
-              <canvas
-                ref={fgRef}
-                width={W}
-                height={H}
-                className="absolute inset-0 block"
-                style={{ imageRendering: 'pixelated' }}
-              />
+              <div className="relative h-full w-full">
+                <canvas
+                  ref={bgRef}
+                  width={W}
+                  height={H}
+                  className="absolute inset-0 block h-full w-full"
+                  style={{ imageRendering: 'pixelated' }}
+                />
+                <canvas
+                  ref={fgRef}
+                  width={W}
+                  height={H}
+                  className="absolute inset-0 block h-full w-full"
+                  style={{ imageRendering: 'pixelated' }}
+                />
+              </div>
 
               {/* ── SUCCESS overlay ── */}
               {status === 'success' && (
@@ -1726,7 +1746,7 @@ export default function MazeGame({
 
             {/* Legend */}
             <div
-              className="mt-3 flex items-center gap-1 rounded-lg px-3 py-1.5"
+              className="mt-3 flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5"
               style={{
                 background: 'rgba(255,255,255,0.05)',
                 border: '1px solid rgba(255,255,255,0.08)',
@@ -1803,9 +1823,13 @@ export default function MazeGame({
           </div>
 
           {/* ── Blockly column ── */}
-          <div className="flex flex-1 flex-col overflow-hidden">
+          <div
+            className={`absolute inset-0 flex flex-col overflow-hidden lg:visible lg:static lg:flex-1 ${
+              mobileTab === 'blocks' ? '' : 'invisible'
+            }`}
+          >
             <div
-              className="flex shrink-0 items-center px-4 py-2.5"
+              className="hidden shrink-0 items-center px-4 py-2.5 lg:flex"
               style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
             >
               <span

@@ -147,7 +147,7 @@ async function main() {
     { name: '04-register',  label: 'Cadastro',  role: 'public', path: '/register',              auth: false },
     { name: '05-search',    label: 'Busca',     role: 'public', path: '/search?q=Escada',     auth: false },
     { name: '06-maze',      label: 'Labirinto', role: 'public', path: `/mazes/${mazeId}`,       auth: false },
-    { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false, skipMobile: true },
+    { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false },
     // Usuário autenticado
     { name: '08-dashboard', label: 'Dashboard', role: 'user',   path: '/dashboard',             auth: true  },
     { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true,  skipMobile: true },
@@ -158,6 +158,7 @@ async function main() {
     { name: '01-onboarding', role: 'public', screens: ['01-home', '03-login', '04-register'] },
     { name: '02-explorar',   role: 'public', screens: ['02-about', '05-search', '06-maze'] },
     { name: '01-usuario',    role: 'user',   screens: ['08-dashboard'] },
+    { name: '03-jogar',      role: 'public', screens: ['07-play'] },
   ]
 
   // 3. Playwright

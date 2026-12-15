@@ -73,7 +73,7 @@ export function AppModal({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'relative w-full overflow-hidden rounded-2xl bg-card shadow-[0_32px_64px_-12px_rgba(0,0,0,0.7)] outline-none',
+          'relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-2xl bg-card shadow-[0_32px_64px_-12px_rgba(0,0,0,0.7)] outline-none',
           contentClassName,
         )}
         style={{
