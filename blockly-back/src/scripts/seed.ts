@@ -185,56 +185,108 @@ const maps = {
     'ooooooo',
   ],
   praca: ['Soooooooo', 'o.o.o.o.o', 'ooooooooo', 'o.o.o.o.o', 'ooooooooF'],
+  // Extremo: perto do limite de 149 passos, labirintos que ocupam a grade
+  // inteira e ciclos onde seguir a parede não chega ao fim
+  escadaSemFim: [
+    'So.ooo.ooo.ooo',
+    '.ooo.ooo.ooo.o',
+    '.............o',
+    'ooo.ooo.ooo.oo',
+    'o.ooo.ooo.ooo.',
+    'o.............',
+    'oo.ooo.ooo.ooo',
+    '.ooo.ooo.ooo.o',
+    '.............o',
+    'ooo.ooo.ooo.oo',
+    'F.ooo.ooo.ooo.',
+  ],
+  labirintoCompleto: [
+    'F.ooooooooooo',
+    'o.o.........o',
+    'o.S.ooo.ooo.o',
+    'o...o.o.o.o.o',
+    'ooo.o.ooo.ooo',
+    '..o.o........',
+    'o.o.ooooooooo',
+    'o.o.........o',
+    'ooo.ooo.ooooo',
+    'o...o.o.o...o',
+    'ooooo.ooo.ooo',
+  ],
+  labirintoComCiclos: [
+    'F.ooooooo.ooo',
+    'o.o.....o...o',
+    'o.o.ooo.ooo.o',
+    'o.o.o.o...o.o',
+    'ooo.o.Soo.o.o',
+    '....o...o.o.o',
+    'ooo.ooooo.ooo',
+    'o.o.o.......o',
+    'o.ooo.ooo.ooo',
+    'o.....o.o.o..',
+    'ooooooo.ooooo',
+  ],
 } satisfies Record<string, string[]>
 
 type MapName = keyof typeof maps
 
 // ── Jogos ────────────────────────────────────────────────────────────────────
-// Do mais simples ao mais difícil, com quantidades de níveis diferentes
+// Dificuldades e quantidades de níveis variadas. A ordem dos níveis também
+// varia: nem todo jogo começa fácil. Passos de cada mapa entre parênteses
 
 const seedChallenges: Array<{ name: string; levels: MapName[] }> = [
   // Iniciante
   { name: 'Primeiros passos', levels: ['reta'] },
-  { name: 'Reta e curva', levels: ['retaLonga', 'curvaDireita'] },
+  // Começa pela curva (8) e termina na reta longa (13)
+  { name: 'Reta e curva', levels: ['curvaDireita', 'retaLonga'] },
+  // Decrescente: escada (14) e depois as curvas simples (8)
   {
     name: 'Esquerda ou direita',
-    levels: ['curvaDireita', 'curvaEsquerda', 'escada'],
+    levels: ['escada', 'curvaEsquerda', 'curvaDireita'],
   },
 
   // Intermediário
+  // Crescente: 14, 22, 22
   { name: 'Escadaria', levels: ['escada', 'escadaLonga', 'escadaSubindo'] },
+  // Alterna: 26, 8, 22, 15
   {
     name: 'Volta em U',
-    levels: ['curvaEsquerda', 'voltaEmU', 'zigueZague', 'escadaLonga'],
+    levels: ['zigueZague', 'curvaEsquerda', 'escadaLonga', 'voltaEmU'],
   },
+  // Difícil, fácil, difícil: 81, 26, 71
   {
     name: 'Serpente',
-    levels: ['zigueZague', 'serpentina', 'serpentinaVertical'],
+    levels: ['serpentina', 'zigueZague', 'serpentinaVertical'],
   },
 
   // Avançado
-  { name: 'Caracol', levels: ['voltaEmU', 'espiral'] },
+  // Começa pela espiral (52) e fecha com a volta em U (15)
+  { name: 'Caracol', levels: ['espiral', 'voltaEmU'] },
+  // O labirinto (44) logo de cara, depois a bifurcação (14) e os becos (30)
   {
     name: 'Bifurcações',
-    levels: ['bifurcacao', 'becosSemSaida', 'labirinto'],
+    levels: ['labirinto', 'bifurcacao', 'becosSemSaida'],
   },
+  // Abre com o circuito, onde seguir a parede não funciona
   {
     name: 'Salas abertas',
-    levels: ['salaAberta', 'ilha', 'circuito', 'praca'],
+    levels: ['circuito', 'salaAberta', 'praca', 'ilha'],
   },
 
   // Desafio
+  // Alterna difícil e fácil: 52, 13, 81, 13, 30, 22
   {
     name: 'Grande travessia',
     levels: [
-      'retaLonga',
-      'escadaLonga',
-      'serpentina',
-      'bifurcacao',
       'espiral',
+      'retaLonga',
+      'serpentina',
       'praca',
+      'becosSemSaida',
+      'escadaLonga',
     ],
   },
+  // Crescente, do mais fácil ao mais difícil, como fechamento
   {
     name: 'Desafio final',
     levels: [
@@ -246,6 +298,29 @@ const seedChallenges: Array<{ name: string; levels: MapName[] }> = [
       'becosSemSaida',
       'espiral',
       'labirinto',
+    ],
+  },
+  // Extremo: difíceis desde o primeiro nível
+  // 141 passos logo no início, depois 100 e 81
+  {
+    name: 'Escada sem fim',
+    levels: ['escadaSemFim', 'labirintoCompleto', 'serpentina'],
+  },
+  // Começa no meio de um labirinto com ciclos (89), onde seguir a parede falha
+  {
+    name: 'Coração do labirinto',
+    levels: ['labirintoComCiclos', 'circuito', 'labirintoCompleto'],
+  },
+  // Seis níveis, todos difíceis: 100, 89, 141, 71, 81, 52
+  {
+    name: 'Pesadelo',
+    levels: [
+      'labirintoCompleto',
+      'labirintoComCiclos',
+      'escadaSemFim',
+      'serpentinaVertical',
+      'serpentina',
+      'espiral',
     ],
   },
 ]
