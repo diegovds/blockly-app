@@ -16,6 +16,10 @@ type BlockCategory = keyof typeof BLOCK_COLOR
 const BLOCKS: Array<{
   category: BlockCategory
   label: ReactNode
+  /** Rótulos dos encaixes internos (formato em C), como "fazer" e "senão" */
+  slots?: string[]
+  /** Se o bloco aceita outro encaixado embaixo */
+  next?: boolean
   desc: string
 }> = [
   {
@@ -30,7 +34,7 @@ const BLOCKS: Array<{
         virar <Field>esquerda</Field>
       </>
     ),
-    desc: 'gira no lugar, sem sair da casa',
+    desc: 'gira para a esquerda ou para a direita, sem sair da casa',
   },
   {
     category: 'logica',
@@ -39,11 +43,24 @@ const BLOCKS: Array<{
         se caminho <Field>à frente</Field>
       </>
     ),
+    slots: ['fazer'],
     desc: 'só executa o que está dentro se houver caminho',
+  },
+  {
+    category: 'logica',
+    label: (
+      <>
+        se caminho <Field>à frente</Field>
+      </>
+    ),
+    slots: ['fazer', 'senão'],
+    desc: 'escolhe entre dois caminhos: um se houver passagem, outro se não',
   },
   {
     category: 'repeticao',
     label: 'repetir até chegar',
+    slots: ['fazer'],
+    next: false,
     desc: 'repete os blocos de dentro até alcançar o fim',
   },
 ]
@@ -119,10 +136,12 @@ export default function HowToPlayModal({ onClose }: { onClose: () => void }) {
 
         {/* Blocos */}
         <SectionLabel>blocos</SectionLabel>
-        <div className="space-y-2">
-          {BLOCKS.map(({ category, label, desc }) => (
+        <div className="space-y-3">
+          {BLOCKS.map(({ category, label, slots, next, desc }) => (
             <div key={desc} className="flex items-center gap-3">
-              <MiniBlock category={category}>{label}</MiniBlock>
+              <MiniBlock category={category} slots={slots} next={next}>
+                {label}
+              </MiniBlock>
               <span
                 className="text-[12px] leading-snug"
                 style={{ color: 'rgba(255,255,255,0.55)' }}
@@ -198,31 +217,75 @@ function SectionLabel({
   )
 }
 
-/** Miniatura de um bloco do editor, com o encaixe no topo e a cor da categoria */
+/**
+ * Miniatura de um bloco do editor na cor da categoria. Blocos com `slots`
+ * ganham o formato em C do Blockly: uma linha por encaixe interno ("fazer",
+ * "senão") com um espaço tracejado onde outros blocos se encaixam
+ */
 function MiniBlock({
   category,
+  slots = [],
+  next = true,
   children,
 }: {
   category: BlockCategory
+  slots?: string[]
+  next?: boolean
   children: ReactNode
 }) {
   const color = BLOCK_COLOR[category]
+  const hasSlots = slots.length > 0
+
   return (
-    <span
-      className="relative flex w-[156px] shrink-0 select-none items-center whitespace-nowrap rounded-[4px] px-2.5 py-1.5 text-[11px] font-medium text-white"
-      style={{
-        background: color,
-        boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.18)',
-      }}
+    <div
+      aria-hidden
+      className="relative w-[180px] shrink-0 select-none text-[11px] font-medium text-white"
     >
-      {/* encaixe inferior, como a aba de conexão dos blocos do Blockly */}
-      <span
-        aria-hidden
-        className="absolute -bottom-[3px] left-3 h-[3px] w-4 rounded-b-[2px]"
+      <div
+        className={`flex items-center whitespace-nowrap px-2.5 py-1.5 ${
+          hasSlots ? 'rounded-t-[4px]' : 'rounded-[4px]'
+        }`}
         style={{ background: color }}
-      />
-      {children}
-    </span>
+      >
+        {children}
+      </div>
+
+      {slots.map((slot, i) => (
+        <div key={slot}>
+          {/* barra entre um encaixe e o próximo, como no "se… senão" */}
+          {i > 0 && <div className="h-1 w-full" style={{ background: color }} />}
+          <div className="flex">
+            <div
+              className="flex w-12 shrink-0 items-start px-2.5 pt-1 text-white/85"
+              style={{ background: color }}
+            >
+              {slot}
+            </div>
+            <div className="flex-1 py-1 pl-1">
+              <div
+                className="h-4 w-20 rounded-[3px]"
+                style={{ border: '1px dashed rgba(255,255,255,0.2)' }}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {hasSlots && (
+        <div
+          className="h-2.5 w-20 rounded-b-[4px] rounded-tr-[4px]"
+          style={{ background: color }}
+        />
+      )}
+
+      {/* aba inferior: onde o próximo bloco se conecta */}
+      {next && (
+        <span
+          className="absolute -bottom-[3px] left-3 h-[3px] w-4 rounded-b-[2px]"
+          style={{ background: color }}
+        />
+      )}
+    </div>
   )
 }
 
