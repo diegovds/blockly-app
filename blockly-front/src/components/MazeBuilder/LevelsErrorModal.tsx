@@ -70,7 +70,8 @@ export default function LevelsErrorModal({
           style={{ color: 'rgba(255,255,255,0.45)' }}
         >
           <p>
-            Os níveis abaixo estão incompletos. Confira o que falta em cada um.
+            Os níveis abaixo não podem ser concluídos. Confira o que ajustar em
+            cada um.
           </p>
           <p>Clique em um nível para ir direto até ele.</p>
         </div>
@@ -78,9 +79,13 @@ export default function LevelsErrorModal({
         <div className="mt-5 space-y-2">
           {indexes.map((i) => {
             const detail = details.find(({ index }) => index === i)
-            const issueText = detail
-              ? getLevelIssueText(detail.issues)
-              : 'início, caminho e/ou fim'
+            const issueText = detail?.problem
+              ? capitalize(detail.problem)
+              : `Falta: ${
+                  detail
+                    ? getLevelIssueText(detail.issues)
+                    : 'início, caminho e/ou fim'
+                }`
 
             return (
               <button
@@ -100,7 +105,7 @@ export default function LevelsErrorModal({
                   className="text-right text-xs"
                   style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
-                  Falta: {issueText}
+                  {issueText}
                 </span>
               </button>
             )
@@ -121,4 +126,8 @@ export default function LevelsErrorModal({
       </div>
     </AppModal>
   )
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

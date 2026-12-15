@@ -1,3 +1,5 @@
+import { MAX_ANIMATED_STEPS, checkLevelSolvable } from './maze-solver'
+
 export const shapes = {
   10010: [4, 0], // Dead ends
   10100: [3, 3],
@@ -67,7 +69,10 @@ export const dataURLToBlob = (dataUrl: string) => {
 
 export type LevelIssue = {
   index: number
+  /** O que falta no nível: início, caminho, fim */
   issues: string[]
+  /** Problema que impede concluir o nível, mesmo com tudo no lugar */
+  problem?: string
 }
 
 export const getLevelIssues = (levelsCopy: number[][][]): LevelIssue[] => {
@@ -103,6 +108,22 @@ export const getLevelIssues = (levelsCopy: number[][][]): LevelIssue[] => {
 
     if (issues.length > 0) {
       levelsError.push({ index: i + 1, issues })
+      continue
+    }
+
+    const solvability = checkLevelSolvable(level)
+    if (solvability.kind === 'unreachable') {
+      levelsError.push({
+        index: i + 1,
+        issues,
+        problem: 'o caminho não liga o início ao fim',
+      })
+    } else if (solvability.kind === 'too-long') {
+      levelsError.push({
+        index: i + 1,
+        issues,
+        problem: `precisa de ${solvability.steps} passos, o máximo é ${MAX_ANIMATED_STEPS}`,
+      })
     }
   }
 

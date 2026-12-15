@@ -25,10 +25,54 @@ const DIRS = [
   { dx: -1, dy: 0 },
 ]
 
-// Limites do MazeGame: ticks da execução e passos que a animação mostra
-// (o log ganha uma entrada "done" no fim, por isso 149 e não 150)
+// Limites do MazeGame: ticks da execução e entradas que a animação mostra.
+// O log ganha uma entrada "done" no fim, então cabem 149 passos, não 150
 const MAX_TICKS = 10_000
-const MAX_ANIMATED_STEPS = 149
+export const MAX_ANIMATION_LOG = 150
+export const MAX_ANIMATED_STEPS = MAX_ANIMATION_LOG - 1
+
+/** Direção inicial do personagem: a primeira com caminho, na ordem L, S, O, N */
+export function getStartDir(level: number[][], start: Point): number {
+  const rows = level.length
+  const cols = level[0]?.length ?? 0
+  const pathAt = (x: number, y: number) =>
+    x >= 0 && y >= 0 && y < rows && x < cols && level[y][x] !== 0
+
+  return (
+    [1, 2, 3, 0].find((dir) =>
+      pathAt(start.x + DIRS[dir].dx, start.y + DIRS[dir].dy),
+    ) ?? 1
+  )
+}
+
+function findTile(level: number[][], value: number): Point | null {
+  for (let y = 0; y < level.length; y++)
+    for (let x = 0; x < level[y].length; x++)
+      if (level[y][x] === value) return { x, y }
+  return null
+}
+
+export type LevelSolvability =
+  | { kind: 'ok'; steps: number }
+  | { kind: 'unreachable' }
+  | { kind: 'too-long'; steps: number }
+
+/**
+ * Se o nível pode ser concluído no jogo. Nenhum programa anda menos que a
+ * menor sequência de "mover" e "virar", então ela é o mínimo de passos.
+ * Supõe um início (2) e um fim (3) no nível.
+ */
+export function checkLevelSolvable(level: number[][]): LevelSolvability {
+  const start = findTile(level, 2)
+  const finish = findTile(level, 3)
+  if (!start || !finish) return { kind: 'unreachable' }
+
+  const actions = solveMaze(level, start, getStartDir(level, start), finish)
+  if (!actions) return { kind: 'unreachable' }
+  if (actions.length > MAX_ANIMATED_STEPS)
+    return { kind: 'too-long', steps: actions.length }
+  return { kind: 'ok', steps: actions.length }
+}
 
 // ── Blocos ───────────────────────────────────────────────────────────────────
 

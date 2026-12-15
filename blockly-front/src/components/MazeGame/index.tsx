@@ -15,7 +15,11 @@ import {
   FiXCircle,
 } from 'react-icons/fi'
 import HowToPlayModal from './HowToPlayModal'
-import { findSolution } from './solve-maze'
+import {
+  MAX_ANIMATION_LOG,
+  findSolution,
+  getStartDir,
+} from '@/utils/maze-solver'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -413,19 +417,10 @@ export default function MazeGame({
     return { x: cols - 1, y: rows - 1 }
   }, [level, rows, cols])
 
-  const startDir = useMemo(() => {
-    const inBounds = (x: number, y: number) =>
-      x >= 0 && y >= 0 && y < rows && x < cols
-    const pathAt = (x: number, y: number) => inBounds(x, y) && level[y][x] !== 0
-    const preferredDirs = [1, 2, 3, 0]
-
-    return (
-      preferredDirs.find((dir) => {
-        const { dx, dy } = DIRS[dir]
-        return pathAt(startPos.x + dx, startPos.y + dy)
-      }) ?? 1
-    )
-  }, [level, rows, cols, startPos])
+  const startDir = useMemo(
+    () => getStartDir(level, startPos),
+    [level, startPos],
+  )
 
   // Mobile detection
   useEffect(() => {
@@ -953,7 +948,7 @@ export default function MazeGame({
     }
 
     // Cap animation to avoid blocking UI for long loops
-    const MAX_ANIM = 150
+    const MAX_ANIM = MAX_ANIMATION_LOG
     const animLog =
       log.length > MAX_ANIM
         ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
