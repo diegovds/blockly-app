@@ -62,7 +62,7 @@ const previews = new Map<string, Promise<string>>()
 /**
  * Desenha o nível como o preview que o editor gera ao salvar: tiles do
  * caminho, personagem no início e marcador no fim. No lugar da imagem de
- * fundo, que estes labirintos não têm, usa o fundo escuro com a grade do jogo.
+ * fundo, que estes labirintos não têm, usa o fundo escuro do jogo, sem grade.
  * Retorna um data URL PNG.
  */
 export function renderLevelPreview(
@@ -101,27 +101,6 @@ async function draw(level: Level, frame: PreviewFrame) {
   const offsetY = (height - dimensions.height * scale) / 2
   ctx.translate(offsetX, offsetY)
   ctx.scale(scale, scale)
-
-  // A grade usa as mesmas coordenadas dos tiles, então continua alinhada
-  // com eles e cobre a folga em volta do nível
-  const left = -Math.ceil(offsetX / scale / squareSize) * squareSize
-  const top = -Math.ceil(offsetY / scale / squareSize) * squareSize
-  const right = dimensions.width - left
-  const bottom = dimensions.height - top
-  ctx.strokeStyle = 'rgba(34, 197, 94, 0.22)'
-  ctx.lineWidth = 1 / scale
-  for (let x = left; x <= right; x += squareSize) {
-    ctx.beginPath()
-    ctx.moveTo(x, top)
-    ctx.lineTo(x, bottom)
-    ctx.stroke()
-  }
-  for (let y = top; y <= bottom; y += squareSize) {
-    ctx.beginPath()
-    ctx.moveTo(left, y)
-    ctx.lineTo(right, y)
-    ctx.stroke()
-  }
 
   const rows = level.length
   const cols = level[0]?.length ?? 0
