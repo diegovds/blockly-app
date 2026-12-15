@@ -9,10 +9,12 @@ import {
   FiArrowLeft,
   FiAward,
   FiCheckCircle,
+  FiHelpCircle,
   FiPlay,
   FiRotateCcw,
   FiXCircle,
 } from 'react-icons/fi'
+import HowToPlayModal from './HowToPlayModal'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -344,6 +346,7 @@ export default function MazeGame({
   const [generatedCode, setGeneratedCode] = useState('')
   const [isMobile, setIsMobile] = useState(false)
   const [playToken, setPlayToken] = useState('')
+  const [showHelp, setShowHelp] = useState(false)
   const incrementExecutions = useIncrementExecutions()
 
   // DOM refs
@@ -1237,6 +1240,18 @@ export default function MazeGame({
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowHelp(true)}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition-colors hover:bg-white/[0.06] hover:text-white/80"
+              style={{
+                border: '1px solid rgba(255,255,255,0.1)',
+                color: 'rgba(255,255,255,0.5)',
+              }}
+              title="Como jogar"
+            >
+              <FiHelpCircle className="h-3 w-3" /> Ajuda
+            </button>
+            <button
+              type="button"
               onClick={handleReset}
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition"
               style={{
@@ -1803,6 +1818,8 @@ export default function MazeGame({
           </div>
         </div>
       </div>
+
+      {showHelp && <HowToPlayModal onClose={() => setShowHelp(false)} />}
     </>
   )
 }
