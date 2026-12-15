@@ -101,7 +101,8 @@ async function composeMobile(browser, group) {
   const outDir = path.join(OUTPUT_DIR, 'mobile', group.role)
   fs.mkdirSync(outDir, { recursive: true })
   const out  = path.join(outDir, `${group.name}.png`)
-  const ctx  = await browser.newContext({ viewport: { width: 1440, height: canvasH } })
+  // 2x como as capturas: em 1x cada tela de 780px era reduzida para 360px
+  const ctx  = await browser.newContext({ viewport: { width: 1440, height: canvasH }, deviceScaleFactor: 2 })
   const page = await ctx.newPage()
   await page.setContent(html, { waitUntil: 'load' })
   await page.waitForTimeout(300)
