@@ -12,7 +12,7 @@ const searchSchema = z.object({
 
 type SearchForm = z.infer<typeof searchSchema>
 
-export default function NavSearch() {
+export default function NavSearch({ onSearch }: { onSearch?: () => void }) {
   const router = useRouter()
   const { register, handleSubmit, reset } = useForm<SearchForm>({
     resolver: zodResolver(searchSchema),
@@ -22,6 +22,7 @@ export default function NavSearch() {
   const onSubmit = ({ q }: SearchForm) => {
     router.push(`/search?q=${encodeURIComponent(q)}`)
     reset({ q: '' })
+    onSearch?.()
   }
 
   return (

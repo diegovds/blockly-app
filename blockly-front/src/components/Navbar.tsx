@@ -5,7 +5,7 @@ import { useLogout } from '@/hooks/use-logout'
 import type { Session } from '@/lib/auth'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import NavSearch from './NavSearch'
 
 type Props = { session: Session | null }
@@ -13,6 +13,23 @@ type Props = { session: Session | null }
 export default function Navbar({ session }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [lastPathname, setLastPathname] = useState(pathname)
+
+  // Qualquer navegação fecha o menu: logo, links da página, voltar do
+  // navegador. Ajustado no render, sem efeito, como a doc do React sugere.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
   const active = getActive(pathname)
   const { logout, isPending } = useLogout()
 
@@ -82,7 +99,9 @@ export default function Navbar({ session }: Props) {
               </div>
             )}
             <button
-              aria-label="Menu"
+              aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
               className="flex h-9 w-9 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 hover:text-white"
             >
@@ -121,7 +140,17 @@ export default function Navbar({ session }: Props) {
 
       {/* Mobile dropdown */}
       {open && (
+        <button
+          type="button"
+          aria-label="Fechar menu"
+          tabIndex={-1}
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 top-[72px] z-40 cursor-default bg-ink/40 md:hidden"
+        />
+      )}
+      {open && (
         <div
+          id="mobile-menu"
           className="fixed top-[72px] z-40 border-b border-white/10 bg-ink px-4 py-3 md:hidden"
           style={{
             left: 'max(0px, calc((100vw - 1600px) / 2))',
@@ -130,7 +159,8 @@ export default function Navbar({ session }: Props) {
         >
           {/* Search in mobile menu */}
           <div className="mb-3">
-            <NavSearch />
+            {/* Na mesma página (/search?q=...) a rota não muda: fecha no envio */}
+            <NavSearch onSearch={() => setOpen(false)} />
           </div>
           <nav className="flex flex-col gap-0.5">
             {items.map((item) => (
