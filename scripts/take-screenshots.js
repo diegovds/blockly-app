@@ -190,6 +190,8 @@ async function main() {
 
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 })
+        // Esconde o indicador do Next (o "N" no canto) do modo dev
+        await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' })
         await page.waitForTimeout(1500)
         await page.screenshot({ path: out, fullPage: false })
         console.log(`  ✓  [${mode.padEnd(7)}] ${route.role.padEnd(7)} ${route.name}`)
