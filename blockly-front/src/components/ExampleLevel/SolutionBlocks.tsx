@@ -9,6 +9,19 @@ const COLORS = {
 
 type Color = keyof typeof COLORS
 
+/**
+ * Ordem de encaixe (`step`) e de execução (`exec`) de cada bloco, em
+ * atributos e variáveis CSS. Aqui não fazem nada; a tela de carregamento usa
+ * para animar a montagem e destacar o bloco que está rodando.
+ */
+function order(step?: number, exec?: number) {
+  return {
+    'data-step': step,
+    'data-exec': exec,
+    style: { '--step': step, '--exec': exec } as React.CSSProperties,
+  }
+}
+
 function Field({ children }: { children: React.ReactNode }) {
   return (
     <span className="rounded-[4px] bg-black/20 px-1.5 py-px">
@@ -19,15 +32,21 @@ function Field({ children }: { children: React.ReactNode }) {
 
 function Block({
   color,
+  step,
+  exec,
   children,
 }: {
   color: Color
+  step?: number
+  exec?: number
   children: React.ReactNode
 }) {
+  const { style, ...data } = order(step, exec)
   return (
     <div
+      {...data}
       className="w-fit whitespace-nowrap rounded-[4px] px-2.5 py-1.5 shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.18)]"
-      style={{ background: COLORS[color] }}
+      style={{ ...style, background: COLORS[color] }}
     >
       {children}
     </div>
@@ -37,14 +56,16 @@ function Block({
 /** Bloco em C: cabeçalho, um ou mais encaixes e a base */
 function CBlock({
   color,
+  step,
   sections,
 }: {
   color: Color
+  step?: number
   sections: { label: React.ReactNode; body: React.ReactNode }[]
 }) {
   const bg = { background: COLORS[color] }
   return (
-    <div className="w-fit">
+    <div className="w-fit" {...order(step)}>
       {sections.map((section, i) => (
         <div key={i}>
           <div
@@ -78,12 +99,14 @@ export function SolutionBlocks() {
     <div className="text-[13px] font-medium leading-5 text-white">
       <CBlock
         color="loop"
+        step={0}
         sections={[
           {
             label: 'repetir até chegar',
             body: (
               <CBlock
                 color="logic"
+                step={1}
                 sections={[
                   {
                     label: (
@@ -91,13 +114,18 @@ export function SolutionBlocks() {
                         se caminho <Field>à frente</Field>
                       </>
                     ),
-                    body: <Block color="move">mover para frente</Block>,
+                    body: (
+                      <Block color="move" step={2} exec={0}>
+                        mover para frente
+                      </Block>
+                    ),
                   },
                   {
                     label: 'senão',
                     body: (
                       <CBlock
                         color="logic"
+                        step={3}
                         sections={[
                           {
                             label: (
@@ -106,7 +134,7 @@ export function SolutionBlocks() {
                               </>
                             ),
                             body: (
-                              <Block color="move">
+                              <Block color="move" step={4} exec={1}>
                                 virar <Field>direita ➡</Field>
                               </Block>
                             ),
@@ -114,7 +142,7 @@ export function SolutionBlocks() {
                           {
                             label: 'senão',
                             body: (
-                              <Block color="move">
+                              <Block color="move" step={5} exec={2}>
                                 virar <Field>⬅ esquerda</Field>
                               </Block>
                             ),

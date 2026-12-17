@@ -1,15 +1,10 @@
-import { BlockChip } from '@/components/ui/block-chip'
-
-const blocks = [
-  { color: 'loops', label: 'repetir até chegar', indent: 0, delay: '0ms' },
-  { color: 'events', label: 'se caminho à frente', indent: 1, delay: '120ms' },
-  { color: 'funcs', label: 'mover para frente', indent: 2, delay: '240ms' },
-  { color: 'events', label: 'senão', indent: 1, delay: '360ms' },
-  { color: 'funcs', label: 'virar direita ➡', indent: 2, delay: '480ms' },
-] as const
+import { SolutionBlocks } from '@/components/ExampleLevel/SolutionBlocks'
 
 // Fica abaixo da navbar (não a cobre): o chrome continua visível enquanto a
-// rota carrega.
+// rota carrega. Os blocos são os mesmos do jogo, no estilo do Blockly:
+// primeiro se encaixam um a um (data-step), depois um contorno passa pelos
+// blocos de movimento em ordem (data-exec), como o Blockly destaca o bloco
+// que está rodando.
 export default function Loading() {
   return (
     <div
@@ -17,30 +12,37 @@ export default function Loading() {
       className="flex min-h-[calc(100dvh-72px)] flex-col items-center justify-center bg-background px-6"
     >
       <style>{`
-        @keyframes block-in {
-          from { opacity: 0; transform: translateX(-8px); }
-          to   { opacity: 1; transform: translateX(0); }
+        @keyframes block-snap {
+          from { opacity: 0; transform: translate(-12px, -4px); }
+          to   { opacity: 1; transform: translate(0, 0); }
         }
-        .block-chip-load {
-          animation: block-in 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+        @keyframes block-exec {
+          0%, 4%    { outline-color: transparent; }
+          8%, 30%   { outline-color: hsl(var(--cat-events)); }
+          34%, 100% { outline-color: transparent; }
+        }
+        .loading-blocks [data-step] {
+          animation: block-snap 0.25s cubic-bezier(0.2, 0, 0, 1) both;
+          animation-delay: calc(var(--step) * 120ms);
+        }
+        .loading-blocks [data-exec] {
+          outline: 2px solid transparent;
+          outline-offset: 2px;
+          animation:
+            block-snap 0.25s cubic-bezier(0.2, 0, 0, 1) both,
+            block-exec 1.8s linear infinite;
+          animation-delay:
+            calc(var(--step) * 120ms),
+            calc(1s + var(--exec) * 600ms);
         }
         @media (prefers-reduced-motion: reduce) {
-          .block-chip-load { animation: none; }
+          .loading-blocks [data-step],
+          .loading-blocks [data-exec] { animation: none; }
         }
       `}</style>
 
-      <div className="flex flex-col gap-1.5" aria-hidden>
-        {blocks.map(({ color, label, indent, delay }) => (
-          <div
-            key={delay}
-            className="block-chip-load"
-            style={{ animationDelay: delay, paddingLeft: indent * 18 }}
-          >
-            <BlockChip color={color} size="lg">
-              {label}
-            </BlockChip>
-          </div>
-        ))}
+      <div className="loading-blocks" aria-hidden>
+        <SolutionBlocks />
       </div>
 
       <p className="mt-8 font-mono text-xs text-ink-3">Carregando…</p>
