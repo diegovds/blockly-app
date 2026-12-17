@@ -67,10 +67,17 @@ const BLOCKS: Array<{
   },
 ]
 
-const STEPS = [
+const STEPS: ReactNode[] = [
   'Arraste blocos da caixa à esquerda para a área de trabalho',
   'Encaixe um embaixo do outro, na ordem em que devem acontecer',
-  'Clique em Executar e acompanhe o personagem no labirinto',
+  <>
+    Clique em Executar e acompanhe o personagem. O bloco que está rodando fica
+    com contorno amarelo, e o botão{' '}
+    <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[11px] text-white/75">
+      1×
+    </kbd>{' '}
+    acelera a animação para 2×
+  </>,
   'Se ele bater numa parede, clique em Recomeçar, ajuste e tente de novo',
 ]
 
@@ -109,7 +116,7 @@ export default function HowToPlayModal({
         <SectionLabel className="mt-6">Passo a passo</SectionLabel>
         <ol className="space-y-2">
           {STEPS.map((step, i) => (
-            <li key={step} className="flex items-start gap-3">
+            <li key={i} className="flex items-start gap-3">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15 bg-white/5 font-mono text-xs tabular-nums text-white/60">
                 {i + 1}
               </span>

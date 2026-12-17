@@ -71,11 +71,18 @@ const DIRS = [
 ]
 
 type Level = number[][]
+// `id` é o bloco que gerou o passo, destacado no espaço de trabalho
+// durante a animação. `check` é um bloco de lógica testando o caminho ou o
+// de repetição começando uma volta: só destaca, não move o personagem.
 type LogEntry =
-  | { t: 'move'; x: number; y: number; d: number }
-  | { t: 'turn'; d: number }
-  | { t: 'fail' }
+  | { t: 'move'; x: number; y: number; d: number; id: string }
+  | { t: 'turn'; d: number; id: string }
+  | { t: 'check'; id: string }
+  | { t: 'fail'; id?: string }
   | { t: 'done' }
+
+type Speed = 1 | 2
+const SPEED_KEY = 'maze-speed'
 
 type RunState = { x: number; y: number; d: number }
 type RunContext = {
@@ -225,12 +232,12 @@ function runMazeBlock(block: any, context: RunContext): boolean {
       const nx = state.x + dx
       const ny = state.y + dy
       if (!context.pathAt(nx, ny)) {
-        log.push({ t: 'fail' })
+        log.push({ t: 'fail', id: block.id })
         return false
       }
       state.x = nx
       state.y = ny
-      log.push({ t: 'move', x: state.x, y: state.y, d: state.d })
+      log.push({ t: 'move', x: state.x, y: state.y, d: state.d, id: block.id })
       return true
     }
     case 'maze_turn':
@@ -238,15 +245,17 @@ function runMazeBlock(block: any, context: RunContext): boolean {
         block.getFieldValue('DIR') === 'L'
           ? (state.d + 3) % 4
           : (state.d + 1) % 4
-      log.push({ t: 'turn', d: state.d })
+      log.push({ t: 'turn', d: state.d, id: block.id })
       return true
     case 'maze_if': {
+      log.push({ t: 'check', id: block.id })
       if (isPathForBlockDirection(block, context)) {
         return runMazeSequence(block.getInputTargetBlock?.('DO'), context)
       }
       return true
     }
     case 'maze_ifelse': {
+      log.push({ t: 'check', id: block.id })
       const inputName = isPathForBlockDirection(block, context) ? 'DO' : 'ELSE'
       return runMazeSequence(block.getInputTargetBlock?.(inputName), context)
     }
@@ -254,6 +263,7 @@ function runMazeBlock(block: any, context: RunContext): boolean {
       const body = block.getInputTargetBlock?.('DO')
       if (!body) return false
       while (!isAtFinish(context)) {
+        log.push({ t: 'check', id: block.id })
         if (!runMazeSequence(body, context)) return false
         if (context.ticks <= 0) return false
       }
@@ -382,6 +392,22 @@ export default function MazeGame({
   }>({ tiles: null, pegman: null, marker: null, bg: null })
   const pegman = useRef({ x: 0, y: 0, d: 1 })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  // Velocidade da animação, lembrada entre visitas. O ref é o que a execução
+  // lê a cada passo, para a troca valer no meio dela.
+  const [speed, setSpeed] = useState<Speed>(1)
+  const speedRef = useRef<Speed>(1)
+  useEffect(() => {
+    if (localStorage.getItem(SPEED_KEY) !== '2') return
+    speedRef.current = 2
+    setSpeed(2)
+  }, [])
+  const toggleSpeed = () => {
+    const next: Speed = speed === 1 ? 2 : 1
+    speedRef.current = next
+    setSpeed(next)
+    localStorage.setItem(SPEED_KEY, String(next))
+  }
   const shapes = useRef<string[][]>([])
   const completionReportedRef = useRef(false)
 
@@ -830,6 +856,13 @@ export default function MazeGame({
         }
         .blocklyTreeRow:hover { background: rgba(214,163,12,0.12) !important; }
         .blocklySelected > .blocklyTreeRow { background: rgba(214,163,12,0.18) !important; }
+        /* Bloco que está rodando: contorno amarelo. Sem o filtro de relevo
+           padrão, que clareia o bloco e o faz parecer desativado. */
+        .blocklyHighlighted > .blocklyPath {
+          stroke: hsl(var(--cat-events)) !important;
+          stroke-width: 3px !important;
+          filter: none !important;
+        }
         .blocklyTreeLabel {
           color: hsl(42,28%,91%) !important;
           font-family: var(--font-display), sans-serif !important;
@@ -885,6 +918,7 @@ export default function MazeGame({
 
   const resetPegman = useCallback(() => {
     clearTimers()
+    workspaceRef.current?.highlightBlock?.(null)
     pegman.current = { ...startPos, d: startDir }
     drawFg(startPos.x, startPos.y, startDir)
   }, [startPos, startDir, drawFg])
@@ -943,63 +977,73 @@ export default function MazeGame({
       log.push({ t: 'fail' })
     }
 
-    // Cap animation to avoid blocking UI for long loops
+    // Limita a animação para laços longos. Só movimentos e giros contam para
+    // o limite: as verificações (check) não podem cortar uma solução que o
+    // editor aceitou (MAX_ANIMATED_STEPS).
     const MAX_ANIM = MAX_ANIMATION_LOG
-    const animLog =
-      log.length > MAX_ANIM
-        ? [...log.slice(0, MAX_ANIM - 1), { t: 'fail' } as const]
-        : log
+    let actions = 0
+    const cut = log.findIndex(
+      (e) => (e.t === 'move' || e.t === 'turn') && ++actions > MAX_ANIM - 1,
+    )
+    const animLog: LogEntry[] =
+      cut === -1 ? log : [...log.slice(0, cut), { t: 'fail' }]
 
+    // Durações em 1×; a velocidade (speedRef) divide cada uma na hora de
+    // agendar, então trocar de 1× para 2× vale no meio da execução.
     const DELAY = 420
+    // Verificação de lógica e repetição: mais curta, só para ver o fluxo
+    const CHECK_DELAY = 200
     const SCAN_DELAY = 190
+    const wait = (ms: number, fn: () => void) => {
+      timers.current.push(setTimeout(fn, ms / speedRef.current))
+    }
     let curX = startPos.x,
       curY = startPos.y,
       curD = startDir
 
-    animLog.forEach((entry, i) => {
-      timers.current.push(
-        setTimeout(() => {
-          if (entry.t === 'move') {
-            drawFg(curX, curY, curD, true)
-            const moveTimer = setTimeout(() => {
-              curX = entry.x
-              curY = entry.y
-              curD = entry.d
-              drawFg(curX, curY, curD)
-            }, SCAN_DELAY)
-            timers.current.push(moveTimer)
-          } else if (entry.t === 'turn') {
-            curD = entry.d
-            drawFg(curX, curY, curD)
-          } else if (entry.t === 'fail') {
-            drawFg(curX, curY, curD, true)
-            PEGMAN_IMPACT_FRAMES.forEach((frame, frameIndex) => {
-              const impactTimer = setTimeout(
-                () => drawFg(curX, curY, curD, false, frame),
-                SCAN_DELAY + frameIndex * 90,
-              )
-              timers.current.push(impactTimer)
-            })
-            const failTimer = setTimeout(
-              () => setStatus('fail'),
-              SCAN_DELAY + PEGMAN_IMPACT_FRAMES.length * 90 + 120,
-            )
-            timers.current.push(failTimer)
-          } else if (entry.t === 'done') {
-            setTimeout(() => setStatus('success'), 200)
-          }
-        }, i * DELAY),
-      )
-    })
+    // Um passo agenda o seguinte, em vez de tudo de uma vez no início.
+    const step = (i: number) => {
+      const entry = animLog[i]
+      if (!entry) {
+        if (outcome === 'fail') wait(300, () => setStatus('fail'))
+        return
+      }
 
-    if (
-      outcome === 'fail' &&
-      !animLog.find((e) => e.t === 'fail' || e.t === 'done')
-    ) {
-      timers.current.push(
-        setTimeout(() => setStatus('fail'), animLog.length * DELAY + 300),
-      )
+      // Destaca o bloco que está rodando, como o Blockly faz. Na falha, o
+      // destaque fica no bloco que bateu até recomeçar; no fim, sai.
+      if (entry.t !== 'done') ws.highlightBlock?.(entry.id ?? null)
+      else ws.highlightBlock?.(null)
+
+      if (entry.t === 'move') {
+        drawFg(curX, curY, curD, true)
+        wait(SCAN_DELAY, () => {
+          curX = entry.x
+          curY = entry.y
+          curD = entry.d
+          drawFg(curX, curY, curD)
+        })
+      } else if (entry.t === 'turn') {
+        curD = entry.d
+        drawFg(curX, curY, curD)
+      } else if (entry.t === 'fail') {
+        drawFg(curX, curY, curD, true)
+        PEGMAN_IMPACT_FRAMES.forEach((frame, frameIndex) => {
+          wait(SCAN_DELAY + frameIndex * 90, () =>
+            drawFg(curX, curY, curD, false, frame),
+          )
+        })
+        wait(SCAN_DELAY + PEGMAN_IMPACT_FRAMES.length * 90 + 120, () =>
+          setStatus('fail'),
+        )
+        return
+      } else if (entry.t === 'done') {
+        wait(200, () => setStatus('success'))
+        return
+      }
+
+      wait(entry.t === 'check' ? CHECK_DELAY : DELAY, () => step(i + 1))
     }
+    step(0)
   }, [
     status,
     startPos,
@@ -1099,7 +1143,7 @@ export default function MazeGame({
         style={{ background: 'hsl(219,46%,7%)' }}
       >
         {/* ── Barra do topo ── */}
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 px-2 sm:px-4">
+        <div className="flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4">
           <Link
             href={backUrl}
             prefetch={false}
@@ -1155,7 +1199,7 @@ export default function MazeGame({
             })}
           </ol>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setShowHelp(true)}
@@ -1182,6 +1226,20 @@ export default function MazeGame({
               <span className="hidden sm:inline">
                 {busy ? 'Parar' : 'Recomeçar'}
               </span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSpeed}
+              aria-label={`Velocidade ${speed}×. Mudar para ${speed === 1 ? 2 : 1}×.`}
+              title={`Velocidade ${speed}×`}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-lg border font-mono text-xs font-medium tabular-nums transition-colors sm:w-10',
+                speed === 2
+                  ? 'border-blockly-events/50 text-blockly-events hover:bg-blockly-events/10'
+                  : 'border-white/15 text-white/60 hover:border-white/30 hover:bg-white/5 hover:text-white/90',
+              )}
+            >
+              {speed}×
             </button>
             <button
               type="button"
