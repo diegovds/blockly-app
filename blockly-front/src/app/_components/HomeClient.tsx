@@ -3,15 +3,14 @@
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { useMazes } from '@/hooks/use-mazes'
+import { HOME_PAGE_LIMIT } from '@/lib/mazes-query'
 import { useState } from 'react'
 import { HomeEmptyState } from './HomeEmptyState'
 import { HomeHero } from './HomeHero'
 
-const PAGE_LIMIT = 10
-
 export function HomeClient() {
   const [page, setPage] = useState(1)
-  const { data, isLoading } = useMazes(page, PAGE_LIMIT)
+  const { data, isLoading } = useMazes(page, HOME_PAGE_LIMIT)
   const mazes = data?.data ?? []
   const meta = data?.meta
 
@@ -26,7 +25,7 @@ export function HomeClient() {
 
         {isLoading ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-            {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
+            {Array.from({ length: HOME_PAGE_LIMIT }).map((_, i) => (
               <div key={i} className="maze-card flex animate-pulse flex-col">
                 <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
                 <div className="flex flex-col gap-2 p-3.5">
