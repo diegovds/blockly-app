@@ -66,25 +66,28 @@ const previews = new Map<string, Promise<string>>()
 
 /**
  * Desenha o nível como o preview que o editor gera ao salvar: tiles do
- * caminho, personagem no início e marcador no fim. No lugar da imagem de
- * fundo, que estes labirintos não têm, usa o fundo escuro do jogo, sem grade.
+ * caminho, personagem no início e marcador no fim. Sem imagem de fundo, usa o
+ * fundo escuro do jogo, sem grade. Com `transparent`, não pinta fundo: o PNG
+ * vai por cima da imagem de fundo do jogo, num <img> (desenhar a imagem no
+ * canvas exigiria CORS do servidor de arquivos para o toDataURL).
  * Retorna um data URL PNG.
  */
 export function renderLevelPreview(
   level: Level,
   frame: PreviewFrame = 'full',
+  transparent = false,
 ): Promise<string> {
-  const key = `${frame}:${JSON.stringify(level)}`
+  const key = `${frame}:${transparent}:${JSON.stringify(level)}`
   let preview = previews.get(key)
   if (!preview) {
-    preview = draw(level, frame)
+    preview = draw(level, frame, transparent)
     previews.set(key, preview)
     preview.catch(() => previews.delete(key))
   }
   return preview
 }
 
-async function draw(level: Level, frame: PreviewFrame) {
+async function draw(level: Level, frame: PreviewFrame, transparent: boolean) {
   const [tiles, pegman, marker] = await Promise.all([
     loadImage(tilesSrc),
     loadImage(pegmanSrc),
@@ -98,8 +101,10 @@ async function draw(level: Level, frame: PreviewFrame) {
   canvas.height = height
   const ctx = canvas.getContext('2d')!
 
-  ctx.fillStyle = NO_IMAGE_BACKGROUND
-  ctx.fillRect(0, 0, width, height)
+  if (!transparent) {
+    ctx.fillStyle = NO_IMAGE_BACKGROUND
+    ctx.fillRect(0, 0, width, height)
+  }
 
   // Centraliza o nível na escala do frame
   const offsetX = (width - dimensions.width * scale) / 2

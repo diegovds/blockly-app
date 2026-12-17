@@ -1,333 +1,139 @@
 'use client'
 
 import { Icon } from '@/components/ui/icon'
-import { useLevelPreview } from '@/hooks/use-level-preview'
 import type { GetMazesId200 } from '@/http/api'
 import { parseLevels } from '@/utils/level-preview'
 import copyToClipboard from 'copy-to-clipboard'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
+import { LevelView } from './LevelView'
 
 dayjs.locale('pt-br')
 
 type Props = { maze: GetMazesId200 }
 
-const BG = 'hsl(219,46%,7%)'
-const SURFACE = 'hsl(219,46%,11%)'
-const BORDER = 'rgba(255,255,255,0.07)'
-
 export default function MazeDetailClient({ maze }: Props) {
-  const router = useRouter()
-  const [imgLoaded, setImgLoaded] = useState(false)
-  const [imgError, setImgError] = useState(false)
-  const imgRef = useRef<HTMLImageElement>(null)
-  const levels = useMemo(() => parseLevels(maze.levels), [maze.levels])
-  const levelCount = Math.max(levels.length, 1)
-  const imageSrc = maze.previewUrl || maze.imageUrl
-  // Sem imagem (como nos labirintos do seed) ou com erro: desenha o 1º nível
-  const needsLevelPreview = !imageSrc || imgError
-  const levelPreview = useLevelPreview(maze.levels, needsLevelPreview)
-  const loading = needsLevelPreview
-    ? levelPreview.status === 'idle' || levelPreview.status === 'loading'
-    : !imgLoaded
-
-  useEffect(() => {
-    const img = imgRef.current
-    if (!img) return
-    if (img.complete) {
-      if (img.naturalWidth === 0) setImgError(true)
-      else setImgLoaded(true)
-    }
-  }, [])
-
-  const handlePlay = () => {
-    router.push(`/play/${maze.id}`)
-  }
+  const levelCount = useMemo(
+    () => Math.max(parseLevels(maze.levels).length, 1),
+    [maze.levels],
+  )
+  const [selected, setSelected] = useState(0)
 
   const handleCopy = () => {
     copyToClipboard(`${window.location.origin}/mazes/${maze.id}`)
     toast.success('Link copiado.')
   }
 
-  const pipCount = Math.min(levelCount, 20)
-  const extraLevels = levelCount > 20 ? levelCount - 20 : 0
+  const levelProps = {
+    levels: maze.levels,
+    previewUrl: maze.previewUrl,
+    imageUrl: maze.imageUrl,
+  }
 
   return (
-    <div
-      className="min-h-[calc(100vh-72px)] px-6 py-7 lg:px-9"
-      style={{ background: BG }}
-    >
-      {/* Breadcrumb */}
-      <div className="mb-7">
+    <div className="min-h-[calc(100vh-72px)] bg-ink text-white">
+      <div className="mx-auto max-w-[1140px] px-6 pb-12 pt-6 lg:px-9">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors"
-          style={{ color: 'rgba(255,255,255,0.28)' }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.color = 'rgba(255,255,255,0.65)')
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.color = 'rgba(255,255,255,0.28)')
-          }
+          className="inline-flex items-center gap-1.5 rounded text-sm text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
         >
-          <svg
-            width="11"
-            height="11"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 12H5M12 5l-7 7 7 7" />
-          </svg>
-          Início
+          <Icon name="arrowLeft" className="h-4 w-4" />
+          Jogos
         </Link>
-      </div>
 
-      <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
-        {/* ── Coluna esquerda: imagem + meta ── */}
-        <div className="flex flex-col gap-3">
-          {/* Wrapper w-fit: terminal + meta terão a mesma largura */}
-          <div className="flex w-fit max-w-full flex-col gap-3">
-            {/* Moldura do preview */}
-            <div
-              className="w-full overflow-hidden rounded-xl"
-              style={{ border: `1px solid ${BORDER}`, background: SURFACE }}
+        {/* Celular: nome, labirinto, ações, níveis. Desktop: labirinto à
+            esquerda e o resto numa coluna à direita */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,700px)_320px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
+          <header className="lg:col-start-2 lg:row-start-1">
+            <p
+              className="font-mono text-xs text-white/60"
+              title="Código do jogo, para buscar"
             >
-              {/* O que o preview mostra e o código para buscar o jogo */}
-              <div
-                className="flex h-10 items-center justify-between px-4 text-xs"
-                style={{ borderBottom: `1px solid ${BORDER}` }}
-              >
-                <span style={{ color: 'rgba(255,255,255,0.55)' }}>
-                  {levelCount > 1 ? `Nível 1 de ${levelCount}` : 'Nível único'}
-                </span>
-                <span
-                  className="font-mono"
-                  style={{ color: 'rgba(255,255,255,0.4)' }}
-                  title="Código do jogo, para buscar"
-                >
-                  cód. {maze.code}
-                </span>
-              </div>
-
-              {/* Imagem */}
-              <div className="p-4">
-                <div className="relative aspect-[7/6] w-[min(560px,calc(100vw-5rem))] overflow-hidden rounded-lg">
-                  {loading && (
-                    <div className="absolute inset-0 grid place-items-center">
-                      <div
-                        className="h-7 w-7 animate-spin rounded-full border-2"
-                        style={{
-                          borderColor: 'rgba(255,255,255,0.08)',
-                          borderTopColor: 'rgba(255,255,255,0.4)',
-                        }}
-                      />
-                    </div>
-                  )}
-                  {needsLevelPreview && levelPreview.status === 'ready' && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={levelPreview.src}
-                      alt={maze.name}
-                      className="block h-auto w-full"
-                    />
-                  )}
-                  {needsLevelPreview &&
-                    levelPreview.status === 'unavailable' && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src="/maze-default.svg"
-                        alt="sem imagem de fundo"
-                        className="block h-full w-full object-contain"
-                      />
-                    )}
-                  {!needsLevelPreview && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      ref={imgRef}
-                      src={imageSrc}
-                      alt={maze.name}
-                      className={`block h-auto w-full transition-opacity duration-500 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-                      onLoad={() => setImgLoaded(true)}
-                      onError={() => {
-                        setImgLoaded(true)
-                        setImgError(true)
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Meta em estilo comentário de código */}
-            <div
-              className="flex w-full flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg px-4 py-3"
-              style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
-            >
-              <span
-                className="font-mono text-[11px]"
-                style={{ color: 'rgba(255,255,255,0.28)' }}
-              >
-                <span style={{ color: 'rgba(255,255,255,0.18)' }}>// </span>
-                por{' '}
-                <span
-                  style={{ color: 'hsl(var(--cat-events))', fontWeight: 600 }}
-                >
-                  {maze.user?.name ?? 'Anônimo'}
-                </span>
-              </span>
-              <span
-                className="font-mono text-[11px]"
-                style={{ color: 'rgba(255,255,255,0.18)' }}
-              >
-                {dayjs(maze.createdAt).format('DD/MM/YYYY')}
-              </span>
-            </div>
-          </div>
-          {/* fim wrapper w-fit */}
-        </div>
-
-        {/* ── Coluna direita: info + CTAs ── */}
-        <div className="flex w-full shrink-0 flex-col gap-5 lg:w-[280px]">
-          {/* Título */}
-          <div>
-            <h1
-              className="font-display text-[28px] font-semibold leading-tight tracking-tight"
-              style={{ color: 'rgba(255,255,255,0.92)' }}
-            >
+              cód. {maze.code}
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight">
               {maze.name}
             </h1>
-          </div>
-
-          {/* Stats */}
-          <div className="flex flex-col gap-2">
-            <TerminalStat
-              key_="jogadas"
-              value={String(maze.executions)}
-              color="hsl(var(--cat-loops))"
-            />
-          </div>
-
-          {/* Level pips */}
-          <div
-            className="rounded-lg p-3.5"
-            style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
-          >
-            <p
-              className="mb-2.5 font-mono text-[11px]"
-              style={{ color: 'rgba(255,255,255,0.2)' }}
-            >
-              níveis incluídos
+            <p className="mt-2 text-sm tabular-nums text-white/60">
+              por{' '}
+              <span className="text-white/90">
+                {maze.user?.name ?? 'Anônimo'}
+              </span>{' '}
+              · {dayjs(maze.createdAt).format('DD/MM/YYYY')} · {maze.executions}{' '}
+              {maze.executions === 1 ? 'jogada' : 'jogadas'}
             </p>
-            <div className="flex flex-wrap gap-1">
-              {Array.from({ length: pipCount }).map((_, i) => (
-                <div
-                  key={i}
-                  className="grid h-5 w-5 place-items-center rounded"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.09)',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono,monospace)',
-                      fontSize: 7,
-                      fontWeight: 600,
-                      color: 'hsl(var(--cat-events))',
-                    }}
-                  >
-                    {i + 1}
-                  </span>
-                </div>
-              ))}
-              {extraLevels > 0 && (
-                <span
-                  className="ml-1 self-center font-mono text-[11px]"
-                  style={{ color: 'rgba(255,255,255,0.25)' }}
-                >
-                  +{extraLevels}
-                </span>
-              )}
-            </div>
-          </div>
+          </header>
 
-          {/* CTAs */}
-          <div className="flex flex-col gap-2 pt-1">
-            <button
-              type="button"
-              onClick={handlePlay}
-              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl font-semibold text-white transition-[filter] hover:brightness-110"
-              style={{
-                background: 'hsl(var(--cat-loops))',
-                boxShadow:
-                  '0 2px 0 rgba(0,0,0,0.35), inset 0 -2px 0 rgba(0,0,0,0.22)',
-                fontSize: 14,
-              }}
+          <LevelView
+            {...levelProps}
+            key={selected}
+            index={selected}
+            alt={`${maze.name}, nível ${selected + 1}`}
+            spinner
+            className="rounded-xl ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1"
+          />
+
+          <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">
+            <Link
+              href={`/play/${maze.id}`}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops text-sm font-semibold text-white shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.2)] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
             >
               <Icon name="play" className="h-4 w-4" />
-              Jogar agora
-            </button>
+              Jogar
+            </Link>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition"
-              style={{
-                border: `1px solid ${BORDER}`,
-                color: 'rgba(255,255,255,0.4)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255,255,255,0.05)'
-                e.currentTarget.style.color = 'rgba(255,255,255,0.7)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'transparent'
-                e.currentTarget.style.color = 'rgba(255,255,255,0.4)'
-              }}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/15 text-sm font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
             >
-              <Icon name="copy" className="h-3.5 w-3.5" />
+              <Icon name="copy" className="h-4 w-4" />
               Copiar link
             </button>
           </div>
+
+          <section
+            aria-label="Níveis"
+            className="lg:col-start-2 lg:row-start-2"
+          >
+            <div className="mb-3 flex items-baseline justify-between text-sm">
+              <h2 className="text-white/60">
+                {levelCount > 1 ? 'Níveis' : 'Nível único'}
+              </h2>
+              {levelCount > 1 && (
+                <span className="font-mono text-xs tabular-nums text-white/60">
+                  {selected + 1} de {levelCount}
+                </span>
+              )}
+            </div>
+            {levelCount > 1 && (
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4">
+                {Array.from({ length: levelCount }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelected(i)}
+                    aria-pressed={i === selected}
+                    aria-label={`Ver nível ${i + 1}`}
+                    className={`group relative overflow-hidden rounded-md outline-none ring-1 transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-white/60 ${
+                      i === selected
+                        ? 'ring-2 ring-white'
+                        : 'ring-white/10 hover:ring-white/30'
+                    }`}
+                  >
+                    <LevelView {...levelProps} index={i} alt="" />
+                    <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1 font-mono text-[11px] tabular-nums leading-4 text-white/90">
+                      {i + 1}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </div>
-    </div>
-  )
-}
-
-function TerminalStat({
-  key_,
-  value,
-  color,
-}: {
-  key_: string
-  value: string
-  color: string
-}) {
-  return (
-    <div
-      className="flex items-center justify-between rounded-lg px-4 py-2.5"
-      style={{ background: SURFACE, border: `1px solid ${BORDER}` }}
-    >
-      <span
-        className="font-mono text-[11px]"
-        style={{ color: 'rgba(255,255,255,0.28)' }}
-      >
-        <span style={{ color: 'rgba(255,255,255,0.15)' }}>//</span> {key_}
-      </span>
-      <span
-        className="font-display text-[22px] font-semibold leading-none"
-        style={{ color }}
-      >
-        {value}
-      </span>
     </div>
   )
 }

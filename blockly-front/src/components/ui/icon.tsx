@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   ArrowRight,
   Copy,
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const icons = {
+  arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
   copy: Copy,
   dashboard: LayoutDashboard,

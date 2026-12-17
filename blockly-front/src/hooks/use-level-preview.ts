@@ -7,22 +7,31 @@ import {
 } from '@/utils/level-preview'
 import { useEffect, useMemo, useState } from 'react'
 
-type LevelPreview =
+export type LevelPreview =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'ready'; src: string }
   | { status: 'unavailable' }
 
+type Options = {
+  /** Qual nível desenhar; o padrão é o primeiro */
+  index?: number
+  /** Sem fundo, para ir por cima da imagem de fundo do jogo */
+  transparent?: boolean
+}
+
 /**
- * Desenho do primeiro nível, para labirintos sem imagem de preview.
- * Só desenha quando `enabled`, para não gastar canvas com quem tem imagem.
+ * Desenho de um nível, para labirintos sem imagem de preview ou para os
+ * níveis que a imagem salva não mostra. Só desenha quando `enabled`, para
+ * não gastar canvas com quem não precisa.
  */
 export function useLevelPreview(
   levels: unknown,
   enabled: boolean,
   frame: PreviewFrame = 'full',
+  { index = 0, transparent = false }: Options = {},
 ): LevelPreview {
-  const firstLevel = useMemo(() => parseLevels(levels)[0], [levels])
+  const level = useMemo(() => parseLevels(levels)[index], [levels, index])
   const [preview, setPreview] = useState<LevelPreview>({ status: 'idle' })
 
   useEffect(() => {
@@ -30,14 +39,14 @@ export function useLevelPreview(
       setPreview({ status: 'idle' })
       return
     }
-    if (!firstLevel) {
+    if (!level) {
       setPreview({ status: 'unavailable' })
       return
     }
 
     let ignore = false
     setPreview({ status: 'loading' })
-    renderLevelPreview(firstLevel, frame)
+    renderLevelPreview(level, frame, transparent)
       .then((src) => {
         if (!ignore) setPreview({ status: 'ready', src })
       })
@@ -48,7 +57,7 @@ export function useLevelPreview(
     return () => {
       ignore = true
     }
-  }, [enabled, firstLevel, frame])
+  }, [enabled, level, frame, transparent])
 
   return preview
 }
