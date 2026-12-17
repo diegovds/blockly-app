@@ -1,0 +1,134 @@
+import type React from 'react'
+
+// Cores dos blocos no jogo (hue do Blockly com saturação 0.45 e valor 0.65)
+const COLORS = {
+  move: '#995ba6', // movimento, hue 290
+  logic: '#5ba680', // lógica, hue 150
+  loop: '#5ba65b', // repetição, hue 120
+} as const
+
+type Color = keyof typeof COLORS
+
+function Field({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-[4px] bg-black/20 px-1.5 py-px">
+      {children} <span className="text-white/60">▾</span>
+    </span>
+  )
+}
+
+function Block({
+  color,
+  children,
+}: {
+  color: Color
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      className="w-fit whitespace-nowrap rounded-[4px] px-2.5 py-1.5 shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.18)]"
+      style={{ background: COLORS[color] }}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Bloco em C: cabeçalho, um ou mais encaixes e a base */
+function CBlock({
+  color,
+  sections,
+}: {
+  color: Color
+  sections: { label: React.ReactNode; body: React.ReactNode }[]
+}) {
+  const bg = { background: COLORS[color] }
+  return (
+    <div className="w-fit">
+      {sections.map((section, i) => (
+        <div key={i}>
+          <div
+            className={`w-fit min-w-28 whitespace-nowrap px-2.5 py-1.5 ${
+              i === 0 ? 'rounded-t-[4px]' : 'rounded-r-[4px]'
+            }`}
+            style={bg}
+          >
+            {section.label}
+          </div>
+          <div className="flex">
+            <div className="w-3 shrink-0" style={bg} />
+            <div className="flex flex-col gap-1 py-1 pl-0.5">
+              {section.body}
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="h-3 w-28 rounded-b-[4px] rounded-tr-[4px]" style={bg} />
+    </div>
+  )
+}
+
+/**
+ * Uma solução do nível de exemplo (MazePreview), com os blocos e os textos
+ * do jogo: anda enquanto há caminho à frente; se não há, vira para onde
+ * houver caminho.
+ */
+export function SolutionBlocks() {
+  return (
+    <div className="text-[13px] font-medium leading-5 text-white">
+      <CBlock
+        color="loop"
+        sections={[
+          {
+            label: 'repetir até chegar',
+            body: (
+              <CBlock
+                color="logic"
+                sections={[
+                  {
+                    label: (
+                      <>
+                        se caminho <Field>à frente</Field>
+                      </>
+                    ),
+                    body: <Block color="move">mover para frente</Block>,
+                  },
+                  {
+                    label: 'senão',
+                    body: (
+                      <CBlock
+                        color="logic"
+                        sections={[
+                          {
+                            label: (
+                              <>
+                                se caminho <Field>à direita</Field>
+                              </>
+                            ),
+                            body: (
+                              <Block color="move">
+                                virar <Field>direita ➡</Field>
+                              </Block>
+                            ),
+                          },
+                          {
+                            label: 'senão',
+                            body: (
+                              <Block color="move">
+                                virar <Field>⬅ esquerda</Field>
+                              </Block>
+                            ),
+                          },
+                        ]}
+                      />
+                    ),
+                  },
+                ]}
+              />
+            ),
+          },
+        ]}
+      />
+    </div>
+  )
+}

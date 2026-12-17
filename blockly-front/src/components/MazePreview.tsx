@@ -100,9 +100,11 @@ export default function MazePreview({ className }: { className?: string }) {
           const [sc, sr] = SHAPES[code] ?? [4, 3]
           ctx.drawImage(tiles, sc * 50, sr * 50, 50, 50, x * SQ, y * SQ, SQ, SQ)
           if (MAZE[y][x] === 2) {
+            // Quadro 4: virado para leste, a direção em que o jogo o põe
+            // neste nível (o caminho sai para a direita)
             ctx.drawImage(
               pegman,
-              0,
+              4 * 49,
               0,
               49,
               51,
