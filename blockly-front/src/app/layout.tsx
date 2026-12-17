@@ -70,7 +70,7 @@ export default async function RootLayout({
       <body className="font-sans">
         <QueryClientContext>
           <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
-          <Navbar session={session} />
+          <Navbar user={session ? { name: session.user.name } : null} />
           <main className="min-h-[calc(100vh-72px)]">{children}</main>
           <Toaster
             position="bottom-right"

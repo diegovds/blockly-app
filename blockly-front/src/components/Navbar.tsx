@@ -2,15 +2,20 @@
 
 import { BrandLogo } from '@/components/ui/logo-mark'
 import { useLogout } from '@/hooks/use-logout'
-import type { Session } from '@/lib/auth'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import NavSearch from './NavSearch'
 
-type Props = { session: Session | null }
+/**
+ * Só o que a navbar mostra. Props de componente client vão no HTML da
+ * página: a sessão inteira levaria o token e os jogos do usuário junto.
+ */
+export type NavUser = { name: string }
 
-export default function Navbar({ session }: Props) {
+type Props = { user: NavUser | null }
+
+export default function Navbar({ user }: Props) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [lastPathname, setLastPathname] = useState(pathname)
@@ -33,7 +38,7 @@ export default function Navbar({ session }: Props) {
   const active = getActive(pathname)
   const { logout, isPending } = useLogout()
 
-  const items = session
+  const items = user
     ? [
         { key: 'home', href: '/', label: 'Início' },
         { key: 'create', href: '/mazes/create', label: 'Criar jogo' },
@@ -73,7 +78,7 @@ export default function Navbar({ session }: Props) {
                 {item.label}
               </Link>
             ))}
-            {session && (
+            {user && (
               <button
                 disabled={isPending}
                 onClick={logout}
@@ -85,17 +90,17 @@ export default function Navbar({ session }: Props) {
           </nav>
 
           {/* Desktop avatar */}
-          {session && (
+          {user && (
             <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-blockly-funcs font-display text-xs font-semibold text-white md:grid">
-              {session.user.name.slice(0, 2).toUpperCase()}
+              {user.name.slice(0, 2).toUpperCase()}
             </div>
           )}
 
           {/* Mobile: avatar + hamburger */}
           <div className="ml-auto flex items-center gap-2 md:hidden">
-            {session && (
+            {user && (
               <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blockly-funcs font-display text-xs font-semibold text-white">
-                {session.user.name.slice(0, 2).toUpperCase()}
+                {user.name.slice(0, 2).toUpperCase()}
               </div>
             )}
             <button
@@ -183,7 +188,7 @@ export default function Navbar({ session }: Props) {
               {item.label}
             </Link>
           ))}
-          {session && (
+          {user && (
             <button
               disabled={isPending}
               onClick={() => {
