@@ -31,6 +31,10 @@ type Props = {
   onDelete?: () => void
   index?: number
   authorName?: string
+  /** No painel do próprio autor: sem a linha "por fulano" */
+  hideAuthor?: boolean
+  /** Abaixo de sm, vira uma linha de lista: miniatura à esquerda */
+  compactOnMobile?: boolean
 }
 
 export default function MazeCard({
@@ -38,6 +42,8 @@ export default function MazeCard({
   onDelete,
   index = 0,
   authorName: authorNameProp,
+  hideAuthor = false,
+  compactOnMobile = false,
 }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
@@ -55,7 +61,9 @@ export default function MazeCard({
 
   return (
     <article
-      className="maze-card group relative flex animate-fade-up flex-col"
+      className={`maze-card group relative flex animate-fade-up ${
+        compactOnMobile ? 'flex-row sm:flex-col' : 'flex-col'
+      }`}
       style={{ animationDelay: delay }}
     >
       {/* Delete icon — aparece no hover, canto superior direito */}
@@ -67,11 +75,15 @@ export default function MazeCard({
             onDelete()
           }}
           aria-label="Excluir jogo"
-          className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-md bg-ink/60 text-white/70 transition-[background-color,color,opacity] duration-200 hover:bg-blockly-danger hover:text-white md:opacity-0 md:group-hover:opacity-100"
+          className={`absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-md transition-[background-color,color,opacity] duration-200 hover:bg-blockly-danger hover:text-white focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${
+            compactOnMobile
+              ? 'text-ink-3 sm:bg-ink/60 sm:text-white/80'
+              : 'bg-ink/60 text-white/80'
+          }`}
         >
           <svg
-            width="13"
-            height="13"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -90,12 +102,14 @@ export default function MazeCard({
       {/* Imagem */}
       <Link
         href={`/mazes/${maze.id}`}
-        className="relative block overflow-hidden bg-[#d8d2bf]"
+        className={`relative block shrink-0 overflow-hidden bg-ink ${
+          compactOnMobile ? 'w-28 sm:w-auto' : ''
+        }`}
         style={{ aspectRatio: '4 / 3' }}
       >
         {loading && (
           <div className="absolute inset-0 grid place-items-center">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-ink/20 border-t-ink/60" />
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-white/50" />
           </div>
         )}
 
@@ -146,36 +160,53 @@ export default function MazeCard({
       {/* Info */}
       <Link
         href={`/mazes/${maze.id}`}
-        className="flex flex-1 flex-col gap-2 p-3.5 transition-colors hover:bg-surface-2/60"
+        className={`flex min-w-0 flex-1 flex-col gap-2 p-3.5 transition-colors hover:bg-surface-2/60 ${
+          compactOnMobile && onDelete ? 'pr-12 sm:pr-3.5' : ''
+        }`}
       >
-        <h3 className="line-clamp-2 min-h-[36px] font-display text-[14.5px] font-semibold leading-snug text-ink">
+        <h3
+          className={`font-display text-[15px] font-semibold leading-snug text-ink ${
+            compactOnMobile
+              ? 'line-clamp-1 sm:line-clamp-2 sm:min-h-10'
+              : 'line-clamp-2 min-h-10'
+          }`}
+        >
           {maze.name}
         </h3>
 
-        <div className="flex items-center gap-3 text-[11px] text-ink-3">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-blockly-vars" />
-            {levelCount} {levelCount === 1 ? 'nível' : 'níveis'}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-blockly-loops" />
+        <div className="flex items-center gap-3 text-xs tabular-nums text-ink-3">
+          <span className="truncate">
+            {levelCount} {levelCount === 1 ? 'nível' : 'níveis'} ·{' '}
             {maze.executions} {maze.executions === 1 ? 'jogada' : 'jogadas'}
           </span>
           <span
-            className="ml-auto font-mono"
+            className={`ml-auto shrink-0 font-mono ${
+              compactOnMobile ? 'hidden sm:inline' : ''
+            }`}
             title="Código do jogo, para buscar"
           >
             cód. {maze.code}
           </span>
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] text-ink-3">
-            por <span className="font-medium text-ink-2">{authorName}</span>
-          </span>
-          <span className="font-mono text-[11px] text-ink-3">
+        <div className="flex items-center justify-between gap-3 text-xs text-ink-3">
+          {!hideAuthor && (
+            <span className="truncate">
+              por <span className="font-medium text-ink-2">{authorName}</span>
+            </span>
+          )}
+          <span className="shrink-0 tabular-nums">
+            {hideAuthor && 'criado em '}
             {dayjs(maze.createdAt).format('DD/MM/YY')}
           </span>
+          {compactOnMobile && (
+            <span
+              className="shrink-0 font-mono sm:hidden"
+              title="Código do jogo, para buscar"
+            >
+              cód. {maze.code}
+            </span>
+          )}
         </div>
       </Link>
     </article>
