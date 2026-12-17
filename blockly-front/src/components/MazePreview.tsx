@@ -27,8 +27,9 @@ const SHAPES: Record<string, [number, number]> = {
   null4: [1, 3],
 }
 
-// Labirinto demo: 8 cols × 7 rows
-const MAZE = [
+// Labirinto demo: 8 cols × 7 rows. 0 = parede, 1 = caminho, 2 = personagem,
+// 3 = fim.
+const DEMO_MAZE = [
   [0, 0, 0, 0, 0, 0, 0, 0],
   [0, 2, 1, 1, 0, 0, 0, 0],
   [0, 0, 0, 1, 0, 0, 0, 0],
@@ -38,16 +39,13 @@ const MAZE = [
   [0, 0, 0, 0, 0, 0, 0, 0],
 ]
 
-const ROWS = MAZE.length
-const COLS = MAZE[0].length
-const W = COLS * SQ
-const H = ROWS * SQ
-
-function tileCode(x: number, y: number) {
+function tileCode(maze: number[][], x: number, y: number) {
+  const ROWS = maze.length
+  const COLS = maze[0].length
   const g = (tx: number, ty: number) =>
     tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS
       ? '0'
-      : MAZE[ty][tx] === 0
+      : maze[ty][tx] === 0
         ? '0'
         : '1'
   const self = g(x, y)
@@ -66,8 +64,18 @@ function loadImg(src: string): Promise<HTMLImageElement> {
   })
 }
 
-export default function MazePreview({ className }: { className?: string }) {
+export default function MazePreview({
+  className,
+  maze = DEMO_MAZE,
+}: {
+  className?: string
+  maze?: number[][]
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ROWS = maze.length
+  const COLS = maze[0].length
+  const W = COLS * SQ
+  const H = ROWS * SQ
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -96,10 +104,10 @@ export default function MazePreview({ className }: { className?: string }) {
       // Tiles
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          const code = tileCode(x, y)
+          const code = tileCode(maze, x, y)
           const [sc, sr] = SHAPES[code] ?? [4, 3]
           ctx.drawImage(tiles, sc * 50, sr * 50, 50, 50, x * SQ, y * SQ, SQ, SQ)
-          if (MAZE[y][x] === 2) {
+          if (maze[y][x] === 2) {
             // Quadro 4: virado para leste, a direção em que o jogo o põe
             // neste nível (o caminho sai para a direita)
             ctx.drawImage(
@@ -114,7 +122,7 @@ export default function MazePreview({ className }: { className?: string }) {
               Math.round(SQ * 1.1),
             )
           }
-          if (MAZE[y][x] === 3) {
+          if (maze[y][x] === 3) {
             ctx.drawImage(
               marker,
               0,
@@ -147,7 +155,7 @@ export default function MazePreview({ className }: { className?: string }) {
         ctx.stroke()
       }
     })
-  }, [])
+  }, [maze, ROWS, COLS, W, H])
 
   return (
     <canvas
