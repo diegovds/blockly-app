@@ -37,6 +37,10 @@ const PEGMAN_FRAME_H = 51
 const PEGMAN_SCALE = 1.18
 const PEGMAN_OFFSET_X = 0
 const PEGMAN_OFFSET_Y = -9
+// Folga acima do labirinto na camada do personagem: na 1ª linha o pegman
+// passa ~14px da borda de cima e o marcador 8px. Sem ela, ou o sprite era
+// cortado, ou precisava ser empurrado para baixo, para fora da casa.
+const FG_PAD = 16
 const PEGMAN_NORMAL_FRAMES = [0, 4, 8, 12]
 const PEGMAN_IMPACT_FRAMES = [16, 17, 18, 19, 20]
 
@@ -508,7 +512,9 @@ export default function MazeGame({
       const ctx = fgRef.current?.getContext('2d')
       const { pegman: pImg, marker } = imgs.current
       if (!ctx) return
-      ctx.clearRect(0, 0, W, H)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.clearRect(0, 0, W, H + FG_PAD)
+      ctx.translate(0, FG_PAD)
       drawGrid(ctx, W, H)
       if (marker) {
         ctx.drawImage(
@@ -518,8 +524,7 @@ export default function MazeGame({
           20,
           34,
           finishPos.x * SQ + 15,
-          // Na 1ª linha o marcador sairia pelo topo do canvas
-          Math.max(0, finishPos.y * SQ - 8),
+          finishPos.y * SQ - 8,
           20,
           34,
         )
@@ -535,7 +540,7 @@ export default function MazeGame({
           PEGMAN_FRAME_W,
           PEGMAN_FRAME_H,
           px * SQ + SQ / 2 - pegmanW / 2 + PEGMAN_OFFSET_X,
-          Math.max(0, py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y),
+          py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y,
           pegmanW,
           pegmanH,
         )
@@ -1312,7 +1317,7 @@ export default function MazeGame({
             {/* Canvas: reduz para caber na largura; no celular os overlays
                 cobrem o painel inteiro, não só o canvas */}
             <div
-              className="w-full max-w-[var(--maze-w)] shrink-0 overflow-hidden rounded-xl lg:relative lg:w-[var(--maze-w)]"
+              className="w-full max-w-[var(--maze-w)] shrink-0 rounded-xl lg:relative lg:w-[var(--maze-w)]"
               style={{
                 aspectRatio: `${W} / ${H}`,
                 boxShadow:
@@ -1324,18 +1329,24 @@ export default function MazeGame({
                   ref={bgRef}
                   width={W}
                   height={H}
-                  className="absolute inset-0 block h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  className="absolute inset-0 block h-full w-full rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
                 />
+                {/* Personagem e marcador: mais alta que o labirinto (FG_PAD acima)
+                    para o sprite da 1ª linha ficar inteiro e no centro da casa */}
                 <canvas
                   ref={fgRef}
                   width={W}
-                  height={H}
-                  className="absolute inset-0 block h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  height={H + FG_PAD}
+                  className="pointer-events-none absolute left-0 block w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  style={{
+                    top: `${(-FG_PAD / H) * 100}%`,
+                    height: `${((H + FG_PAD) / H) * 100}%`,
+                  }}
                 />
                 {/* Carregando: só sobre o canvas, inclusive no celular */}
                 {(!imagesLoaded || !editorReady) && status === 'idle' && (
                   <div
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl"
                     style={{ background: 'rgba(10,17,32,0.75)' }}
                   >
                     <div
@@ -1358,7 +1369,7 @@ export default function MazeGame({
               {/* ── SUCCESS overlay ── */}
               {status === 'success' && (
                 <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6 lg:rounded-xl"
                   style={{
                     background: 'rgba(10,17,32,0.78)',
                     backdropFilter: 'blur(3px)',
@@ -1536,7 +1547,7 @@ export default function MazeGame({
               {/* ── FAIL overlay ── */}
               {status === 'fail' && (
                 <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6 lg:rounded-xl"
                   style={{
                     background: 'rgba(10,17,32,0.72)',
                     backdropFilter: 'blur(3px)',
@@ -1629,7 +1640,7 @@ export default function MazeGame({
               {/* ── COMPLETE overlay ── */}
               {status === 'complete' && (
                 <div
-                  className="absolute inset-0 z-10 flex items-center justify-center p-6"
+                  className="absolute inset-0 z-10 flex items-center justify-center p-6 lg:rounded-xl"
                   style={{
                     background: 'rgba(10,17,32,0.82)',
                     backdropFilter: 'blur(4px)',
