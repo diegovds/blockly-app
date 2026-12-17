@@ -35,6 +35,8 @@ type Props = {
   hideAuthor?: boolean
   /** Abaixo de sm, vira uma linha de lista: miniatura à esquerda */
   compactOnMobile?: boolean
+  /** Na busca: marca o termo encontrado no nome e no código */
+  highlight?: string
 }
 
 export default function MazeCard({
@@ -44,6 +46,7 @@ export default function MazeCard({
   authorName: authorNameProp,
   hideAuthor = false,
   compactOnMobile = false,
+  highlight,
 }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
@@ -171,7 +174,7 @@ export default function MazeCard({
               : 'line-clamp-2 min-h-10'
           }`}
         >
-          {maze.name}
+          <Marked text={maze.name} term={highlight} />
         </h3>
 
         <div className="flex items-center gap-3 text-xs tabular-nums text-ink-3">
@@ -185,7 +188,7 @@ export default function MazeCard({
             }`}
             title="Código do jogo, para buscar"
           >
-            cód. {maze.code}
+            cód. <Marked text={maze.code} term={highlight} />
           </span>
         </div>
 
@@ -195,7 +198,12 @@ export default function MazeCard({
               por <span className="font-medium text-ink-2">{authorName}</span>
             </span>
           )}
-          <span className="shrink-0 tabular-nums">
+          {/* Na lista compacta com autor, a data sai no celular para caber o código */}
+          <span
+            className={`shrink-0 tabular-nums ${
+              compactOnMobile && !hideAuthor ? 'hidden sm:inline' : ''
+            }`}
+          >
             {hideAuthor && 'criado em '}
             {dayjs(maze.createdAt).format('DD/MM/YY')}
           </span>
@@ -204,11 +212,27 @@ export default function MazeCard({
               className="shrink-0 font-mono sm:hidden"
               title="Código do jogo, para buscar"
             >
-              cód. {maze.code}
+              cód. <Marked text={maze.code} term={highlight} />
             </span>
           )}
         </div>
       </Link>
     </article>
+  )
+}
+
+/** Envolve a primeira ocorrência do termo (sem diferenciar maiúsculas) em <mark> */
+function Marked({ text, term }: { text: string; term?: string }) {
+  const q = term?.trim().toLowerCase()
+  const at = q ? text.toLowerCase().indexOf(q) : -1
+  if (!q || at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="rounded-sm bg-blockly-events/25 text-inherit">
+        {text.slice(at, at + q.length)}
+      </mark>
+      {text.slice(at + q.length)}
+    </>
   )
 }

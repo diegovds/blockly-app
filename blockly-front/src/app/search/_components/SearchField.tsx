@@ -1,0 +1,55 @@
+'use client'
+
+import { Icon } from '@/components/ui/icon'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
+const searchSchema = z.object({ q: z.string().trim().min(1) })
+
+type SearchForm = z.infer<typeof searchSchema>
+
+/**
+ * Campo de busca da própria página, para telas sem a busca da navbar
+ * (ela só aparece a partir de lg). Vem preenchido com o termo atual.
+ */
+export default function SearchField({ q }: { q: string }) {
+  const router = useRouter()
+  const { register, handleSubmit } = useForm<SearchForm>({
+    resolver: zodResolver(searchSchema),
+    defaultValues: { q },
+  })
+
+  const onSubmit = ({ q: next }: SearchForm) =>
+    router.push(`/search?q=${encodeURIComponent(next)}`)
+
+  return (
+    <form
+      role="search"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="relative mb-6 lg:hidden"
+    >
+      <Icon
+        name="search"
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3"
+      />
+      <input
+        {...register('q')}
+        type="search"
+        aria-label="Buscar jogos"
+        placeholder="Nome ou código do jogo"
+        enterKeyHint="search"
+        className="h-11 w-full rounded-lg border border-border bg-surface pl-10 pr-12 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-ink/30 focus-visible:ring-4 focus-visible:ring-ink/5"
+      />
+      <button
+        type="submit"
+        aria-label="Buscar"
+        className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+      >
+        <Icon name="arrowRight" />
+      </button>
+    </form>
+  )
+}

@@ -12,9 +12,14 @@ import type {
   GetMazesSearch200CodeMeta,
   GetMazesSearch200NameMeta,
 } from '@/http/api'
+import SearchField from './SearchField'
 
 type Props = { q: string }
 type SearchMeta = GetMazesSearch200CodeMeta | GetMazesSearch200NameMeta
+
+// No celular os resultados viram lista, como no painel
+const GRID =
+  'grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-5'
 
 export default function SearchClient({ q }: Props) {
   const [codePage, setCodePage] = useState(1)
@@ -34,73 +39,82 @@ export default function SearchClient({ q }: Props) {
 
   return (
     <>
-      <header className="mb-6">
-        <div className="mb-1 font-mono text-xs text-ink-3">// resultados</div>
-        <h1 className="font-display text-[28px] font-semibold leading-tight text-ink">
-          {q ? (
-            isLoading ? (
-              <span className="text-ink-3">Buscando...</span>
-            ) : (
-              <>
-                {total} {total === 1 ? 'jogo' : 'jogos'} para{' '}
-                <span className="text-blockly-motion">&quot;{q}&quot;</span>
-              </>
-            )
-          ) : (
-            'Digite algo para buscar'
-          )}
+      {/* key: um novo termo (pela navbar, por exemplo) refaz o campo */}
+      <SearchField key={q} q={q} />
+
+      <header className="mb-8">
+        <p className="mb-1 font-mono text-xs text-ink-3">// busca</p>
+        <h1 className="break-words font-display text-[28px] font-semibold leading-tight text-ink">
+          {q ? `"${q}"` : 'Buscar jogos'}
         </h1>
-        <p className="mt-1 text-[13px] text-ink-3">
-          busca por nome ou código do jogo
+        <p className="mt-1 text-sm tabular-nums text-ink-3">
+          {!q
+            ? 'Digite o nome do jogo ou o código de 6 caracteres que aparece em cada um.'
+            : isLoading
+              ? 'Buscando…'
+              : total === 0
+                ? 'Nenhum jogo encontrado.'
+                : `${total} ${total === 1 ? 'jogo encontrado' : 'jogos encontrados'}`}
         </p>
       </header>
 
       {isLoading && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
+        <div className={GRID}>
           {Array.from({ length: SEARCH_PAGE_LIMIT }).map((_, i) => (
-            <div key={i} className="maze-card flex animate-pulse flex-col">
-              <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
-              <div className="flex flex-col gap-2 p-3.5">
+            <div
+              key={i}
+              className="maze-card flex animate-pulse flex-row sm:flex-col"
+            >
+              <div className="aspect-[4/3] w-28 shrink-0 bg-surface-2 sm:w-auto" />
+              <div className="flex flex-1 flex-col gap-2 p-3.5">
                 <div className="h-4 w-3/4 rounded bg-surface-2" />
                 <div className="h-3 w-1/2 rounded bg-surface-2" />
+                <div className="h-3 w-1/3 rounded bg-surface-2" />
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {!isLoading && !q && (
-        <EmptySearch
-          title="Comece pela barra de busca"
-          description="Pesquise pelo nome do jogo ou pelo código curto exibido nos cards."
-        />
-      )}
-
       {!isLoading && q && total === 0 && (
-        <EmptySearch
-          title="Nenhum jogo encontrado"
-          description="Confira o texto digitado ou tente buscar por outro nome ou código."
-          query={q}
-        />
+        <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-6 text-ink-3">
+            Confira se o nome está escrito certo. Se for um código, ele tem 6
+            caracteres, como <span className="font-mono">fa8638</span>.
+          </p>
+          <Link
+            href={`/mazes/create?name=${encodeURIComponent(q)}`}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-medium text-white transition-[filter] hover:brightness-110"
+          >
+            <Icon name="plus" />
+            Criar jogo com esse nome
+          </Link>
+        </div>
       )}
 
       {!isLoading && codeResults.length > 0 && (
         <ResultSection
-          title="Encontrados pelo código"
+          title="Pelo código"
           count={codeMeta?.totalCategories ?? codeResults.length}
           meta={codeMeta}
           isLoading={isLoading}
           onPageChange={setCodePage}
         >
           {codeResults.map((maze, index) => (
-            <MazeCard key={maze.id} maze={maze} index={index} />
+            <MazeCard
+              key={maze.id}
+              maze={maze}
+              index={index}
+              highlight={q}
+              compactOnMobile
+            />
           ))}
         </ResultSection>
       )}
 
       {!isLoading && nameResults.length > 0 && (
         <ResultSection
-          title="Encontrados pelo nome"
+          title="Pelo nome"
           count={nameMeta?.totalCategories ?? nameResults.length}
           meta={nameMeta}
           isLoading={isLoading}
@@ -111,6 +125,8 @@ export default function SearchClient({ q }: Props) {
               key={maze.id}
               maze={maze}
               index={index + codeResults.length}
+              highlight={q}
+              compactOnMobile
             />
           ))}
         </ResultSection>
@@ -135,51 +151,19 @@ function ResultSection({
   children: ReactNode
 }) {
   return (
-    <section className="mb-8">
-      <div className="mb-3 flex items-center gap-3">
-        <h2 className="font-mono text-xs text-ink-3">{title}</h2>
-        <span className="rounded bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-3">
+    <section className="mb-10">
+      <div className="mb-3 flex items-baseline gap-2">
+        <h2 className="text-sm font-medium text-ink-2">{title}</h2>
+        <span className="font-mono text-xs tabular-nums text-ink-3">
           {count}
         </span>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-        {children}
-      </div>
+      <div className={GRID}>{children}</div>
       <PaginationControls
         meta={meta}
         isLoading={isLoading}
         onPageChange={onPageChange}
       />
     </section>
-  )
-}
-
-function EmptySearch({
-  title,
-  description,
-  query,
-}: {
-  title: string
-  description: string
-  query?: string
-}) {
-  return (
-    <div className="mt-8 flex items-center justify-between gap-4 rounded-xl border border-dashed border-border bg-surface p-6">
-      <div>
-        <h2 className="font-display text-[15px] font-semibold text-ink">
-          {title}
-        </h2>
-        <p className="mt-1 text-[13px] text-ink-3">{description}</p>
-      </div>
-      {query && (
-        <Link
-          href={`/mazes/create?name=${encodeURIComponent(query)}`}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-semibold text-white shadow-[0_2px_0_0_rgb(14_22_38_/_0.18),inset_0_-2px_0_rgb(0_0_0_/_0.15)]"
-        >
-          <Icon name="plus" className="h-4 w-4" />
-          Criar jogo
-        </Link>
-      )}
-    </div>
   )
 }

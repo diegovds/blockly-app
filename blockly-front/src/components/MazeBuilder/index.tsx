@@ -43,6 +43,8 @@ type Props = {
   ) => void
   saving: boolean
   error: boolean
+  /** Nome já preenchido, como o termo vindo da busca */
+  defaultName?: string
 }
 
 type FileError = 'notFound' | 'format' | undefined
@@ -69,7 +71,12 @@ const mazeBuilderSchema = z.object({
 
 type MazeBuilderForm = z.infer<typeof mazeBuilderSchema>
 
-export default function MazeBuilder({ insertMaze, saving, error }: Props) {
+export default function MazeBuilder({
+  insertMaze,
+  saving,
+  error,
+  defaultName = '',
+}: Props) {
   const [levels, setLevels] = useState<number[][][]>([])
   const [currentLevel, setCurrentLevel] = useState(0)
   const [bgImage, setBgImage] = useState({ name: '', url: '' })
@@ -89,7 +96,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     formState: { errors },
   } = useForm<MazeBuilderForm>({
     resolver: zodResolver(mazeBuilderSchema),
-    defaultValues: { name: '' },
+    defaultValues: { name: defaultName },
   })
 
   useEffect(() => {

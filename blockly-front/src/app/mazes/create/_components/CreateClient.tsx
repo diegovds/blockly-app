@@ -6,7 +6,7 @@ import { HttpError } from '@/lib/fetch-client'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 
-export default function CreateClient() {
+export default function CreateClient({ defaultName }: { defaultName: string }) {
   const router = useRouter()
   const createMaze = useCreateMaze()
   const insertMaze = (
@@ -43,6 +43,7 @@ export default function CreateClient() {
 
   return (
     <MazeBuilder
+      defaultName={defaultName}
       insertMaze={insertMaze}
       saving={createMaze.isPending}
       error={createMaze.isError}
