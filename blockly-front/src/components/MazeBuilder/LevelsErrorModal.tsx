@@ -1,6 +1,7 @@
 'use client'
 
 import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
+import { Icon } from '@/components/ui/icon'
 import {
   getLevelIssueText,
   type LevelIssue,
@@ -13,121 +14,101 @@ type Props = {
   onGoTo: (level: number) => void
 }
 
+// getLevelIssues devolve o que está errado em cada nível; aqui vira frase:
+// o que falta vai junto ("falta o início e o fim") e o que sobra à parte
+const missing: Record<string, string> = {
+  início: 'o início',
+  caminho: 'o caminho',
+  fim: 'o fim',
+}
+const extra: Record<string, string> = {
+  'apenas um início': 'tem mais de um início',
+  'apenas um fim': 'tem mais de um fim',
+}
+
+function describe(detail: LevelIssue | undefined) {
+  if (!detail) return 'Confira o início, o caminho e o fim.'
+  let text = detail.problem
+  if (!text) {
+    const lacks = detail.issues
+      .filter((i) => i in missing)
+      .map((i) => missing[i])
+    const parts = [
+      ...(lacks.length ? [`falta ${getLevelIssueText(lacks)}`] : []),
+      ...detail.issues.filter((i) => i in extra).map((i) => extra[i]),
+    ]
+    text = parts.join(' e ')
+  }
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
+}
+
+/** Lista os níveis que impedem o salvamento, com atalho para cada um */
 export default function LevelsErrorModal({
   indexes,
   details,
   onClose,
   onGoTo,
 }: Props) {
+  const title =
+    indexes.length === 1
+      ? `O nível ${indexes[0]} precisa de ajuste`
+      : `${indexes.length} níveis precisam de ajuste`
+
   return (
     <AppModal
       open
       onClose={onClose}
       labelledBy="levels-error-title"
-      contentClassName="max-w-sm"
-      contentStyle={{
-        background: 'hsl(219,46%,11%)',
-        border: '1px solid rgba(255,255,255,0.09)',
-      }}
+      contentClassName="max-w-sm border border-white/10 p-6"
+      contentStyle={{ background: 'hsl(219,46%,11%)' }}
     >
-      <div className="h-[3px] bg-blockly-vars" />
+      <AppModalTitle
+        id="levels-error-title"
+        className="font-display text-xl font-medium leading-snug text-white/90"
+      >
+        {title}
+      </AppModalTitle>
+      <p className="mt-2 text-sm leading-6 text-white/60">
+        O jogo só é salvo quando todos os níveis podem ser resolvidos. Escolha
+        um nível para ir até ele.
+      </p>
 
-      <div className="p-6">
-        <div
-          className="mb-4 flex h-11 w-11 items-center justify-center rounded-full"
-          style={{
-            background: 'rgba(230,126,34,0.12)',
-            border: '1px solid rgba(230,126,34,0.2)',
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            className="text-blockly-vars"
-          >
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M10 2a8 8 0 100 16A8 8 0 0010 2ZM9 6v5h2V6H9Zm0 7v2h2v-2H9Z"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
-
-        <p className="mb-0.5 font-mono text-[11px] text-blockly-vars">
-          // incompleto
-        </p>
-        <AppModalTitle
-          id="levels-error-title"
-          className="font-display text-xl font-semibold text-white"
-        >
-          Níveis com erro
-        </AppModalTitle>
-        <div
-          className="mt-2 text-sm"
-          style={{ color: 'rgba(255,255,255,0.45)' }}
-        >
-          <p>
-            Os níveis abaixo não podem ser concluídos. Confira o que ajustar em
-            cada um.
-          </p>
-          <p>Clique em um nível para ir direto até ele.</p>
-        </div>
-
-        <div className="mt-5 space-y-2">
-          {indexes.map((i) => {
-            const detail = details.find(({ index }) => index === i)
-            const issueText = detail?.problem
-              ? capitalize(detail.problem)
-              : `Falta: ${
-                  detail
-                    ? getLevelIssueText(detail.issues)
-                    : 'início, caminho e/ou fim'
-                }`
-
-            return (
-              <button
-                type="button"
-                key={i}
-                onClick={() => onGoTo(i)}
-                className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition"
-                style={{
-                  background: 'rgba(230,126,34,0.12)',
-                  border: '1px solid rgba(230,126,34,0.25)',
-                }}
+      <ul className="mt-5 flex flex-col gap-2">
+        {indexes.map((i) => (
+          <li key={i}>
+            <button
+              type="button"
+              onClick={() => onGoTo(i)}
+              className="group flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-left transition-colors hover:border-white/20 hover:bg-white/[0.08]"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blockly-danger/60 bg-blockly-danger/20 font-mono text-xs font-medium tabular-nums text-blockly-danger"
               >
-                <span className="font-mono text-xs font-semibold text-blockly-vars">
-                  Nível {i}
-                </span>
-                <span
-                  className="text-right text-xs"
-                  style={{ color: 'rgba(255,255,255,0.55)' }}
-                >
-                  {issueText}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+                {i}
+              </span>
+              <span className="min-w-0 flex-1 text-sm text-white/60">
+                <span className="sr-only">Nível {i}: </span>
+                {describe(details.find(({ index }) => index === i))}
+              </span>
+              <Icon
+                name="arrowRight"
+                className="text-white/30 transition-colors group-hover:text-white/60"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
 
+      <div className="mt-6 flex justify-end">
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-xl py-2.5 text-sm font-medium transition"
-          style={{
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: 'rgba(255,255,255,0.5)',
-          }}
+          className="h-10 rounded-lg border border-white/15 px-4 text-sm font-medium text-white/60 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white/90"
         >
           Fechar
         </button>
       </div>
     </AppModal>
   )
-}
-
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }

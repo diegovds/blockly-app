@@ -16,15 +16,23 @@ import {
   tilesSrc,
   type LevelIssue,
 } from '@/utils/mazeBuilderUtilities'
+import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  ChangeEvent,
+  DragEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useForm } from 'react-hook-form'
-import { BiImageAdd } from 'react-icons/bi'
-import { FaRegCopy } from 'react-icons/fa'
 import { z } from 'zod'
 import InstructionsModal from './InstructionsModal'
+import LevelPanel, { MAX_LEVELS } from './LevelPanel'
 import LevelsErrorModal from './LevelsErrorModal'
 import RemoveLevelModal from './RemoveLevelModal'
+import TileLegend from './TileLegend'
 
 type Props = {
   insertMaze: (
@@ -46,12 +54,17 @@ const SPRITE_PAD = 16
 // até onde ele pode subir sem cortar a cabeça
 const PEGMAN_TOP_GAP = 5
 
+const FILE_ERRORS = {
+  notFound: 'Escolha uma imagem de fundo.',
+  format: 'Escolha um arquivo de imagem, como PNG ou JPG.',
+} as const
+
 const mazeBuilderSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'nome obrigatório')
-    .max(24, 'máximo 24 caracteres'),
+    .min(1, 'Dê um nome ao jogo.')
+    .max(24, 'Use no máximo 24 caracteres.'),
 })
 
 type MazeBuilderForm = z.infer<typeof mazeBuilderSchema>
@@ -61,6 +74,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const [currentLevel, setCurrentLevel] = useState(0)
   const [bgImage, setBgImage] = useState({ name: '', url: '' })
   const [fileError, setFileError] = useState<FileError>()
+  const [dragOver, setDragOver] = useState(false)
   const [showInstructions, setShowInstructions] = useState(false)
   const [showRemoveLevel, setShowRemoveLevel] = useState(false)
   const [levelsError, setLevelsError] = useState<{
@@ -185,7 +199,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     if (!ctx) return
     ctx.translate(0.5, 0.5)
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(34,197,94,0.45)'
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'
     ctx.beginPath()
     for (let i = squareSize; i <= dimensions.width; i += squareSize) {
       ctx.moveTo(i, 0)
@@ -240,13 +254,6 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           }
         }
       }
-      bg.save()
-      bg.font = '500 12px monospace'
-      bg.fillStyle = 'rgba(255,255,255,0.18)'
-      bg.textAlign = 'center'
-      bg.textBaseline = 'middle'
-      bg.fillText('adicione uma imagem de fundo', W / 2, H / 2)
-      bg.restore()
     }
     if (error) drawTiles('main')
   }, [error, bgImage, drawGrid, drawTiles])
@@ -255,7 +262,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     Array.from({ length: levelHeight }, () => Array(levelWidth).fill(0))
 
   const addLevel = (type: 'new' | 'copy') => {
-    if (levels.length >= 10) return
+    if (levels.length >= MAX_LEVELS) return
     const newLevels =
       type === 'new'
         ? [...levels, makeMatrix()]
@@ -307,9 +314,8 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     return () => window.removeEventListener('pointerup', handler)
   }, [currentLevel, levels, refreshMain])
 
-  const initCanvas = (e: ChangeEvent<HTMLInputElement>) => {
+  const loadBackground = (file: File | undefined) => {
     setFileError(undefined)
-    const file = e.target.files?.[0]
     if (!file) return
     if (!imageFileVerification(file.type)) {
       setFileError('format')
@@ -322,6 +328,23 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
     } else {
       setLevels([makeMatrix()])
       setCurrentLevel(0)
+      refreshMain()
+    }
+  }
+
+  const onFileChange = (e: ChangeEvent<HTMLInputElement>) =>
+    loadBackground(e.target.files?.[0])
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault()
+    setDragOver(false)
+    if (!saving) loadBackground(e.dataTransfer.files[0])
+  }
+
+  const selectLevel = (i: number) => {
+    setLevelsError({ open: false, indexes: [], details: [] })
+    if (currentLevel !== i) {
+      setCurrentLevel(i)
       refreshMain()
     }
   }
@@ -452,7 +475,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           })
         }
         if (parsed.error.issues.some((issue) => issue.path[0] === 'name')) {
-          setError('name', { message: 'nome inválido' })
+          setError('name', { message: 'Nome inválido.' })
         }
         if (
           parsed.error.issues.some(
@@ -471,209 +494,75 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
 
   const handleFormSubmit = useCallback(
     (e: React.BaseSyntheticEvent) => {
+      // Marca a imagem faltando junto com o nome, que o zod valida antes
+      if (!bgImage.url) setFileError('notFound')
       void handleSubmit(onSave)(e)
     },
-    [handleSubmit, onSave],
+    [handleSubmit, onSave, bgImage.url],
   )
 
   useEffect(() => {
     setLevelsError({ open: false, indexes: [], details: [] })
   }, [levels])
 
+  const nameError = errors.name?.message
+  const fileMessage = fileError
+    ? FILE_ERRORS[fileError]
+    : bgImage.url
+      ? 'Trocar a imagem recomeça os níveis.'
+      : undefined
+
   return (
     <>
-      {/* Full-screen dark container — mesma estrutura do MazeGame */}
+      {/* Tela cheia escura, mesma estrutura do MazeGame */}
       <form
         onSubmit={handleFormSubmit}
         noValidate
         className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
-        style={{
-          background: 'hsl(219,46%,7%)',
-        }}
+        style={{ background: 'hsl(219,46%,7%)' }}
       >
-        {/* ── Top bar ── */}
-        <div
-          className="flex shrink-0 flex-wrap items-center gap-y-2 border-b px-3 py-2 text-white sm:px-4 lg:h-[50px] lg:flex-nowrap lg:py-0"
-          style={{ borderColor: 'rgba(255,255,255,0.07)' }}
-        >
+        {/* ── Barra do topo ── */}
+        <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2 lg:h-14 lg:px-5 lg:py-0">
           <div className="min-w-0 flex-1">
-            <p
-              className="hidden font-mono text-[11px] sm:block"
-              style={{ color: 'rgba(255,255,255,0.3)' }}
-            >
+            <p className="hidden font-mono text-xs text-white/45 sm:block">
               // editor de labirinto
             </p>
-            <span
-              className="block truncate font-display text-sm font-semibold"
-              style={{ color: 'rgba(255,255,255,0.88)' }}
-            >
-              Criar novo jogo
-            </span>
+            <h1 className="truncate font-display text-base font-medium text-white/90">
+              Novo jogo
+            </h1>
           </div>
 
-          {/* Level steps: no celular vão para a segunda linha da barra */}
-          {levels.length > 0 && (
-            <div className="order-last flex w-full items-center gap-1 overflow-x-auto lg:order-none lg:mx-4 lg:w-auto lg:shrink-0">
-              {levels.map((_, i) => {
-                const isActive = currentLevel === i && !saving
-                const isError = levelsError.indexes.includes(i + 1)
-                return (
-                  <div key={i} className="flex items-center">
-                    {i > 0 && (
-                      <div
-                        style={{
-                          width: 6,
-                          height: 1,
-                          background: isError
-                            ? 'hsl(var(--cat-danger)/0.4)'
-                            : 'rgba(255,255,255,0.12)',
-                        }}
-                      />
-                    )}
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => {
-                        setLevelsError({
-                          open: false,
-                          indexes: [],
-                          details: [],
-                        })
-                        if (currentLevel !== i) {
-                          setCurrentLevel(i)
-                          refreshMain()
-                        }
-                      }}
-                      title={`Nível ${i + 1}${isError ? ' — erro' : ''}`}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200 disabled:opacity-40 lg:h-[22px] lg:w-[22px]"
-                      style={{
-                        background: isActive
-                          ? 'hsl(var(--cat-events))'
-                          : isError
-                            ? 'hsl(var(--cat-danger)/0.2)'
-                            : 'rgba(255,255,255,0.06)',
-                        border: `1px solid ${
-                          isActive
-                            ? 'hsl(var(--cat-events))'
-                            : isError
-                              ? 'hsl(var(--cat-danger)/0.6)'
-                              : 'rgba(255,255,255,0.18)'
-                        }`,
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-mono,monospace)',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          lineHeight: 1,
-                          color: isActive
-                            ? 'hsl(219,46%,7%)'
-                            : isError
-                              ? 'hsl(var(--cat-danger))'
-                              : 'rgba(255,255,255,0.5)',
-                        }}
-                      >
-                        {i + 1}
-                      </span>
-                    </button>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          <div className="ml-2 flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Level actions */}
-            <div className="mr-1 flex items-center gap-1 sm:mr-2">
-              <DarkLevelBtn
-                disabled={saving || !bgImage.url}
-                onClick={() => addLevel('new')}
-                title={
-                  !bgImage.url
-                    ? 'Adicione uma imagem primeiro'
-                    : 'Novo nível em branco'
-                }
-                danger={false}
-              >
-                +
-              </DarkLevelBtn>
-              <DarkLevelBtn
-                disabled={saving || !bgImage.url}
-                onClick={() => addLevel('copy')}
-                title={
-                  !bgImage.url
-                    ? 'Adicione uma imagem primeiro'
-                    : 'Duplicar último nível'
-                }
-                danger={false}
-              >
-                <FaRegCopy size={9} />
-              </DarkLevelBtn>
-              <DarkLevelBtn
-                disabled={saving || !bgImage.url}
-                onClick={() =>
-                  levels.length > 1 ? setShowRemoveLevel(true) : null
-                }
-                title={
-                  !bgImage.url
-                    ? 'Adicione uma imagem primeiro'
-                    : 'Remover último nível'
-                }
-                danger={true}
-              >
-                −
-              </DarkLevelBtn>
-            </div>
-
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => setShowInstructions(true)}
-              aria-label="Como usar o editor"
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition-colors hover:bg-white/[0.07]"
-              style={{
-                border: '1px solid rgba(255,255,255,0.18)',
-                color: 'rgba(255,255,255,0.65)',
-              }}
-            >
-              ?<span className="hidden sm:inline"> Ajuda</span>
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-35"
-              style={{
-                background: 'hsl(var(--cat-loops))',
-                boxShadow:
-                  '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
-              }}
-            >
-              {saving ? (
-                <span className="font-mono tracking-wide">salvando…</span>
-              ) : (
-                <>
-                  <Icon name="save" className="h-3.5 w-3.5" />
-                  Salvar
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => setShowInstructions(true)}
+            aria-label="Como usar o editor"
+            className="flex h-9 items-center gap-2 rounded-lg border border-white/15 px-3 text-xs font-medium text-white/60 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white/90 disabled:opacity-40"
+          >
+            <Icon name="help" />
+            <span className="hidden sm:inline">Ajuda</span>
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40"
+          >
+            <Icon name="save" />
+            {saving ? 'Salvando…' : 'Salvar'}
+          </button>
         </div>
 
-        {/* ── Main split ── */}
-        {/* No celular canvas e controles empilham e a área inteira rola */}
+        {/* ── Canvas e painel ── */}
+        {/* No celular canvas e painel empilham e a área inteira rola */}
         <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-          {/* ── Canvas column: ocupa o espaço livre, com o canvas centralizado ── */}
+          {/* Coluna do canvas: ocupa o espaço livre, com o canvas centralizado */}
           <div className="flex min-w-0 shrink-0 flex-col items-center p-4 lg:flex-1 lg:justify-center lg:p-6">
             {/* Canvas: reduz para caber na largura */}
             <div
-              className="relative w-full rounded-xl"
+              className="relative w-full rounded-xl shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)]"
               style={{
                 maxWidth: dimensions.width,
                 aspectRatio: `${dimensions.width} / ${dimensions.height}`,
-                boxShadow:
-                  '0 0 0 1px rgba(255,255,255,0.07), 0 32px 64px -16px rgba(0,0,0,0.7)',
               }}
             >
               <canvas
@@ -688,9 +577,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 height={dimensions.height}
                 className="absolute inset-0 block h-full w-full cursor-crosshair rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
                 // manipulation: sem atraso de toque duplo, rolagem continua
-                style={{
-                  touchAction: 'manipulation',
-                }}
+                style={{ touchAction: 'manipulation' }}
               />
               {/* Personagem e marcador: mais alto que o labirinto (SPRITE_PAD
                   acima) e sem receber toques, que vão para o canvas de baixo */}
@@ -704,245 +591,144 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                   height: `${((dimensions.height + SPRITE_PAD) / dimensions.height) * 100}%`,
                 }}
               />
-            </div>
 
-            {/* Legend — pill igual ao MazeGame */}
-            <div
-              className="mt-3 flex flex-wrap items-center justify-center gap-1 rounded-lg px-3 py-1.5"
-              style={{
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <span
-                className="mr-2 font-mono text-[11px]"
-                style={{ color: 'rgba(255,255,255,0.3)' }}
-              >
-                legenda
-              </span>
-
-              {[
-                {
-                  key: 'vazio',
-                  content: (
-                    <div
-                      style={{
-                        width: 16,
-                        height: 16,
-                        borderRadius: 3,
-                        border: '1px dashed rgba(255,255,255,0.25)',
-                        flexShrink: 0,
-                      }}
-                    />
-                  ),
-                },
-                {
-                  key: 'início',
-                  content: (
-                    <div
-                      style={{
-                        width: 16,
-                        height: 18,
-                        backgroundImage: `url(${pegmanSrc})`,
-                        backgroundPosition: '0 center',
-                        backgroundSize: 'auto 18px',
-                        backgroundRepeat: 'no-repeat',
-                        imageRendering: 'pixelated',
-                        flexShrink: 0,
-                      }}
-                    />
-                  ),
-                },
-                {
-                  key: 'caminho',
-                  content: (
-                    <div
-                      style={{
-                        width: 16,
-                        height: 16,
-                        backgroundImage: `url(${tilesSrc})`,
-                        backgroundPosition: '-40px -40px',
-                        backgroundSize: '100px 80px',
-                        imageRendering: 'pixelated',
-                        borderRadius: 2,
-                        flexShrink: 0,
-                      }}
-                    />
-                  ),
-                },
-                {
-                  key: 'fim',
-                  content: (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={markerSrc}
-                      alt="fim"
-                      width={9}
-                      height={16}
-                      style={{
-                        imageRendering: 'pixelated',
-                        display: 'block',
-                        flexShrink: 0,
-                      }}
-                    />
-                  ),
-                },
-              ].map(({ key, content }, i, arr) => (
-                <div key={key} className="flex items-center gap-1.5">
-                  {content}
-                  <span
-                    className="font-mono text-[11px] font-medium"
-                    style={{ color: 'rgba(255,255,255,0.72)' }}
-                  >
-                    {key}
-                  </span>
-                  {i < arr.length - 1 && (
-                    <span
-                      className="mx-1.5 text-[11px]"
-                      style={{ color: 'rgba(255,255,255,0.15)' }}
-                    >
-                      ·
-                    </span>
+              {/* Sem imagem, o canvas inteiro escolhe o arquivo */}
+              {!bgImage.url && (
+                <label
+                  htmlFor="bgFile"
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setDragOver(true)
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={onDrop}
+                  className={cn(
+                    'absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 text-center transition-colors',
+                    dragOver
+                      ? 'border-blockly-loops bg-blockly-loops/10'
+                      : fileError
+                        ? 'border-blockly-danger'
+                        : 'border-white/15 hover:bg-white/[0.03]',
                   )}
-                </div>
-              ))}
+                >
+                  <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60">
+                    <Icon name="imagePlus" size={18} />
+                  </span>
+                  <span className="text-sm font-medium text-white/90">
+                    Escolha uma imagem de fundo
+                  </span>
+                  <span className="text-xs text-white/60">
+                    PNG ou JPG. O labirinto é desenhado por cima dela.
+                  </span>
+                </label>
+              )}
             </div>
+
+            <TileLegend />
           </div>
 
-          {/* ── Sidebar (controles) ── */}
-          <div className="flex w-full shrink-0 flex-col border-t border-white/[0.06] lg:w-[320px] lg:border-l lg:border-t-0">
-            <div
-              className="flex items-center px-4 py-2.5"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+          {/* ── Painel ── */}
+          <div className="flex w-full shrink-0 flex-col gap-8 border-t border-white/10 p-4 pb-8 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-5">
+            <section
+              aria-labelledby="game-title"
+              className="flex flex-col gap-4"
             >
-              <span
-                className="font-mono text-[11px]"
-                style={{ color: 'rgba(255,255,255,0.25)' }}
-              >
-                // controles
-              </span>
-            </div>
+              <h2 id="game-title" className="text-sm font-medium text-white/90">
+                Jogo
+              </h2>
 
-            <div className="flex flex-col gap-4 px-5 py-5">
-              {/* Nome */}
-              <div className="space-y-1.5">
+              <div className="flex flex-col gap-1.5">
                 <label
-                  className="font-mono text-[11px]"
-                  style={{ color: 'rgba(255,255,255,0.35)' }}
+                  htmlFor="maze-name"
+                  className="text-xs font-medium text-white/60"
                 >
-                  nome do jogo
+                  Nome do jogo
                 </label>
                 <input
+                  id="maze-name"
                   disabled={saving}
                   type="text"
-                  placeholder="meu labirinto"
-                  className="w-full rounded-lg px-3 py-2 text-sm text-white outline-none transition disabled:opacity-40"
-                  style={{
-                    background: 'rgba(255,255,255,0.07)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                  }}
+                  placeholder="Ex.: Caminho até a lua"
+                  aria-invalid={nameError ? true : undefined}
+                  aria-describedby={nameError ? 'maze-name-error' : undefined}
+                  className="h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-white/90 outline-none transition-[border-color,box-shadow] placeholder:text-white/40 focus-visible:border-white/30 focus-visible:ring-4 focus-visible:ring-white/10 disabled:opacity-40 aria-[invalid=true]:border-blockly-danger"
                   {...register('name')}
                 />
-                {errors.name && (
-                  <p className="font-mono text-[11px] text-blockly-danger">
-                    {errors.name.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Imagem */}
-              <div className="space-y-1.5">
-                <label
-                  className="font-mono text-[11px]"
-                  style={{ color: 'rgba(255,255,255,0.35)' }}
-                >
-                  imagem de fundo
-                </label>
-                {!saving ? (
-                  <label
-                    htmlFor="bgFile"
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors"
-                    style={{ border: '1px dashed rgba(255,255,255,0.12)' }}
-                  >
-                    <BiImageAdd
-                      style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}
-                    />
-                    <span
-                      className="truncate font-mono text-[11px]"
-                      style={{ color: 'rgba(255,255,255,0.4)' }}
-                    >
-                      {bgImage.name || 'escolher arquivo'}
-                    </span>
-                  </label>
-                ) : (
-                  <div
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 opacity-40"
-                    style={{ border: '1px dashed rgba(255,255,255,0.08)' }}
-                  >
-                    <BiImageAdd
-                      style={{ color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}
-                    />
-                    <span
-                      className="truncate font-mono text-[11px]"
-                      style={{ color: 'rgba(255,255,255,0.4)' }}
-                    >
-                      {bgImage.name}
-                    </span>
-                  </div>
-                )}
-                <input
-                  disabled={saving}
-                  type="file"
-                  id="bgFile"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={initCanvas}
-                />
-                {fileError === 'notFound' && (
-                  <p className="font-mono text-[11px] text-blockly-danger">
-                    imagem obrigatória
-                  </p>
-                )}
-                {fileError === 'format' && (
-                  <p className="font-mono text-[11px] text-blockly-danger">
-                    formato inválido
-                  </p>
-                )}
-              </div>
-
-              {/* Níveis */}
-              {levels.length > 0 && (
-                <div
-                  className="rounded-xl px-4 py-3"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                  }}
-                >
+                {nameError && (
                   <p
-                    className="mb-1 font-mono text-[11px]"
-                    style={{ color: 'rgba(255,255,255,0.25)' }}
+                    id="maze-name-error"
+                    className="text-xs text-blockly-danger"
                   >
-                    níveis criados
+                    {nameError}
                   </p>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-display text-3xl font-semibold text-white">
-                      {levels.length}
-                    </span>
-                    <span
-                      className="font-mono text-[11px]"
-                      style={{ color: 'rgba(255,255,255,0.3)' }}
-                    >
-                      de 10
-                    </span>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span
+                  id="bg-label"
+                  className="text-xs font-medium text-white/60"
+                >
+                  Imagem de fundo
+                </span>
+                <label
+                  className={cn(
+                    'flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 text-xs text-white/60 transition-[color,border-color,box-shadow] focus-within:border-white/30 focus-within:ring-4 focus-within:ring-white/10 hover:border-white/30 hover:text-white/90',
+                    fileError ? 'border-blockly-danger' : 'border-white/15',
+                    saving && 'pointer-events-none opacity-40',
+                  )}
+                >
+                  <Icon name="imagePlus" />
+                  <span className="flex-1 truncate">
+                    {bgImage.name || 'Escolher imagem'}
+                  </span>
+                  {bgImage.name && (
+                    <span className="shrink-0 text-white/45">Trocar</span>
+                  )}
+                  <input
+                    disabled={saving}
+                    type="file"
+                    id="bgFile"
+                    accept="image/*"
+                    aria-labelledby="bg-label"
+                    aria-invalid={fileError ? true : undefined}
+                    aria-describedby={fileMessage ? 'bg-message' : undefined}
+                    className="sr-only"
+                    onChange={onFileChange}
+                  />
+                </label>
+                {fileMessage && (
+                  <p
+                    id="bg-message"
+                    className={cn(
+                      'text-xs',
+                      fileError ? 'text-blockly-danger' : 'text-white/45',
+                    )}
+                  >
+                    {fileMessage}
+                  </p>
+                )}
+              </div>
+            </section>
+
+            {/* No celular os níveis vêm logo abaixo do canvas */}
+            <div className="order-first lg:order-none">
+              <LevelPanel
+                count={levels.length}
+                current={currentLevel}
+                errorIndexes={levelsError.indexes}
+                saving={saving}
+                hasImage={!!bgImage.url}
+                onSelect={selectLevel}
+                onAdd={() => addLevel('new')}
+                onCopy={() => addLevel('copy')}
+                onRemove={() => levels.length > 1 && setShowRemoveLevel(true)}
+              />
             </div>
           </div>
         </div>
 
-        {/* Hidden images — refs para canvas drawImage, next/image não é compatível */}
+        {/* Imagens ocultas: refs para o drawImage do canvas, next/image não serve */}
         {/* eslint-disable @next/next/no-img-element */}
         <img ref={tilesImg} src={tilesSrc} alt="" className="hidden" />
         <img ref={pegmanImg} src={pegmanSrc} alt="" className="hidden" />
@@ -954,6 +740,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         )}
         {showRemoveLevel && (
           <RemoveLevelModal
+            level={levels.length}
             onClose={() => setShowRemoveLevel(false)}
             onConfirm={() => {
               removeLevel()
@@ -976,52 +763,5 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
         )}
       </form>
     </>
-  )
-}
-
-function DarkLevelBtn({
-  children,
-  onClick,
-  disabled,
-  title,
-  danger,
-}: {
-  children: React.ReactNode
-  onClick: () => void
-  disabled: boolean
-  title: string
-  danger: boolean
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      title={title}
-      aria-label={title}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors disabled:opacity-40 lg:h-6 lg:w-6"
-      style={{
-        border: '1px solid rgba(255,255,255,0.18)',
-        color: danger ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.65)',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.color = danger
-          ? 'hsl(var(--cat-danger))'
-          : 'rgba(255,255,255,0.95)'
-        e.currentTarget.style.borderColor = danger
-          ? 'hsl(var(--cat-danger) / 0.6)'
-          : 'rgba(255,255,255,0.35)'
-        e.currentTarget.style.background = danger
-          ? 'hsl(var(--cat-danger) / 0.12)'
-          : 'rgba(255,255,255,0.07)'
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.color = 'rgba(255,255,255,0.65)'
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
-        e.currentTarget.style.background = 'transparent'
-      }}
-    >
-      {children}
-    </button>
   )
 }

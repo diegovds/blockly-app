@@ -1,81 +1,25 @@
 'use client'
 
 import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
+import { Icon, type IconName } from '@/components/ui/icon'
+import { cn } from '@/lib/utils'
 
-const CopyIcon = () => (
-  <svg
-    width="11"
-    height="11"
-    viewBox="0 0 14 14"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect x="4" y="4" width="8" height="8" rx="1.5" />
-    <path d="M10 4V2.5A1.5 1.5 0 0 0 8.5 1H2.5A1.5 1.5 0 0 0 1 2.5v6A1.5 1.5 0 0 0 2.5 10H4" />
-  </svg>
-)
-
-const TileFlow = () => (
-  <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-[68px]">
-    {[
-      {
-        label: 'vazio',
-        style: {
-          border: '1px dashed rgba(255,255,255,0.2)',
-          color: 'rgba(255,255,255,0.3)',
-          background: 'transparent',
-        },
-      },
-      {
-        label: 'caminho',
-        style: {
-          background: 'hsl(42,28%,40%)',
-          color: 'rgba(255,255,255,0.7)',
-          border: '1px solid hsl(42,28%,50%)',
-        },
-      },
-      {
-        label: 'início',
-        style: {
-          background: 'hsl(var(--cat-loops) / 0.18)',
-          color: 'hsl(var(--cat-loops))',
-          border: '1px solid hsl(var(--cat-loops) / 0.35)',
-        },
-      },
-      {
-        label: 'fim',
-        style: {
-          background: 'hsl(var(--cat-events) / 0.18)',
-          color: 'hsl(var(--cat-events))',
-          border: '1px solid hsl(var(--cat-events) / 0.35)',
-        },
-      },
-    ].map(({ label, style }, i, arr) => (
-      <span key={label} className="flex items-center gap-1">
-        <span
-          className="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none"
-          style={style}
-        >
-          {label}
-        </span>
-        {i < arr.length - 1 && (
-          <span
-            className="text-[11px]"
-            style={{ color: 'rgba(255,255,255,0.2)' }}
-          >
-            →
-          </span>
-        )}
-      </span>
-    ))}
-    <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.2)' }}>
-      → vazio…
-    </span>
-  </div>
-)
+// Ciclo de uma casa a cada clique, na mesma ordem da legenda do editor
+const cycle = [
+  { label: 'vazio', className: 'border-dashed border-white/30 text-white/60' },
+  {
+    label: 'caminho',
+    className: 'border-blockly-events/40 bg-blockly-events/15 text-white/90',
+  },
+  {
+    label: 'início',
+    className: 'border-blockly-loops/50 bg-blockly-loops/20 text-white/90',
+  },
+  {
+    label: 'fim',
+    className: 'border-blockly-danger/50 bg-blockly-danger/20 text-white/90',
+  },
+]
 
 export default function InstructionsModal({
   onClose,
@@ -87,117 +31,72 @@ export default function InstructionsModal({
       open
       onClose={onClose}
       labelledBy="instructions-title"
-      contentClassName="max-w-[460px]"
-      contentStyle={{
-        background: 'hsl(219,46%,11%)',
-        border: '1px solid rgba(255,255,255,0.09)',
-      }}
+      contentClassName="max-w-[460px] border border-white/10"
+      contentStyle={{ background: 'hsl(219,46%,11%)' }}
     >
-      <div className="h-[3px] bg-blockly-motion" />
-
       <div className="p-6">
-        <p className="mb-0.5 font-mono text-[11px] text-blockly-motion">
-          // ajuda
-        </p>
+        <p className="font-mono text-xs text-white/45">// ajuda</p>
         <AppModalTitle
           id="instructions-title"
-          className="font-display text-[22px] font-semibold leading-tight text-white"
+          className="mt-1 font-display text-xl font-medium text-white/90"
         >
           Como usar o editor
         </AppModalTitle>
 
-        {/* Canvas */}
-        <p
-          className="mb-2 mt-5 font-mono text-[11px]"
-          style={{ color: 'rgba(255,255,255,0.25)' }}
-        >
-          canvas
-        </p>
-        <div className="space-y-0.5">
-          <div>
-            <div className="flex items-center gap-3">
-              <Kbd>clique</Kbd>
-              <span
-                className="text-[13px]"
-                style={{ color: 'rgba(255,255,255,0.65)' }}
-              >
-                avança o tile (ciclo); no celular, toque
-              </span>
-            </div>
-            <TileFlow />
-          </div>
-          <div className="flex items-center gap-3 pt-1">
-            <Kbd>btn dir</Kbd>
-            <span
-              className="text-[13px]"
-              style={{ color: 'rgba(255,255,255,0.65)' }}
-            >
-              retrocede o tile (só no computador)
-            </span>
-          </div>
+        <h3 className="mb-3 mt-6 text-xs font-medium text-white/45">
+          No labirinto
+        </h3>
+        <div className="flex flex-col gap-3">
+          <Row
+            kbd="clique"
+            desc="Muda a casa para o próximo tipo. No celular, toque."
+          />
+          <ol
+            aria-label="Ordem dos tipos"
+            className="flex flex-wrap items-center gap-1.5 pl-[92px]"
+          >
+            {cycle.map(({ label, className }) => (
+              <li key={label} className="flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    'rounded-md border px-1.5 py-0.5 text-xs leading-none',
+                    className,
+                  )}
+                >
+                  {label}
+                </span>
+                <span aria-hidden="true" className="text-xs text-white/30">
+                  →
+                </span>
+              </li>
+            ))}
+            <li className="text-xs text-white/45">vazio</li>
+          </ol>
+          <Row
+            kbd="botão dir."
+            desc="Volta a casa para o tipo anterior. Só no computador."
+          />
         </div>
 
-        <div
-          className="my-4 h-px"
-          style={{ background: 'rgba(255,255,255,0.08)' }}
-        />
-
-        {/* Níveis */}
-        <p
-          className="mb-2 font-mono text-[11px]"
-          style={{ color: 'rgba(255,255,255,0.25)' }}
-        >
-          níveis
-        </p>
-        <div className="space-y-1.5">
-          <Row kbd="+" desc="adiciona novo nível em branco" />
-          <Row kbd={<CopyIcon />} desc="duplica o último nível" />
-          <Row kbd="−" desc="remove o último nível" />
+        <h3 className="mb-3 mt-6 text-xs font-medium text-white/45">Níveis</h3>
+        <div className="flex flex-col gap-3">
+          <Row icon="plus" desc="Novo: adiciona um nível em branco." />
+          <Row icon="copy" desc="Duplicar: copia o último nível." />
+          <Row icon="minus" desc="Remover: apaga o último nível." />
         </div>
 
-        {/* Nota */}
-        <div
-          className="mt-5 flex items-start gap-3 rounded-xl px-4 py-3"
-          style={{
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.08)',
-          }}
-        >
-          <span
-            className="mt-px shrink-0"
-            style={{ color: 'rgba(255,255,255,0.45)' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M8 1a7 7 0 100 14A7 7 0 008 1ZM7 5v2.5h2V5H7Zm0 4v4h2V9H7Z"
-              />
-            </svg>
-          </span>
-          <p
-            className="text-[12px] leading-relaxed"
-            style={{ color: 'rgba(255,255,255,0.55)' }}
-          >
-            Cada nível precisa de pelo menos um{' '}
-            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>início</strong>,
-            um{' '}
-            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>caminho</strong>{' '}
-            e um{' '}
-            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>fim</strong>{' '}
-            para ser válido ao salvar.
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <Icon name="info" className="mt-0.5 text-white/45" />
+          <p className="text-xs leading-relaxed text-white/60">
+            Para salvar, cada nível precisa de um início e um fim ligados por um
+            caminho.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
-          style={{
-            background: 'hsl(var(--cat-motion))',
-            boxShadow:
-              '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
-          }}
+          className="mt-6 h-11 w-full rounded-lg bg-blockly-loops text-sm font-medium text-white transition-[filter] hover:brightness-110"
         >
           Entendido
         </button>
@@ -206,29 +105,21 @@ export default function InstructionsModal({
   )
 }
 
-function Kbd({ children }: { children: React.ReactNode }) {
-  return (
-    <kbd
-      className="flex min-w-[56px] shrink-0 select-none items-center justify-center rounded-lg px-2 py-1.5 font-mono text-[11px] font-semibold"
-      style={{
-        background: 'rgba(255,255,255,0.07)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        color: 'rgba(255,255,255,0.7)',
-        boxShadow: '0 2px 0 rgba(0,0,0,0.3)',
-      }}
-    >
-      {children}
-    </kbd>
-  )
-}
-
-function Row({ kbd, desc }: { kbd: React.ReactNode; desc: string }) {
+function Row({
+  kbd,
+  icon,
+  desc,
+}: {
+  kbd?: string
+  icon?: IconName
+  desc: string
+}) {
   return (
     <div className="flex items-center gap-3">
-      <Kbd>{kbd}</Kbd>
-      <span className="text-[13px]" style={{ color: 'rgba(255,255,255,0.65)' }}>
-        {desc}
-      </span>
+      <kbd className="flex h-8 w-20 shrink-0 select-none items-center justify-center rounded-md border border-white/15 bg-white/5 font-mono text-xs text-white/60 shadow-[0_1px_0_rgba(0,0,0,0.3)]">
+        {icon ? <Icon name={icon} /> : kbd}
+      </kbd>
+      <span className="text-sm text-white/60">{desc}</span>
     </div>
   )
 }
