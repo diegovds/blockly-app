@@ -23,7 +23,7 @@ export function FormField({ label, error, hint, className, ...input }: Props) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}
-        className="h-11 w-full rounded-lg border border-border bg-surface px-3.5 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-blockly-motion/60 focus-visible:ring-4 focus-visible:ring-blockly-motion/10 aria-[invalid=true]:border-blockly-danger"
+        className="h-11 w-full rounded-lg border border-ink/15 bg-surface px-3.5 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 hover:border-ink/25 focus-visible:border-blockly-motion/60 focus-visible:ring-4 focus-visible:ring-blockly-motion/10 aria-[invalid=true]:border-blockly-danger"
         {...input}
       />
       {message && (

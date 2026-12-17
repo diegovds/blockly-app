@@ -21,6 +21,9 @@ export function PasswordStrength({ password }: { password: string }) {
   const value = score(password)
   const level = value > 0 ? LEVELS[value - 1] : null
 
+  // Sem nada digitado, as barras vazias seriam só ruído.
+  if (!password) return null
+
   return (
     <div className="flex items-center gap-3" aria-live="polite">
       <div className="flex flex-1 gap-1">
@@ -28,7 +31,7 @@ export function PasswordStrength({ password }: { password: string }) {
           <div
             key={i}
             className={`h-1 flex-1 rounded-full transition-colors ${
-              level && i < value ? level.bar : 'bg-border'
+              level && i < value ? level.bar : 'bg-ink/10'
             }`}
           />
         ))}

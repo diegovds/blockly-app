@@ -62,12 +62,12 @@ export default function RegisterForm() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="register">
       <p className="font-mono text-xs text-ink-3">// nova conta</p>
-      <h1 className="mt-2 text-balance font-display text-3xl font-semibold text-ink">
+      <h1 className="mt-2 text-balance font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
         Crie uma conta para publicar labirintos
       </h1>
-      <p className="mt-2 text-sm text-ink-3">
+      <p className="mt-3 text-sm text-ink-3">
         Já tem conta?{' '}
         <Link
           href="/login"
@@ -120,7 +120,7 @@ export default function RegisterForm() {
         <button
           type="submit"
           disabled={createUser.isPending}
-          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
+          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
         >
           {createUser.isPending ? 'Criando…' : 'Criar conta'}
         </button>

@@ -40,12 +40,12 @@ export default function LoginForm() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="login">
       <p className="font-mono text-xs text-ink-3">// entrar</p>
-      <h1 className="mt-2 text-balance font-display text-3xl font-semibold text-ink">
+      <h1 className="mt-2 text-balance font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
         Entre para criar e ver seus jogos
       </h1>
-      <p className="mt-2 text-sm text-ink-3">
+      <p className="mt-3 text-sm text-ink-3">
         Não tem conta?{' '}
         <Link
           href="/register"
@@ -78,7 +78,7 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={login.isPending}
-          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.15)] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
+          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
         >
           {login.isPending ? 'Entrando…' : 'Entrar'}
         </button>

@@ -1,20 +1,44 @@
-import { ExampleLevel } from '@/components/ExampleLevel'
+import MazePreview from '@/components/MazePreview'
 import type { ReactNode } from 'react'
 
+// Labirintos curtos e largos para a faixa do topo do cartão: o personagem
+// (2) numa ponta e a chegada (3) na outra. Um para cada tela, para que as
+// duas não pareçam a mesma.
+const MAZES = {
+  login: [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 2, 1, 1, 0, 0, 1, 1, 3, 0],
+    [0, 0, 0, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  register: [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 2, 1, 0, 0, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 0, 1, 3, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ],
+}
+
 /**
- * Login e cadastro: formulário de um lado e, no desktop, o mesmo painel da
- * página Sobre (um nível e os blocos que o resolvem). No celular, só o
- * formulário, perto do topo.
+ * Login e cadastro: um cartão no centro, com um labirinto na faixa do topo e
+ * o formulário abaixo. Igual no celular e no desktop.
  */
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({
+  variant,
+  children,
+}: {
+  variant: keyof typeof MAZES
+  children: ReactNode
+}) {
   return (
-    <div className="grid min-h-[calc(100vh-72px)] bg-background lg:grid-cols-2">
-      <div className="flex justify-center px-6 pb-12 pt-10 sm:pt-16 lg:items-center lg:px-12 lg:py-12">
-        <div className="w-full max-w-[400px]">{children}</div>
+    <div className="flex min-h-[calc(100dvh-72px)] items-start justify-center bg-background px-4 py-8 sm:items-center sm:px-6 sm:py-12">
+      <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-ink/10 bg-surface shadow-[0_12px_32px_-20px_hsl(var(--ink)/0.25)]">
+        <MazePreview
+          maze={MAZES[variant]}
+          className="h-auto w-full border-b border-ink/10"
+        />
+        <div className="p-6 sm:p-8">{children}</div>
       </div>
-      <aside className="hidden items-center justify-center bg-ink p-12 lg:flex">
-        <ExampleLevel stacked />
-      </aside>
     </div>
   )
 }
