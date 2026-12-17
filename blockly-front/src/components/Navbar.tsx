@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/ui/icon'
 import { BrandLogo } from '@/components/ui/logo-mark'
 import { useLogout } from '@/hooks/use-logout'
 import Link from 'next/link'
@@ -58,18 +59,32 @@ export default function Navbar({ user }: Props) {
         <div className="flex h-full items-center gap-3 px-4 md:gap-7 md:px-9">
           <BrandLogo dark className="shrink-0 text-[18px] md:text-[20px]" />
 
-          {/* Search — hidden on mobile */}
+          {/* Busca completa a partir de lg; entre md e lg vira o ícone do menu */}
           <div className="ml-4 hidden max-w-[460px] flex-1 lg:block">
             <NavSearch />
           </div>
 
           {/* Desktop nav */}
           <nav className="ml-auto hidden items-center gap-1 md:flex">
+            {/* Leva à página de busca, que tem campo próprio abaixo de lg */}
+            <Link
+              href="/search"
+              aria-label="Buscar jogos"
+              title="Buscar jogos"
+              aria-current={pathname === '/search' ? 'page' : undefined}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors lg:hidden ${
+                pathname === '/search'
+                  ? 'bg-blockly-events/10 text-blockly-events'
+                  : 'text-white/75 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Icon name="search" />
+            </Link>
             {items.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                className={`rounded-lg px-2.5 py-2 text-sm font-medium transition lg:px-3.5 ${
                   active === item.key
                     ? 'bg-blockly-events/10 text-blockly-events'
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
@@ -82,7 +97,7 @@ export default function Navbar({ user }: Props) {
               <button
                 disabled={isPending}
                 onClick={logout}
-                className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+                className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white lg:px-3.5"
               >
                 Sair
               </button>

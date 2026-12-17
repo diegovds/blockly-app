@@ -38,6 +38,8 @@ export default function SearchField({ q }: { q: string }) {
       <input
         {...register('q')}
         type="search"
+        // Sem termo, quem chegou aqui (pela lupa da navbar) quer digitar
+        autoFocus={!q}
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"
         enterKeyHint="search"
