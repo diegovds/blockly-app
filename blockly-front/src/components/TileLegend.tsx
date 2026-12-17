@@ -48,14 +48,18 @@ const items = [
   },
 ]
 
-/** Legenda das casas, na ordem do ciclo de cliques */
-export default function TileLegend() {
+/** Legenda das casas na ordem do ciclo de cliques do editor; no jogo não há casa vazia */
+export default function TileLegend({
+  showEmpty = true,
+}: {
+  showEmpty?: boolean
+}) {
   return (
     <ul
       aria-label="Legenda"
       className="mt-3 flex items-center gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5"
     >
-      {items.map(({ label, swatch }) => (
+      {(showEmpty ? items : items.slice(1)).map(({ label, swatch }) => (
         <li key={label} className="flex items-center gap-1.5">
           <span className="flex w-4 shrink-0 justify-center">{swatch}</span>
           <span className="text-xs text-white/60">{label}</span>

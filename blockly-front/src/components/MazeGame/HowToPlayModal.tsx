@@ -1,8 +1,9 @@
 'use client'
 
 import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
+import { Icon } from '@/components/ui/icon'
+import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
-import { FiEye } from 'react-icons/fi'
 
 // Cores reais dos blocos no editor: hue do Blockly (290, 150, 120)
 // convertido com saturação 0.45 e valor 0.65, os padrões da biblioteca
@@ -70,7 +71,7 @@ const STEPS = [
   'Arraste blocos da caixa à esquerda para a área de trabalho',
   'Encaixe um embaixo do outro, na ordem em que devem acontecer',
   'Clique em Executar e acompanhe o personagem no labirinto',
-  'Se ele bater numa parede, clique em Resetar, ajuste e tente de novo',
+  'Se ele bater numa parede, clique em Recomeçar, ajuste e tente de novo',
 ]
 
 export default function HowToPlayModal({
@@ -88,124 +89,70 @@ export default function HowToPlayModal({
       open
       onClose={onClose}
       labelledBy="how-to-play-title"
-      contentClassName="max-w-[460px]"
-      contentStyle={{
-        background: 'hsl(219,46%,11%)',
-        border: '1px solid rgba(255,255,255,0.09)',
-      }}
+      contentClassName="max-w-[460px] border border-white/10"
+      contentStyle={{ background: 'hsl(219,46%,11%)' }}
     >
-      <div className="h-[3px] bg-blockly-motion" />
-
       <div className="p-6">
-        <p className="mb-0.5 font-mono text-[11px] text-blockly-motion">
-          // ajuda
-        </p>
+        <p className="font-mono text-xs text-white/45">// ajuda</p>
         <AppModalTitle
           id="how-to-play-title"
-          className="font-display text-[22px] font-semibold leading-tight text-white"
+          className="mt-1 font-display text-xl font-medium text-white/90"
         >
           Como jogar
         </AppModalTitle>
-        <p
-          className="mt-2 text-[13px] leading-relaxed"
-          style={{ color: 'rgba(255,255,255,0.55)' }}
-        >
+        <p className="mt-2 text-sm leading-6 text-white/60">
           Monte um programa com blocos que leve o personagem do início até o
           marcador de chegada. Cada nível concluído libera o próximo.
         </p>
 
         {/* Passos */}
-        <SectionLabel className="mt-5">passo a passo</SectionLabel>
+        <SectionLabel className="mt-6">Passo a passo</SectionLabel>
         <ol className="space-y-2">
           {STEPS.map((step, i) => (
             <li key={step} className="flex items-start gap-3">
-              <span
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[11px] font-semibold tabular-nums"
-                style={{
-                  background: 'rgba(255,255,255,0.07)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: 'rgba(255,255,255,0.7)',
-                }}
-              >
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15 bg-white/5 font-mono text-xs tabular-nums text-white/60">
                 {i + 1}
               </span>
-              <span
-                className="text-[13px] leading-5"
-                style={{ color: 'rgba(255,255,255,0.65)' }}
-              >
-                {step}
-              </span>
+              <span className="text-sm leading-5 text-white/60">{step}</span>
             </li>
           ))}
         </ol>
 
-        <div
-          className="my-4 h-px"
-          style={{ background: 'rgba(255,255,255,0.08)' }}
-        />
-
         {/* Blocos */}
-        <SectionLabel>blocos</SectionLabel>
+        <SectionLabel className="mt-6">Blocos</SectionLabel>
         <div className="space-y-3">
           {BLOCKS.map(({ category, label, slots, next, desc }) => (
             <div key={desc} className="flex items-center gap-3">
               <MiniBlock category={category} slots={slots} next={next}>
                 {label}
               </MiniBlock>
-              <span
-                className="text-[12px] leading-snug"
-                style={{ color: 'rgba(255,255,255,0.55)' }}
-              >
-                {desc}
-              </span>
+              <span className="text-xs leading-snug text-white/60">{desc}</span>
             </div>
           ))}
         </div>
 
         {/* Nota */}
-        <div
-          className="mt-5 flex items-start gap-3 rounded-xl px-4 py-3"
-          style={{
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.08)',
-          }}
-        >
-          <span
-            className="mt-px shrink-0"
-            style={{ color: 'rgba(255,255,255,0.45)' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M8 1a7 7 0 100 14A7 7 0 008 1ZM7 5v2.5h2V5H7Zm0 4v4h2V9H7Z"
-              />
-            </svg>
-          </span>
-          <p
-            className="text-[12px] leading-relaxed"
-            style={{ color: 'rgba(255,255,255,0.55)' }}
-          >
-            Para apagar um bloco, arraste-o até a{' '}
-            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>lixeira</strong>{' '}
-            no canto da área de trabalho ou selecione-o e aperte{' '}
-            <strong style={{ color: 'rgba(255,255,255,0.88)' }}>Delete</strong>.
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <Icon name="info" className="mt-0.5 text-white/45" />
+          <p className="text-xs leading-relaxed text-white/60">
+            Para apagar um bloco, arraste-o até a lixeira no canto da área de
+            trabalho, ou selecione-o e aperte{' '}
+            <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[11px] text-white/75">
+              Delete
+            </kbd>
+            .
           </p>
         </div>
 
         {onShowSolution && (
-          <p
-            className="mt-5 text-[12px] leading-relaxed"
-            style={{ color: 'rgba(255,255,255,0.45)' }}
-          >
-            Travou?{' '}
-            <span style={{ color: 'rgba(255,255,255,0.7)' }}>Ver solução</span>{' '}
-            monta os blocos que resolvem o nível atual. Se você usar, a
-            conclusão do labirinto não conta nas execuções.
+          <p className="mt-6 text-xs leading-relaxed text-white/45">
+            Travou? <span className="text-white/75">Ver solução</span> monta os
+            blocos que resolvem o nível atual. Se você usar, a partida não conta
+            nas jogadas do labirinto.
           </p>
         )}
 
-        <div className={`flex gap-2 ${onShowSolution ? 'mt-3' : 'mt-5'}`}>
+        <div className={cn('flex gap-2', onShowSolution ? 'mt-3' : 'mt-6')}>
           {onShowSolution && (
             <button
               type="button"
@@ -214,24 +161,15 @@ export default function HowToPlayModal({
                 onShowSolution()
                 onClose()
               }}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-colors hover:bg-white/[0.06] disabled:opacity-35"
-              style={{
-                border: '1px solid rgba(255,255,255,0.14)',
-                color: 'rgba(255,255,255,0.75)',
-              }}
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 text-sm font-medium text-white/75 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white/90 disabled:opacity-40"
             >
-              <FiEye className="h-3.5 w-3.5" /> Ver solução
+              <Icon name="eye" /> Ver solução
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
-            style={{
-              background: 'hsl(var(--cat-motion))',
-              boxShadow:
-                '0 2px 0 rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.18)',
-            }}
+            className="h-11 flex-1 rounded-lg bg-blockly-loops text-sm font-medium text-white transition-[filter] hover:brightness-110"
           >
             Entendido
           </button>
@@ -249,12 +187,9 @@ function SectionLabel({
   className?: string
 }) {
   return (
-    <p
-      className={`mb-2 font-mono text-[11px] ${className}`}
-      style={{ color: 'rgba(255,255,255,0.25)' }}
-    >
+    <h3 className={cn('mb-3 text-xs font-medium text-white/45', className)}>
       {children}
-    </p>
+    </h3>
   )
 }
 
@@ -307,7 +242,7 @@ function MiniBlock({
             <div className="flex-1 py-1 pl-1">
               <div
                 className="h-4 w-20 rounded-[3px]"
-                style={{ border: '1px dashed rgba(255,255,255,0.2)' }}
+                style={{ border: '1px dashed rgba(255,255,255,0.3)' }}
               />
             </div>
           </div>

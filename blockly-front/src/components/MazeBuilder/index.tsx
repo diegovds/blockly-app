@@ -32,7 +32,7 @@ import InstructionsModal from './InstructionsModal'
 import LevelPanel, { MAX_LEVELS } from './LevelPanel'
 import LevelsErrorModal from './LevelsErrorModal'
 import RemoveLevelModal from './RemoveLevelModal'
-import TileLegend from './TileLegend'
+import TileLegend from '@/components/TileLegend'
 
 type Props = {
   insertMaze: (
