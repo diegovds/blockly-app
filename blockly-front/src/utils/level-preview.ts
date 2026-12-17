@@ -44,7 +44,9 @@ function loadImage(src: string) {
 }
 
 /**
- * full: 700 x 600, o tamanho do nível, para a página de detalhes.
+ * full: 700 x 600, para a página de detalhes, com o nível um pouco reduzido:
+ * sobram 8px em cima para o personagem e o marcador da 1ª linha, que passam
+ * da borda do nível, ficarem inteiros e no centro da casa.
  * card: 800 x 600 (4:3, a proporção do card), com o nível reduzido e
  * centralizado: object-cover não recorta nada, e o selo do código no canto
  * do card não cobre o personagem quando ele está na primeira linha.
@@ -52,7 +54,10 @@ function loadImage(src: string) {
 export type PreviewFrame = 'full' | 'card'
 
 const FRAMES: Record<PreviewFrame, { width: number; scale: number }> = {
-  full: { width: dimensions.width, scale: 1 },
+  full: {
+    width: dimensions.width,
+    scale: (dimensions.height - 16) / dimensions.height,
+  },
   card: { width: (dimensions.height * 4) / 3, scale: 0.75 },
 }
 
@@ -140,8 +145,7 @@ async function draw(level: Level, frame: PreviewFrame) {
           50,
           50,
           x * squareSize + 1.5,
-          // Na 1ª linha o sprite sairia pelo topo da imagem
-          Math.max(offsetY > 0 ? -8 : 0, y * squareSize - 8),
+          y * squareSize - 8,
           50,
           50,
         )
@@ -153,7 +157,7 @@ async function draw(level: Level, frame: PreviewFrame) {
           20,
           34,
           x * squareSize + 15,
-          Math.max(offsetY > 0 ? -8 : 0, y * squareSize - 8),
+          y * squareSize - 8,
           20,
           34,
         )

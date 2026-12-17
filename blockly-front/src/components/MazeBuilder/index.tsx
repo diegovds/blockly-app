@@ -39,6 +39,13 @@ type Props = {
 
 type FileError = 'notFound' | 'format' | undefined
 
+// Folga acima do labirinto para o sprite da 1ª linha não ser cortado
+const SPRITE_PAD = 16
+
+// Na imagem salva não há folga: linhas transparentes no topo do pegman,
+// até onde ele pode subir sem cortar a cabeça
+const PEGMAN_TOP_GAP = 5
+
 const mazeBuilderSchema = z.object({
   name: z
     .string()
@@ -81,6 +88,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
   const tilesImg = useRef<HTMLImageElement>(null)
   const bgCanvas = useRef<HTMLCanvasElement>(null)
   const mainCanvas = useRef<HTMLCanvasElement>(null)
+  const spriteCanvas = useRef<HTMLCanvasElement>(null)
 
   const bgCtx = () => bgCanvas.current?.getContext('2d')
   const mainCtx = () => mainCanvas.current?.getContext('2d')
@@ -130,27 +138,39 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
             squareSize,
             squareSize,
           )
+        }
+      }
+
+      // Personagem e marcador em canvas próprio, com folga em cima: na 1ª
+      // linha o sprite passa da borda do labirinto e fica no centro da casa
+      const sprites = spriteCanvas.current?.getContext('2d')
+      if (!sprites) return
+      sprites.setTransform(1, 0, 0, 1, 0, 0)
+      sprites.clearRect(0, 0, dimensions.width, dimensions.height + SPRITE_PAD)
+      sprites.translate(0, SPRITE_PAD)
+      for (let x = 0; x < levelWidth; x++) {
+        for (let y = 0; y < levelHeight; y++) {
           if (matrix[y][x] === 2)
-            ctx.drawImage(
+            sprites.drawImage(
               pegmanImg.current,
               0,
               0,
               50,
               50,
               x * squareSize + 1.5,
-              Math.max(0, y * squareSize - 8),
+              y * squareSize - 8,
               50,
               50,
             )
           if (matrix[y][x] === 3)
-            ctx.drawImage(
+            sprites.drawImage(
               markerImg.current,
               0,
               0,
               20,
               34,
               x * squareSize + 15,
-              Math.max(0, y * squareSize - 8),
+              y * squareSize - 8,
               20,
               34,
             )
@@ -378,7 +398,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 50,
                 50,
                 x * squareSize + 1.5,
-                Math.max(0, y * squareSize - 8),
+                Math.max(-PEGMAN_TOP_GAP, y * squareSize - 8),
                 50,
                 50,
               )
@@ -648,7 +668,7 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
           <div className="flex min-w-0 shrink-0 flex-col items-center p-4 lg:flex-1 lg:justify-center lg:p-6">
             {/* Canvas: reduz para caber na largura */}
             <div
-              className="relative w-full overflow-hidden rounded-xl"
+              className="relative w-full rounded-xl"
               style={{
                 maxWidth: dimensions.width,
                 aspectRatio: `${dimensions.width} / ${dimensions.height}`,
@@ -660,16 +680,28 @@ export default function MazeBuilder({ insertMaze, saving, error }: Props) {
                 ref={bgCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="absolute inset-0 h-full w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                className="absolute inset-0 h-full w-full rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
               />
               <canvas
                 ref={mainCanvas}
                 width={dimensions.width}
                 height={dimensions.height}
-                className="absolute inset-0 block h-full w-full cursor-crosshair [image-rendering:auto] lg:[image-rendering:pixelated]"
+                className="absolute inset-0 block h-full w-full cursor-crosshair rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
                 // manipulation: sem atraso de toque duplo, rolagem continua
                 style={{
                   touchAction: 'manipulation',
+                }}
+              />
+              {/* Personagem e marcador: mais alto que o labirinto (SPRITE_PAD
+                  acima) e sem receber toques, que vão para o canvas de baixo */}
+              <canvas
+                ref={spriteCanvas}
+                width={dimensions.width}
+                height={dimensions.height + SPRITE_PAD}
+                className="pointer-events-none absolute left-0 block w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                style={{
+                  top: `${(-SPRITE_PAD / dimensions.height) * 100}%`,
+                  height: `${((dimensions.height + SPRITE_PAD) / dimensions.height) * 100}%`,
                 }}
               />
             </div>
