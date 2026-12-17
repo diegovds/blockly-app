@@ -6,7 +6,8 @@ import { AppModal, AppModalTitle } from '@/components/ui/AppModal'
 import { Icon } from '@/components/ui/icon'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useProfile } from '@/hooks/use-profile'
-import type { GetUsers200, GetUsers200MazesItem } from '@/http/api'
+import { PROFILE_PAGE_LIMIT } from '@/lib/profile-query'
+import type { GetUsers200MazesItem } from '@/http/api'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import Link from 'next/link'
@@ -15,16 +16,19 @@ import toast from 'react-hot-toast'
 
 dayjs.locale('pt-br')
 
-type Props = { user: GetUsers200 }
-const PAGE_LIMIT = 10
+const NO_MAZES: GetUsers200MazesItem[] = []
 
-export default function DashboardClient({ user }: Props) {
+export default function DashboardClient() {
   const [page, setPage] = useState(1)
   const [toDelete, setToDelete] = useState<GetUsers200MazesItem | null>(null)
-  const { data: profile = user, isLoading } = useProfile(page, PAGE_LIMIT, user)
+  // A página 1 vem do servidor (HydrationBoundary); nas outras, enquanto
+  // carrega, os dados da anterior ficam como placeholder
+  const { data: profile, isPending, isPlaceholderData } = useProfile(page)
+  const isLoading = isPending || isPlaceholderData
   const deleteMaze = useDeleteMaze()
-  const mazes = profile.mazes
-  const meta = profile.meta
+  const mazes = profile?.mazes ?? NO_MAZES
+  const meta = profile?.meta
+  const totalMazes = meta?.totalCategories ?? 0
 
   const totalExecutions = useMemo(
     () => mazes.reduce((total, maze) => total + maze.executions, 0),
@@ -57,15 +61,15 @@ export default function DashboardClient({ user }: Props) {
       <section className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="mb-1 font-mono text-xs text-ink-3">
-            // {profile.name}
+            // {profile?.name}
           </div>
           <h1 className="font-display text-3xl font-semibold leading-tight text-ink">
             Meus jogos
           </h1>
           <p className="mt-1 text-[13px] text-ink-3">
-            {meta.totalCategories}{' '}
-            {meta.totalCategories === 1 ? 'jogo publicado' : 'jogos publicados'}{' '}
-            · {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'}{' '}
+            {totalMazes}{' '}
+            {totalMazes === 1 ? 'jogo publicado' : 'jogos publicados'} ·{' '}
+            {totalExecutions} {totalExecutions === 1 ? 'jogada' : 'jogadas'}{' '}
             nesta página
           </p>
         </div>
@@ -80,7 +84,7 @@ export default function DashboardClient({ user }: Props) {
       </section>
 
       <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="jogos" value={meta.totalCategories} color="motion" />
+        <Stat label="jogos" value={totalMazes} color="motion" />
         <Stat label="jogadas na página" value={totalExecutions} color="loops" />
         <Stat label="níveis na página" value={totalLevels} color="funcs" />
         <Stat label="último jogo" value={lastMazeDate} color="vars" />
@@ -89,7 +93,7 @@ export default function DashboardClient({ user }: Props) {
       <section>
         {isLoading ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-            {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
+            {Array.from({ length: PROFILE_PAGE_LIMIT }).map((_, i) => (
               <div key={i} className="maze-card flex animate-pulse flex-col">
                 <div className="bg-surface-2" style={{ aspectRatio: '4/3' }} />
                 <div className="flex flex-col gap-2 p-3.5">
@@ -123,7 +127,7 @@ export default function DashboardClient({ user }: Props) {
                   key={maze.id}
                   maze={maze}
                   index={index}
-                  authorName={profile.name}
+                  authorName={profile?.name}
                   onDelete={() => setToDelete(maze)}
                 />
               ))}

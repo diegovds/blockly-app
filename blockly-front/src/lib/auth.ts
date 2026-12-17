@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { getUsers, type GetUsers200 } from '@/http/api'
 import { isAuthRejectionError } from './fetch-client'
+import { PROFILE_PAGE_LIMIT } from './profile-query'
 
 const COOKIE_NAME = 'auth-token'
 
@@ -28,7 +29,7 @@ export async function getSessionState(): Promise<{
 
   try {
     const user = await getUsers(
-      { page: 1, limit: 12 },
+      { page: 1, limit: PROFILE_PAGE_LIMIT },
       { headers: { Authorization: `Bearer ${token}` } },
     )
     return { session: { user, token }, hasRejectedAuthToken: false }
