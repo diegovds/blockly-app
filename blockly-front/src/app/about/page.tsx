@@ -27,13 +27,6 @@ const steps = [
   },
 ]
 
-const facts = [
-  'feito com Blockly',
-  'até 10 níveis por jogo',
-  'link público',
-  'JavaScript gerado',
-]
-
 export default function About() {
   return (
     <div className="min-h-[calc(100vh-72px)] bg-background">
