@@ -1,7 +1,7 @@
 import { Icon } from '@/components/ui/icon'
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { ExampleLevel } from './_components/ExampleLevel'
+import { ExampleLevel } from '@/components/ExampleLevel'
 
 export const metadata: Metadata = {
   title: 'My BLOCKLY Maze | Sobre',
