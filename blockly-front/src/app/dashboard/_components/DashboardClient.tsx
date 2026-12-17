@@ -57,7 +57,7 @@ export default function DashboardClient() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
+    <div className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
       <section className="mb-5 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="mb-1 font-mono text-xs text-ink-3">
@@ -228,7 +228,7 @@ export default function DashboardClient() {
           </div>
         </div>
       </AppModal>
-    </main>
+    </div>
   )
 }
 

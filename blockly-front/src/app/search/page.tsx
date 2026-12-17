@@ -25,10 +25,10 @@ export default async function Search({ searchParams }: Props) {
   }
 
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
+    <div className="min-h-[calc(100vh-72px)] bg-background px-6 py-7 lg:px-9">
       <HydrationBoundary state={dehydrate(queryClient)}>
         <SearchClient q={q} />
       </HydrationBoundary>
-    </main>
+    </div>
   )
 }

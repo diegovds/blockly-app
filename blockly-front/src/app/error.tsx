@@ -15,7 +15,7 @@ export default function Error({
   }, [error])
 
   return (
-    <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-background px-6">
+    <div className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-background px-6">
       {/* 500 fantasma de fundo */}
       <span
         className="pointer-events-none absolute select-none font-mono font-semibold leading-none text-ink"
@@ -76,6 +76,6 @@ export default function Error({
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

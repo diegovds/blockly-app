@@ -57,7 +57,7 @@ export default function MazeDetailClient({ maze }: Props) {
   const extraLevels = levelCount > 20 ? levelCount - 20 : 0
 
   return (
-    <main
+    <div
       className="min-h-[calc(100vh-72px)] px-6 py-7 lg:px-9"
       style={{ background: BG }}
     >
@@ -298,7 +298,7 @@ export default function MazeDetailClient({ maze }: Props) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 
