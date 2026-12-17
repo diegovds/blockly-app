@@ -39,7 +39,7 @@ export function PaginationControls({
         onClick={() => onPageChange(nextPage)}
         className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-45"
       >
-        Proxima
+        Próxima
       </button>
     </div>
   )
