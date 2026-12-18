@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
+  Menu,
   Minus,
   Play,
   Plus,
@@ -21,6 +22,7 @@ import {
   Square,
   Trash2,
   UserPlus,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -39,6 +41,7 @@ const icons = {
   dashboard: LayoutDashboard,
   login: LogIn,
   logout: LogOut,
+  menu: Menu,
   minus: Minus,
   play: Play,
   plus: Plus,
@@ -48,6 +51,7 @@ const icons = {
   square: Square,
   trash: Trash2,
   userPlus: UserPlus,
+  x: X,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof icons
