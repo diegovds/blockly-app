@@ -56,8 +56,10 @@ export default function Loading() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="aspect-[7/6] animate-pulse rounded-md bg-white/5 ring-1 ring-white/10"
-                />
+                  className="rounded-md bg-white/5 p-1 ring-1 ring-white/10"
+                >
+                  <div className="aspect-[7/6] animate-pulse rounded bg-white/5" />
+                </div>
               ))}
             </div>
           </div>

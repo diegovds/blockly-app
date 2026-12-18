@@ -117,14 +117,21 @@ export default function MazeDetailClient({ maze }: Props) {
                     onClick={() => setSelected(i)}
                     aria-pressed={i === selected}
                     aria-label={`Ver nível ${i + 1}`}
-                    className={`group relative overflow-hidden rounded-md outline-none ring-1 transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-white/60 ${
+                    className={`group relative rounded-md bg-white/5 p-1 outline-none ring-1 transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-white/60 ${
                       i === selected
                         ? 'ring-2 ring-white'
                         : 'ring-white/10 hover:ring-white/30'
                     }`}
                   >
-                    <LevelView {...levelProps} index={i} alt="" />
-                    <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1 font-mono text-[11px] tabular-nums leading-4 text-white/90">
+                    {/* Afastada da borda e com cantos próprios: o arredondado
+                        do botão não recorta o caminho que chega à borda */}
+                    <LevelView
+                      {...levelProps}
+                      index={i}
+                      alt=""
+                      className="rounded"
+                    />
+                    <span className="absolute bottom-2 left-2 rounded bg-ink/80 px-1 font-mono text-[11px] tabular-nums leading-4 text-white/90">
                       {i + 1}
                     </span>
                   </button>
