@@ -1290,7 +1290,7 @@ export default function MazeGame({
           {/* ── Coluna do labirinto ── */}
           <div
             className={cn(
-              'absolute inset-0 flex flex-col items-center justify-start overflow-y-auto p-4 lg:visible lg:static lg:min-w-[calc(var(--maze-w)+48px)] lg:shrink-0 lg:justify-center lg:overflow-visible lg:border-r lg:border-white/10 lg:p-6',
+              'absolute inset-0 flex flex-col items-center justify-start overflow-y-auto p-4 lg:visible lg:static lg:min-w-[calc(var(--maze-w)+60px)] lg:shrink-0 lg:justify-center lg:overflow-visible lg:border-r lg:border-white/10 lg:p-6',
               mobileTab !== 'maze' && 'invisible',
             )}
             // Tamanhos por breakpoint em CSS, não em JS: o primeiro render
@@ -1298,17 +1298,19 @@ export default function MazeGame({
             style={{ '--maze-w': `${W}px` } as CSSProperties}
           >
             {/* Canvas: reduz para caber na largura; no celular os resultados
-                cobrem o painel inteiro, não só o canvas */}
-            <div
-              className="w-full max-w-[var(--maze-w)] shrink-0 rounded-xl shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)] lg:relative lg:w-[var(--maze-w)]"
-              style={{ aspectRatio: `${W} / ${H}` }}
-            >
-              <div className="relative h-full w-full">
+                cobrem o painel inteiro, não só o canvas. A moldura (p-1.5)
+                afasta o labirinto da borda: o arredondado não recorta as
+                casas dos cantos. No desktop o canvas fica no tamanho exato */}
+            <div className="w-full max-w-[calc(var(--maze-w)+12px)] shrink-0 rounded-xl bg-white/5 p-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)] lg:relative lg:w-[calc(var(--maze-w)+12px)]">
+              <div
+                className="relative w-full"
+                style={{ aspectRatio: `${W} / ${H}` }}
+              >
                 <canvas
                   ref={bgRef}
                   width={W}
                   height={H}
-                  className="absolute inset-0 block h-full w-full rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  className="absolute inset-0 block h-full w-full rounded-[6px] [image-rendering:auto] lg:[image-rendering:pixelated]"
                 />
                 {/* Personagem e marcador: mais alta que o labirinto (FG_PAD acima)
                     para o sprite da 1ª linha ficar inteiro e no centro da casa */}
@@ -1324,7 +1326,7 @@ export default function MazeGame({
                 />
                 {/* Carregando: só sobre o canvas, inclusive no celular */}
                 {(!imagesLoaded || !editorReady) && status === 'idle' && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-[hsl(219_46%_7%/0.75)]">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[6px] bg-[hsl(219_46%_7%/0.75)]">
                     <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/15 border-t-white/70" />
                     <p className="text-sm text-white/60">
                       Carregando o labirinto…

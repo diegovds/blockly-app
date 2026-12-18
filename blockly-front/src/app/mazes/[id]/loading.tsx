@@ -39,7 +39,7 @@ export default function Loading() {
           </div>
 
           <div className="self-start rounded-xl bg-white/5 p-1.5 ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1">
-            <div className="aspect-[7/6] animate-pulse rounded-md bg-white/5" />
+            <div className="aspect-[7/6] animate-pulse rounded-[6px] bg-white/5" />
           </div>
 
           <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">

@@ -76,7 +76,7 @@ export default function MazeDetailClient({ maze }: Props) {
               index={selected}
               alt={`${maze.name}, nível ${selected + 1}`}
               spinner
-              className="rounded-md"
+              className="rounded-[6px]"
             />
           </div>
 
