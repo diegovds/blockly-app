@@ -3,7 +3,11 @@ import type { SceneName } from './scenes.js'
 
 /** Autores dos jogos do seed. A senha vem de SEED_USER_PASSWORD. */
 export const seedUsers = {
-  john: { name: 'John Doe', email: 'john@email.com', joinedDaysAgo: 260 },
+  lucas: {
+    name: 'Lucas Martins',
+    email: 'lucas@email.com',
+    joinedDaysAgo: 260,
+  },
   ana: { name: 'Ana Souza', email: 'ana@email.com', joinedDaysAgo: 245 },
   marcos: {
     name: 'Marcos Lima',
@@ -49,7 +53,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Trilha do campo',
     scene: 'meadow',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 238,
     executions: 412,
     levels: ['reta'],
@@ -99,7 +103,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Serpente na selva',
     scene: 'jungle',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 183,
     executions: 97,
     levels: ['serpentina', 'zigueZague', 'serpentinaVertical'],
@@ -107,7 +111,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Aurora no gelo',
     scene: 'aurora',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 79,
     executions: 45,
     levels: ['retaLonga', 'voltaEmU', 'praca'],
@@ -206,7 +210,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Rumo ao cume',
     scene: 'summit',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 128,
     executions: 52,
     levels: [
@@ -223,7 +227,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Cânion vermelho',
     scene: 'canyon',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 37,
     executions: 14,
     levels: ['curvaEsquerda', 'escadaSubindo', 'labirintoCompleto'],
@@ -272,7 +276,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Lua cheia',
     scene: 'moonSea',
-    author: 'john',
+    author: 'lucas',
     createdDaysAgo: 2,
     executions: 0,
     levels: ['espiral', 'circuito', 'serpentinaVertical', 'labirintoComCiclos'],
