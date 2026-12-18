@@ -203,6 +203,7 @@ export type GetUsersStats200TopMazesItem = {
   id: string
   name: string
   code: string
+  previewUrl: string
   completions: number
   attempts: number
   /**

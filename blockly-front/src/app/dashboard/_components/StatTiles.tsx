@@ -42,7 +42,7 @@ export function StatTiles({ stats }: Props) {
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="rounded-xl border border-border bg-surface px-3 py-3 sm:px-5 sm:py-4"
+          className="rounded-xl border border-border bg-surface p-3 sm:p-5"
         >
           <dt className="min-h-8 text-xs leading-4 text-ink-3 sm:min-h-0 sm:text-sm">
             {tile.label}

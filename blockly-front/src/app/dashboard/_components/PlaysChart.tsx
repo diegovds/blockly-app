@@ -24,36 +24,57 @@ function niceMax(max: number) {
 }
 
 /**
+ * Curva monotônica (o mesmo método do curveMonotoneX do d3): passa por todos
+ * os pontos e nunca sobe acima de um pico nem desce abaixo de um vale, então
+ * suaviza o serrilhado sem inventar valores. Pontos igualmente espaçados.
+ */
+function monotonePath(points: Array<[number, number]>) {
+  const n = points.length
+  if (n < 2) return ''
+  const h = points[1][0] - points[0][0]
+  const slopes = points.slice(1).map(([, y], i) => (y - points[i][1]) / h)
+  const tangents = points.map((_, i) => {
+    if (i === 0) return slopes[0]
+    if (i === n - 1) return slopes[n - 2]
+    const a = slopes[i - 1]
+    const b = slopes[i]
+    if (a * b <= 0) return 0
+    return (
+      Math.sign(a) * Math.min(Math.abs(a), Math.abs(b), Math.abs(a + b) / 4) * 2
+    )
+  })
+
+  let d = `M${points[0][0]} ${points[0][1]}`
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = points[i]
+    const [x1, y1] = points[i + 1]
+    d += ` C${x0 + h / 3} ${y0 + (tangents[i] * h) / 3} ${x1 - h / 3} ${y1 - (tangents[i + 1] * h) / 3} ${x1} ${y1}`
+  }
+  return d
+}
+
+/**
  * Jogadas concluídas por dia, uma linha só. Passar o mouse (ou o dedo)
  * mostra o dia e o número; uma tabela escondida leva os mesmos dados aos
  * leitores de tela.
  */
 export function PlaysChart({ daily }: Props) {
   const [hover, setHover] = useState<number | null>(null)
-  const total = daily?.reduce((sum, day) => sum + day.completions, 0)
 
   return (
     <section
       aria-labelledby="plays-chart-title"
       className="flex h-full flex-col rounded-xl border border-border bg-surface p-5"
     >
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h2
-            id="plays-chart-title"
-            className="font-display text-base font-semibold text-ink"
-          >
-            Jogadas concluídas por dia
-          </h2>
-          <p className="text-sm text-ink-3">Últimos 30 dias</p>
-        </div>
-        <p className="flex h-6 items-center font-display text-lg font-semibold tabular-nums text-ink">
-          {total === undefined ? (
-            <span className="block h-4 w-10 animate-pulse rounded bg-surface-2" />
-          ) : (
-            formatInteger(total)
-          )}
-        </p>
+      {/* O total do período fica no card de jogadas, acima: aqui não repete */}
+      <header>
+        <h2
+          id="plays-chart-title"
+          className="font-display text-base font-semibold text-ink"
+        >
+          Jogadas concluídas por dia
+        </h2>
+        <p className="text-sm text-ink-3">Últimos 30 dias</p>
       </header>
 
       {daily ? (
@@ -78,9 +99,9 @@ function Plot({
   const last = daily.length - 1
   const x = (i: number) => (i / last) * W
   const y = (value: number) => H - (value / max) * H
-  const line = daily
-    .map((day, i) => `${i ? 'L' : 'M'}${x(i)} ${y(day.completions)}`)
-    .join(' ')
+  const line = monotonePath(
+    daily.map((day, i) => [x(i), y(day.completions)] as [number, number]),
+  )
   const ticks = [max, max / 2, 0]
   const isEmpty = daily.every((day) => day.completions === 0)
 
