@@ -1,5 +1,5 @@
 import { createWriteStream, mkdirSync } from 'fs'
-import { unlink } from 'fs/promises'
+import { unlink, writeFile } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { pipeline } from 'stream/promises'
 import path from 'path'
@@ -143,6 +143,47 @@ export async function saveFile(part: MultipartFile): Promise<string> {
   const filepath = path.join(getUploadsDir(), filename)
   await pipeline(part.file, createWriteStream(filepath))
   return filename
+}
+
+/**
+ * Imagem gerada pelo seed. O nome é fixo (seed/<nome>), então rodar o seed
+ * de novo sobrescreve o arquivo em vez de criar outro.
+ */
+export async function saveSeedImage(
+  buffer: Buffer,
+  name: string,
+): Promise<string> {
+  if (isLocalStorage()) {
+    ensureUploadsDir()
+    const filename = `seed-${name}.png`
+    await writeFile(path.join(getUploadsDir(), filename), buffer)
+    return filename
+  }
+
+  configureCloudinary()
+  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          public_id: `seed/${name}`,
+          resource_type: 'image',
+          overwrite: true,
+          invalidate: true,
+        },
+        (
+          error: UploadApiErrorResponse | undefined,
+          response: UploadApiResponse | undefined,
+        ) => {
+          if (error) reject(error)
+          else if (!response)
+            reject(new Error('Cloudinary upload sem resposta'))
+          else resolve(response)
+        },
+      )
+      .end(buffer)
+  })
+
+  return `${CLOUDINARY_PREFIX}${result.public_id}`
 }
 
 export async function deleteFile(filename: string): Promise<void> {
