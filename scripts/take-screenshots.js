@@ -153,6 +153,8 @@ async function main() {
     { name: '07-play',      label: 'Jogar',     role: 'public', path: `/play/${mazeId}`,        auth: false },
     // Usuário autenticado
     { name: '08-dashboard', label: 'Dashboard', role: 'user',   path: '/dashboard',             auth: true  },
+    // Mesma página rolada até a lista: as estatísticas ocupam a primeira tela
+    { name: '08b-dashboard-jogos', label: 'Seus jogos', role: 'user', path: '/dashboard', auth: true, scrollTo: 'section[aria-label="Seus jogos"]' },
     { name: '09-create',    label: 'Criar',     role: 'user',   path: '/mazes/create',          auth: true },
   ]
 
@@ -160,7 +162,7 @@ async function main() {
   const MOBILE_GROUPS = [
     { name: '01-onboarding', role: 'public', screens: ['01-home', '03-login', '04-register'] },
     { name: '02-explorar',   role: 'public', screens: ['02-about', '05-search', '06-maze'] },
-    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard', '09-create'] },
+    { name: '01-usuario',    role: 'user',   screens: ['08-dashboard', '08b-dashboard-jogos', '09-create'] },
     { name: '03-jogar',      role: 'public', screens: ['07-play'] },
   ]
 
@@ -196,6 +198,15 @@ async function main() {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 })
         // Esconde o indicador do Next (o "N" no canto) do modo dev
         await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' })
+        if (route.scrollTo) {
+          // Rola até o elemento, descontando a navbar fixa (72px) e uma margem
+          await page.evaluate((selector) => {
+            const el = document.querySelector(selector)
+            if (!el) throw new Error(`scrollTo: ${selector} não encontrado`)
+            const top = el.getBoundingClientRect().top + window.scrollY - 72 - 24
+            window.scrollTo({ top, behavior: 'instant' })
+          }, route.scrollTo)
+        }
         await page.waitForTimeout(1500)
         await page.screenshot({ path: out, fullPage: false })
         console.log(`  ✓  [${mode.padEnd(7)}] ${route.role.padEnd(7)} ${route.name}`)
