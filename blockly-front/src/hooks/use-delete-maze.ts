@@ -11,6 +11,7 @@ export function useDeleteMaze() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['mazes'] })
       queryClient.invalidateQueries({ queryKey: ['profile'] })
+      queryClient.invalidateQueries({ queryKey: ['stats'] })
     },
   })
 }

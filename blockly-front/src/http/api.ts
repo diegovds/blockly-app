@@ -181,6 +181,45 @@ export type PostUsersLogin401 = {
   message: string
 }
 
+export type GetUsersStats200Totals = {
+  mazes: number
+  /** Soma do contador de jogadas concluídas dos jogos */
+  completions: number
+  /** Vezes que alguém abriu a tela de jogar de um dos jogos */
+  attempts: number
+  /**
+   * Conclusões ÷ tentativas, de 0 a 1; null sem tentativas
+   * @nullable
+   */
+  completionRate: number | null
+}
+
+export type GetUsersStats200DailyItem = {
+  date: string
+  completions: number
+}
+
+export type GetUsersStats200TopMazesItem = {
+  id: string
+  name: string
+  code: string
+  completions: number
+  attempts: number
+  /**
+   * Conclusões ÷ tentativas, de 0 a 1; null sem tentativas
+   * @nullable
+   */
+  completionRate: number | null
+}
+
+export type GetUsersStats200 = {
+  totals: GetUsersStats200Totals
+  /** Jogadas concluídas por dia, nos últimos 30 dias (horário de Brasília) */
+  daily: GetUsersStats200DailyItem[]
+  /** Os jogos mais jogados, do mais para o menos jogado */
+  topMazes: GetUsersStats200TopMazesItem[]
+}
+
 export type GetMazesParams = {
   /**
    * @minimum 1
@@ -563,6 +602,22 @@ export const postUsersLogin = async (
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(postUsersLoginBody),
+  })
+}
+
+export const getGetUsersStatsUrl = () => {
+  return `/users/stats`
+}
+
+/**
+ * @summary Estatísticas dos jogos do usuário
+ */
+export const getUsersStats = async (
+  options?: RequestInit,
+): Promise<GetUsersStats200> => {
+  return customFetch<GetUsersStats200>(getGetUsersStatsUrl(), {
+    ...options,
+    method: 'GET',
   })
 }
 

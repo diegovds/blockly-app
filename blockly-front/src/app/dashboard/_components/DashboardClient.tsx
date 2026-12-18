@@ -8,11 +8,13 @@ import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useRememberList } from '@/hooks/use-last-list'
 import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { useProfile } from '@/hooks/use-profile'
+import { useStats } from '@/hooks/use-stats'
 import type { GetUsers200MazesItem } from '@/http/api'
 import { PROFILE_PAGE_LIMIT } from '@/lib/profile-query'
 import Link from 'next/link'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { DashboardStats } from './DashboardStats'
 import { DeleteMazeModal } from './DeleteMazeModal'
 
 const NO_MAZES: GetUsers200MazesItem[] = []
@@ -24,12 +26,15 @@ export default function DashboardClient() {
   // carrega, os dados da anterior ficam como placeholder
   const { data: profile, isPending, isPlaceholderData } = useProfile(page)
   const isLoading = isPending || isPlaceholderData
+  const { data: stats } = useStats()
   const deleteMaze = useDeleteMaze()
   const mazes = profile?.mazes ?? NO_MAZES
   const meta = profile?.meta
   useClampPage('page', page, meta?.totalPages)
   useRememberList('Meus jogos')
   const totalMazes = meta?.totalCategories ?? 0
+  // Sem jogos, o estado vazio fala sozinho: nada de painel zerado
+  const hasNoMazes = !isPending && totalMazes === 0
 
   const confirmDelete = () => {
     if (!toDelete) return
@@ -67,7 +72,14 @@ export default function DashboardClient() {
         </Link>
       </header>
 
-      <section aria-label="Jogos publicados">
+      {!hasNoMazes && <DashboardStats stats={stats} />}
+
+      <section aria-label="Seus jogos">
+        {!hasNoMazes && (
+          <h2 className="mb-3 font-display text-base font-semibold text-ink">
+            Seus jogos
+          </h2>
+        )}
         {isLoading ? (
           <MazeGridSkeleton count={PROFILE_PAGE_LIMIT} />
         ) : mazes.length === 0 ? (

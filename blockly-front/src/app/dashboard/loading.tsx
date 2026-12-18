@@ -1,10 +1,11 @@
 import { MazeGridSkeleton } from '@/components/MazeGridSkeleton'
 import { Icon } from '@/components/ui/icon'
 import { PROFILE_PAGE_LIMIT } from '@/lib/profile-query'
+import { DashboardStats } from './_components/DashboardStats'
 import Link from 'next/link'
 
-// Mesmo cabeçalho do DashboardClient: título e botão reais, só a contagem
-// e os cards em skeleton.
+// Mesmo cabeçalho do DashboardClient: título e botão reais, só a contagem,
+// os números das estatísticas e os cards em skeleton.
 export default function Loading() {
   return (
     <div
@@ -31,6 +32,11 @@ export default function Loading() {
         </Link>
       </header>
 
+      <DashboardStats />
+
+      <h2 className="mb-3 font-display text-base font-semibold text-ink">
+        Seus jogos
+      </h2>
       <MazeGridSkeleton count={PROFILE_PAGE_LIMIT} />
     </div>
   )

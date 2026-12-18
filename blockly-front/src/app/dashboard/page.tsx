@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth'
 import { parsePage } from '@/lib/page-param'
 import { profileQueryOptions } from '@/lib/profile-query'
+import { statsQueryOptions } from '@/lib/stats-query'
 import {
   dehydrate,
   HydrationBoundary,
@@ -24,7 +25,15 @@ export default async function Dashboard({ searchParams }: Props) {
   const page = parsePage((await searchParams).page)
   const queryClient = new QueryClient()
   queryClient.setQueryData(profileQueryOptions(1).queryKey, session.user)
-  if (page > 1) await queryClient.prefetchQuery(profileQueryOptions(page))
+  // Estatísticas junto, com o token da sessão; se falharem, o cliente tenta
+  await Promise.all([
+    page > 1 && queryClient.prefetchQuery(profileQueryOptions(page)),
+    queryClient.prefetchQuery(
+      statsQueryOptions({
+        headers: { Authorization: `Bearer ${session.token}` },
+      }),
+    ),
+  ])
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
