@@ -8,6 +8,16 @@ export async function findUserById(id: string) {
   return result[0] ?? null
 }
 
+/** Só confere se o usuário existe, sem trazer a linha (usado a cada requisição autenticada) */
+export async function userExists(id: string) {
+  const result = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1)
+  return result.length > 0
+}
+
 export async function findUserByIdWithMazes(
   id: string,
   pagination = { limit: 10, offset: 0 },
