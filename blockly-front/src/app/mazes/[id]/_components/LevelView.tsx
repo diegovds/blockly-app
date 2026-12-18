@@ -36,7 +36,7 @@ export function LevelView({
 
   const usePreviewImage = index === 0 && !!previewUrl && !previewError
   const useBackground = !usePreviewImage && !!imageUrl && !bgError
-  const drawn = useLevelPreview(levels, !usePreviewImage, 'full', {
+  const drawn = useLevelPreview(levels, !usePreviewImage, {
     index,
     transparent: useBackground,
   })

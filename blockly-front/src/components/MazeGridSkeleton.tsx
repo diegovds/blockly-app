@@ -6,7 +6,7 @@ export const MAZE_GRID =
 const BAR = 'rounded bg-surface-2'
 
 /**
- * Espelha o MazeCard compacto: imagem 4:3 e as três linhas de texto, cada
+ * Espelha o MazeCard compacto: imagem 7:6 e as três linhas de texto, cada
  * barra dentro de uma caixa com a altura da linha real (título com 15px
  * leading-snug e duas linhas reservadas do sm para cima; meta com 12px).
  */
@@ -18,7 +18,7 @@ export function MazeGridSkeleton({ count }: { count: number }) {
           key={i}
           className="maze-card flex animate-pulse flex-row sm:flex-col"
         >
-          <div className="aspect-[4/3] w-28 shrink-0 bg-surface-2 sm:w-auto" />
+          <div className="aspect-[7/6] w-28 shrink-0 bg-surface-2 sm:w-auto" />
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
             <div className="sm:min-h-10">
               <div className="flex h-[20.625px] items-center">

@@ -44,22 +44,11 @@ function loadImage(src: string) {
 }
 
 /**
- * full: 700 x 600, para a página de detalhes, com o nível um pouco reduzido:
- * sobram 8px em cima para o personagem e o marcador da 1ª linha, que passam
- * da borda do nível, ficarem inteiros e no centro da casa.
- * card: 800 x 600 (4:3, a proporção do card), com o nível reduzido e
- * centralizado: object-cover não recorta nada, e o selo do código no canto
- * do card não cobre o personagem quando ele está na primeira linha.
+ * 700 x 600 (7:6, como as imagens salvas pelo editor), com o nível um pouco
+ * reduzido: sobram 8px em cima para o personagem e o marcador da 1ª linha,
+ * que passam da borda do nível, ficarem inteiros e no centro da casa.
  */
-export type PreviewFrame = 'full' | 'card'
-
-const FRAMES: Record<PreviewFrame, { width: number; scale: number }> = {
-  full: {
-    width: dimensions.width,
-    scale: (dimensions.height - 16) / dimensions.height,
-  },
-  card: { width: (dimensions.height * 4) / 3, scale: 0.75 },
-}
+const SCALE = (dimensions.height - 16) / dimensions.height
 
 // Um mesmo nível aparece em vários cards e páginas: desenha uma vez só
 const previews = new Map<string, Promise<string>>()
@@ -74,28 +63,27 @@ const previews = new Map<string, Promise<string>>()
  */
 export function renderLevelPreview(
   level: Level,
-  frame: PreviewFrame = 'full',
   transparent = false,
 ): Promise<string> {
-  const key = `${frame}:${transparent}:${JSON.stringify(level)}`
+  const key = `${transparent}:${JSON.stringify(level)}`
   let preview = previews.get(key)
   if (!preview) {
-    preview = draw(level, frame, transparent)
+    preview = draw(level, transparent)
     previews.set(key, preview)
     preview.catch(() => previews.delete(key))
   }
   return preview
 }
 
-async function draw(level: Level, frame: PreviewFrame, transparent: boolean) {
+async function draw(level: Level, transparent: boolean) {
   const [tiles, pegman, marker] = await Promise.all([
     loadImage(tilesSrc),
     loadImage(pegmanSrc),
     loadImage(markerSrc),
   ])
 
-  const { height } = dimensions
-  const { width, scale } = FRAMES[frame]
+  const { width, height } = dimensions
+  const scale = SCALE
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -106,7 +94,7 @@ async function draw(level: Level, frame: PreviewFrame, transparent: boolean) {
     ctx.fillRect(0, 0, width, height)
   }
 
-  // Centraliza o nível na escala do frame
+  // Centraliza o nível reduzido
   const offsetX = (width - dimensions.width * scale) / 2
   const offsetY = (height - dimensions.height * scale) / 2
   ctx.translate(offsetX, offsetY)

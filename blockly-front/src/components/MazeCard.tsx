@@ -57,7 +57,7 @@ export default function MazeCard({
   const imageSrc = maze.previewUrl || maze.imageUrl
   // Sem imagem (como nos labirintos do seed) ou com erro: desenha o 1º nível
   const needsLevelPreview = !imageSrc || imgError
-  const levelPreview = useLevelPreview(levels, needsLevelPreview, 'card')
+  const levelPreview = useLevelPreview(levels, needsLevelPreview)
   const loading = needsLevelPreview
     ? levelPreview.status === 'idle' || levelPreview.status === 'loading'
     : !imgLoaded
@@ -108,7 +108,8 @@ export default function MazeCard({
         className={`relative block shrink-0 overflow-hidden bg-ink ${
           compactOnMobile ? 'w-28 sm:w-auto' : ''
         }`}
-        style={{ aspectRatio: '4 / 3' }}
+        // 7:6, a proporção do nível: a imagem entra inteira, sem recorte
+        style={{ aspectRatio: '7 / 6' }}
       >
         {loading && (
           <div className="absolute inset-0 grid place-items-center">
