@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID } from '@/components/MazeGridSkeleton'
 import { Icon } from '@/components/ui/icon'
+import { useRememberList } from '@/hooks/use-last-list'
+import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { useSearchMazes } from '@/hooks/use-search-mazes'
 import type {
   GetMazesSearch200CodeMeta,
@@ -20,20 +21,20 @@ type Props = { q: string }
 type SearchMeta = GetMazesSearch200CodeMeta | GetMazesSearch200NameMeta
 
 export default function SearchClient({ q }: Props) {
-  const [codePage, setCodePage] = useState(1)
-  const [namePage, setNamePage] = useState(1)
+  // Na URL, como na home e no painel. Um termo novo abre /search?q=…, sem
+  // as páginas, e as duas seções voltam para a 1
+  const [codePage, setCodePage] = usePageParam('codePage')
+  const [namePage, setNamePage] = usePageParam('namePage')
   const { data, isLoading } = useSearchMazes(q, { codePage, namePage })
   const codeResults = data?.code.data ?? []
   const nameResults = data?.name.data ?? []
   const codeMeta = data?.code.meta
   const nameMeta = data?.name.meta
+  useClampPage('codePage', codePage, codeMeta?.totalPages)
+  useClampPage('namePage', namePage, nameMeta?.totalPages)
+  useRememberList('Busca')
   const total =
     (codeMeta?.totalCategories ?? 0) + (nameMeta?.totalCategories ?? 0)
-
-  useEffect(() => {
-    setCodePage(1)
-    setNamePage(1)
-  }, [q])
 
   return (
     <>

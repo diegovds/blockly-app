@@ -9,6 +9,7 @@ import 'dayjs/locale/pt-br'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
+import { BackToList } from './BackToList'
 import { LevelView } from './LevelView'
 
 dayjs.locale('pt-br')
@@ -36,13 +37,7 @@ export default function MazeDetailClient({ maze }: Props) {
   return (
     <div className="min-h-[calc(100vh-72px)] bg-ink text-white">
       <div className="mx-auto max-w-[1140px] px-6 pb-12 pt-6 lg:px-9">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded text-sm text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
-        >
-          <Icon name="arrowLeft" className="h-4 w-4" />
-          Jogos
-        </Link>
+        <BackToList />
 
         {/* Celular: nome, labirinto, ações, níveis. Desktop: labirinto à
             esquerda e o resto numa coluna à direita */}

@@ -1,9 +1,8 @@
-import { Icon } from '@/components/ui/icon'
-import Link from 'next/link'
+import { BackToList } from './_components/BackToList'
 
 const BAR = 'animate-pulse rounded bg-white/10'
 
-// Mesma grade do MazeDetailClient. O link de volta é real; nome, labirinto,
+// Mesma grade do MazeDetailClient. O link de volta é o mesmo da página; nome, labirinto,
 // ações e níveis dependem do jogo e ficam em skeleton.
 export default function Loading() {
   return (
@@ -13,13 +12,7 @@ export default function Loading() {
       className="min-h-[calc(100vh-72px)] bg-ink text-white"
     >
       <div className="mx-auto max-w-[1140px] px-6 pb-12 pt-6 lg:px-9">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded text-sm text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
-        >
-          <Icon name="arrowLeft" className="h-4 w-4" />
-          Jogos
-        </Link>
+        <BackToList />
 
         <div
           aria-hidden

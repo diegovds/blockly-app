@@ -5,6 +5,8 @@ import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
 import { Icon } from '@/components/ui/icon'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
+import { useRememberList } from '@/hooks/use-last-list'
+import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { useProfile } from '@/hooks/use-profile'
 import type { GetUsers200MazesItem } from '@/http/api'
 import { PROFILE_PAGE_LIMIT } from '@/lib/profile-query'
@@ -16,7 +18,7 @@ import { DeleteMazeModal } from './DeleteMazeModal'
 const NO_MAZES: GetUsers200MazesItem[] = []
 
 export default function DashboardClient() {
-  const [page, setPage] = useState(1)
+  const [page, setPage] = usePageParam()
   const [toDelete, setToDelete] = useState<GetUsers200MazesItem | null>(null)
   // A página 1 vem do servidor (HydrationBoundary); nas outras, enquanto
   // carrega, os dados da anterior ficam como placeholder
@@ -25,6 +27,8 @@ export default function DashboardClient() {
   const deleteMaze = useDeleteMaze()
   const mazes = profile?.mazes ?? NO_MAZES
   const meta = profile?.meta
+  useClampPage('page', page, meta?.totalPages)
+  useRememberList('Meus jogos')
   const totalMazes = meta?.totalCategories ?? 0
 
   const confirmDelete = () => {

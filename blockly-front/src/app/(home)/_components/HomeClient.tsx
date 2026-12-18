@@ -4,16 +4,19 @@ import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
 import { useMazes } from '@/hooks/use-mazes'
+import { useRememberList } from '@/hooks/use-last-list'
+import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { HOME_PAGE_LIMIT } from '@/lib/mazes-query'
-import { useState } from 'react'
 import { HomeEmptyState } from './HomeEmptyState'
 import { HomeHero } from './HomeHero'
 
 export function HomeClient() {
-  const [page, setPage] = useState(1)
+  const [page, setPage] = usePageParam()
   const { data, isLoading } = useMazes(page, HOME_PAGE_LIMIT)
   const mazes = data?.data ?? []
   const meta = data?.meta
+  useClampPage('page', page, meta?.totalPages)
+  useRememberList('Jogos')
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-background">
