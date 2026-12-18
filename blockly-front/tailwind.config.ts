@@ -52,6 +52,7 @@ const config: Config = {
         blockly: {
           motion: 'hsl(var(--cat-motion))',
           loops: 'hsl(var(--cat-loops))',
+          'loops-on-ink': 'hsl(var(--cat-loops-on-ink))',
           logic: 'hsl(var(--cat-logic))',
           funcs: 'hsl(var(--cat-funcs))',
           vars: 'hsl(var(--cat-vars))',

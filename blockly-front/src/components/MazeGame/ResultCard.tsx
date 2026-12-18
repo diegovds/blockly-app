@@ -56,7 +56,7 @@ export function resultActionClass(variant: 'primary' | 'neutral') {
   return cn(
     'flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[filter,background-color]',
     variant === 'primary'
-      ? 'bg-blockly-loops text-white hover:brightness-110'
+      ? 'bg-blockly-loops-on-ink text-white hover:brightness-110'
       : 'bg-white/90 text-ink hover:bg-white',
   )
 }

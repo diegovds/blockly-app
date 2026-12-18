@@ -47,7 +47,7 @@ export default function About() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/mazes/create"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
               >
                 <Icon name="plus" className="h-4 w-4" />
                 Criar jogo

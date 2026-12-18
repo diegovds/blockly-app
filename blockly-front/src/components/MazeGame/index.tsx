@@ -1250,7 +1250,7 @@ export default function MazeGame({
               type="button"
               disabled={!canRun}
               onClick={handleRun}
-              className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops px-3 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40 sm:px-4"
+              className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops-on-ink px-3 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40 sm:px-4"
             >
               <Icon name="play" />
               {busy ? 'Executando…' : !editorReady ? 'Carregando…' : 'Executar'}

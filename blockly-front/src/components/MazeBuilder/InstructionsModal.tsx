@@ -96,7 +96,7 @@ export default function InstructionsModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 h-11 w-full rounded-lg bg-blockly-loops text-sm font-medium text-white transition-[filter] hover:brightness-110"
+          className="mt-6 h-11 w-full rounded-lg bg-blockly-loops-on-ink text-sm font-medium text-white transition-[filter] hover:brightness-110"
         >
           Entendido
         </button>

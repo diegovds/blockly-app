@@ -32,7 +32,7 @@ const linkClass = (active: boolean) =>
 
 // O único botão da navbar: Criar jogo (logado) ou Cadastrar (deslogado)
 const primaryClass =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-blockly-loops text-sm font-medium text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60'
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink text-sm font-medium text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60'
 
 export default function Navbar({ user }: Props) {
   const pathname = usePathname()

@@ -40,7 +40,7 @@ export function HomeHero({ totalMazes, loading = false }: Props) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
             href="/mazes/create"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
           >
             <Icon name="plus" />
             Criar jogo

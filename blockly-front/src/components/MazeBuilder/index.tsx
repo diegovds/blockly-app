@@ -552,7 +552,7 @@ export default function MazeBuilder({
           <button
             type="submit"
             disabled={saving}
-            className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40"
+            className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops-on-ink px-4 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40"
           >
             <Icon name="save" />
             {saving ? 'Salvando…' : 'Salvar'}

@@ -175,7 +175,7 @@ export default function HowToPlayModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 flex-1 rounded-lg bg-blockly-loops text-sm font-medium text-white transition-[filter] hover:brightness-110"
+            className="h-11 flex-1 rounded-lg bg-blockly-loops-on-ink text-sm font-medium text-white transition-[filter] hover:brightness-110"
           >
             Entendido
           </button>

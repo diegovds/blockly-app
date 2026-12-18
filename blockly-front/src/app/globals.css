@@ -31,6 +31,9 @@
 
     --cat-motion: 219 12% 12%;
     --cat-loops: 125 32% 42%;
+    /* Botões verdes sobre fundo ink: o mesmo verde parece mais claro no
+       escuro (contraste simultâneo), este tom compensa para igualar */
+    --cat-loops-on-ink: 125 32% 36%;
     --cat-logic: 222 29% 34%;
     --cat-funcs: 275 30% 42%;
     --cat-vars: 28 82% 42%;

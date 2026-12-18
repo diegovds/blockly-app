@@ -78,7 +78,7 @@ export default function MazeDetailClient({ maze }: Props) {
           <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">
             <Link
               href={`/play/${maze.id}`}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
             >
               <Icon name="play" className="h-4 w-4" />
               Jogar
