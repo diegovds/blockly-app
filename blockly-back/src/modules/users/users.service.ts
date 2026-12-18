@@ -108,8 +108,9 @@ export async function getStats(userId: string): Promise<StatsResponse> {
       date,
       completions: byDay.get(date) ?? 0,
     })),
-    topMazes: topMazes.map(({ completed, ...maze }) => ({
+    topMazes: topMazes.map(({ completed, preview, ...maze }) => ({
       ...maze,
+      previewUrl: fileUrl(preview),
       completionRate: rate(completed, maze.attempts),
     })),
   }

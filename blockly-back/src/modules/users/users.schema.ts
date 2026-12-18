@@ -90,6 +90,7 @@ export const statsResponseSchema = z.object({
         id: z.string(),
         name: z.string(),
         code: z.string(),
+        previewUrl: z.string(),
         completions: z.number(),
         attempts: z.number(),
         completionRate: completionRateSchema,

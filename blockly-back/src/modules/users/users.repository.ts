@@ -96,6 +96,7 @@ export async function getTopMazes(userId: string, limit: number) {
       id: mazes.id,
       name: mazes.name,
       code: mazes.code,
+      preview: mazes.preview,
       completions: mazes.executions,
       attempts: count(playSessions.id),
       completed: count(playSessions.usedAt),
