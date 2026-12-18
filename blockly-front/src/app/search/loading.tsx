@@ -1,7 +1,6 @@
-import { MazeGridSkeleton } from '@/components/MazeGridSkeleton'
-import { SEARCH_PAGE_LIMIT } from '@/lib/search-query'
 import { Suspense } from 'react'
 import { SearchLoadingHeader } from './_components/SearchLoadingHeader'
+import { SearchResultsSkeleton } from './_components/SearchResultsSkeleton'
 
 // Mesmo invólucro da page e o cabeçalho com o termo da URL; só os cards em
 // skeleton. O Suspense cobre o useSearchParams do cabeçalho.
@@ -15,7 +14,7 @@ export default function Loading() {
       <Suspense>
         <SearchLoadingHeader />
       </Suspense>
-      <MazeGridSkeleton count={SEARCH_PAGE_LIMIT} />
+      <SearchResultsSkeleton />
     </div>
   )
 }

@@ -30,7 +30,7 @@ export default function Loading() {
             <div className="flex h-4 items-center">
               <div className={`h-3 w-20 ${BAR}`} />
             </div>
-            <div className="mt-2 flex h-[38px] items-center">
+            <div className="mt-2 flex h-[37.5px] items-center">
               <div className={`h-7 w-3/4 ${BAR}`} />
             </div>
             <div className="mt-2 flex h-5 items-center">
@@ -45,9 +45,20 @@ export default function Loading() {
             <div className="h-10 rounded-lg border border-white/15" />
           </div>
 
+          {/* Quase todo jogo tem de 2 a 4 níveis: reserva uma linha de
+              miniaturas, com o "1 de N" */}
           <div className="lg:col-start-2 lg:row-start-2">
-            <div className="flex h-5 items-center">
-              <div className={`h-3 w-16 ${BAR}`} />
+            <div className="mb-3 flex h-5 items-center justify-between">
+              <div className={`h-3 w-12 ${BAR}`} />
+              <div className={`h-3 w-10 ${BAR}`} />
+            </div>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="aspect-[7/6] animate-pulse rounded-md bg-white/5 ring-1 ring-white/10"
+                />
+              ))}
             </div>
           </div>
         </div>

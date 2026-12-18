@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import { Icon } from '@/components/ui/icon'
 
-export function HomeHero({ totalMazes }: { totalMazes?: number }) {
+type Props = {
+  totalMazes?: number
+  /** A contagem ainda vem: reserva o espaço dela para o hero não mudar de altura */
+  loading?: boolean
+}
+
+export function HomeHero({ totalMazes, loading = false }: Props) {
   return (
     <section className="border-t border-white/10 bg-ink px-6 py-10 text-white lg:px-9">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -10,7 +16,17 @@ export function HomeHero({ totalMazes }: { totalMazes?: number }) {
             Desenhe um labirinto. Quem jogar resolve com blocos.
           </h1>
           <p className="mt-3 max-w-[500px] text-sm leading-6 text-white/75">
-            {totalMazes !== undefined && (
+            {loading && (
+              <>
+                <span
+                  aria-hidden
+                  className="animate-pulse rounded bg-white/10 text-transparent"
+                >
+                  00 jogos publicados pela comunidade.
+                </span>{' '}
+              </>
+            )}
+            {!loading && totalMazes !== undefined && (
               <>
                 {totalMazes}{' '}
                 {totalMazes === 1 ? 'jogo publicado' : 'jogos publicados'} pela

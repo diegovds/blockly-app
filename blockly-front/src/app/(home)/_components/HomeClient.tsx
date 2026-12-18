@@ -17,7 +17,7 @@ export function HomeClient() {
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-background">
-      <HomeHero totalMazes={meta?.totalCategories} />
+      <HomeHero totalMazes={meta?.totalCategories} loading={isLoading} />
 
       <section id="jogos" className="px-6 pb-10 pt-8 lg:px-9">
         <h2 className="mb-4 font-mono text-xs font-normal text-ink-3">

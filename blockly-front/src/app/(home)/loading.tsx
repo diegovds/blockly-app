@@ -11,7 +11,7 @@ export default function Loading() {
       aria-label="Carregando jogos…"
       className="min-h-[calc(100vh-72px)] bg-background"
     >
-      <HomeHero />
+      <HomeHero loading />
 
       <section className="px-6 pb-10 pt-8 lg:px-9">
         <h2 className="mb-4 font-mono text-xs font-normal text-ink-3">

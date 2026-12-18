@@ -5,16 +5,16 @@ import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
-import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
+import { MAZE_GRID } from '@/components/MazeGridSkeleton'
 import { Icon } from '@/components/ui/icon'
 import { useSearchMazes } from '@/hooks/use-search-mazes'
-import { SEARCH_PAGE_LIMIT } from '@/lib/search-query'
 import type {
   GetMazesSearch200CodeMeta,
   GetMazesSearch200NameMeta,
 } from '@/http/api'
 import SearchField from './SearchField'
 import { SearchHeading } from './SearchHeading'
+import { SearchResultsSkeleton } from './SearchResultsSkeleton'
 
 type Props = { q: string }
 type SearchMeta = GetMazesSearch200CodeMeta | GetMazesSearch200NameMeta
@@ -53,7 +53,7 @@ export default function SearchClient({ q }: Props) {
         }
       />
 
-      {isLoading && <MazeGridSkeleton count={SEARCH_PAGE_LIMIT} />}
+      {isLoading && <SearchResultsSkeleton />}
 
       {!isLoading && q && total === 0 && (
         <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
