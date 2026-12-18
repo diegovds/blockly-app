@@ -106,7 +106,11 @@ export default function MazeCard({
       <Link
         href={`/mazes/${maze.id}`}
         className={`relative block shrink-0 overflow-hidden bg-ink ${
-          compactOnMobile ? 'w-28 sm:w-auto' : ''
+          compactOnMobile
+            ? // Celular: miniatura afastada da borda, com cantos próprios, para o
+              // arredondado do card não recortar os cantos da imagem
+              'm-1.5 w-28 self-start rounded sm:m-0 sm:w-auto sm:self-stretch sm:rounded-none'
+            : ''
         }`}
         // 7:6, a proporção do nível: a imagem entra inteira, sem recorte
         style={{ aspectRatio: '7 / 6' }}
@@ -165,8 +169,8 @@ export default function MazeCard({
       <Link
         href={`/mazes/${maze.id}`}
         className={`flex min-w-0 flex-1 flex-col gap-2 p-3.5 transition-colors hover:bg-surface-2/60 ${
-          compactOnMobile && onDelete ? 'pr-12 sm:pr-3.5' : ''
-        }`}
+          compactOnMobile ? 'justify-center sm:justify-start' : ''
+        } ${compactOnMobile && onDelete ? 'pr-12 sm:pr-3.5' : ''}`}
       >
         <h3
           className={`font-display text-[15px] font-semibold leading-snug text-ink ${
