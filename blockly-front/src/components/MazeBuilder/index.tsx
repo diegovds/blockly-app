@@ -564,71 +564,77 @@ export default function MazeBuilder({
         <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           {/* Coluna do canvas: ocupa o espaço livre, com o canvas centralizado */}
           <div className="flex min-w-0 shrink-0 flex-col items-center p-4 lg:flex-1 lg:justify-center lg:p-6">
-            {/* Canvas: reduz para caber na largura */}
+            {/* Canvas: reduz para caber na largura. A moldura (p-1.5) afasta
+                o labirinto da borda: o arredondado não esconde as casas dos
+                cantos, onde também se desenha */}
             <div
-              className="relative w-full rounded-xl shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)]"
-              style={{
-                maxWidth: dimensions.width,
-                aspectRatio: `${dimensions.width} / ${dimensions.height}`,
-              }}
+              className="w-full rounded-xl bg-white/5 p-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+              style={{ maxWidth: dimensions.width + 12 }}
             >
-              <canvas
-                ref={bgCanvas}
-                width={dimensions.width}
-                height={dimensions.height}
-                className="absolute inset-0 h-full w-full rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
-              />
-              <canvas
-                ref={mainCanvas}
-                width={dimensions.width}
-                height={dimensions.height}
-                className="absolute inset-0 block h-full w-full cursor-crosshair rounded-xl [image-rendering:auto] lg:[image-rendering:pixelated]"
-                // manipulation: sem atraso de toque duplo, rolagem continua
-                style={{ touchAction: 'manipulation' }}
-              />
-              {/* Personagem e marcador: mais alto que o labirinto (SPRITE_PAD
-                  acima) e sem receber toques, que vão para o canvas de baixo */}
-              <canvas
-                ref={spriteCanvas}
-                width={dimensions.width}
-                height={dimensions.height + SPRITE_PAD}
-                className="pointer-events-none absolute left-0 block w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+              <div
+                className="relative w-full"
                 style={{
-                  top: `${(-SPRITE_PAD / dimensions.height) * 100}%`,
-                  height: `${((dimensions.height + SPRITE_PAD) / dimensions.height) * 100}%`,
+                  aspectRatio: `${dimensions.width} / ${dimensions.height}`,
                 }}
-              />
-
-              {/* Sem imagem, o canvas inteiro escolhe o arquivo */}
-              {!bgImage.url && (
-                <label
-                  htmlFor="bgFile"
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    setDragOver(true)
+              >
+                <canvas
+                  ref={bgCanvas}
+                  width={dimensions.width}
+                  height={dimensions.height}
+                  className="absolute inset-0 h-full w-full rounded-[6px] [image-rendering:auto] lg:[image-rendering:pixelated]"
+                />
+                <canvas
+                  ref={mainCanvas}
+                  width={dimensions.width}
+                  height={dimensions.height}
+                  className="absolute inset-0 block h-full w-full cursor-crosshair rounded-[6px] [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  // manipulation: sem atraso de toque duplo, rolagem continua
+                  style={{ touchAction: 'manipulation' }}
+                />
+                {/* Personagem e marcador: mais alto que o labirinto (SPRITE_PAD
+                  acima) e sem receber toques, que vão para o canvas de baixo */}
+                <canvas
+                  ref={spriteCanvas}
+                  width={dimensions.width}
+                  height={dimensions.height + SPRITE_PAD}
+                  className="pointer-events-none absolute left-0 block w-full [image-rendering:auto] lg:[image-rendering:pixelated]"
+                  style={{
+                    top: `${(-SPRITE_PAD / dimensions.height) * 100}%`,
+                    height: `${((dimensions.height + SPRITE_PAD) / dimensions.height) * 100}%`,
                   }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={onDrop}
-                  className={cn(
-                    'absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 text-center transition-colors',
-                    dragOver
-                      ? 'border-blockly-loops bg-blockly-loops/10'
-                      : fileError
-                        ? 'border-blockly-danger'
-                        : 'border-white/15 hover:bg-white/[0.03]',
-                  )}
-                >
-                  <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60">
-                    <Icon name="imagePlus" size={18} />
-                  </span>
-                  <span className="text-sm font-medium text-white/90">
-                    Escolha uma imagem de fundo
-                  </span>
-                  <span className="text-xs text-white/60">
-                    PNG ou JPG. O labirinto é desenhado por cima dela.
-                  </span>
-                </label>
-              )}
+                />
+
+                {/* Sem imagem, o canvas inteiro escolhe o arquivo */}
+                {!bgImage.url && (
+                  <label
+                    htmlFor="bgFile"
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      setDragOver(true)
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={onDrop}
+                    className={cn(
+                      'absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[6px] border border-dashed px-6 text-center transition-colors',
+                      dragOver
+                        ? 'border-blockly-loops bg-blockly-loops/10'
+                        : fileError
+                          ? 'border-blockly-danger'
+                          : 'border-white/15 hover:bg-white/[0.03]',
+                    )}
+                  >
+                    <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60">
+                      <Icon name="imagePlus" size={18} />
+                    </span>
+                    <span className="text-sm font-medium text-white/90">
+                      Escolha uma imagem de fundo
+                    </span>
+                    <span className="text-xs text-white/60">
+                      PNG ou JPG. O labirinto é desenhado por cima dela.
+                    </span>
+                  </label>
+                )}
+              </div>
             </div>
 
             <TileLegend />
