@@ -43,7 +43,7 @@ export function HomeHero({ totalMazes, loading = false }: Props) {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
           >
             <Icon name="plus" />
-            Criar meu jogo
+            Criar jogo
           </Link>
           <Link
             href="/about"
