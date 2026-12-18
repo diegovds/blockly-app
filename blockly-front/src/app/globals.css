@@ -37,6 +37,12 @@
     --cat-events: 45 90% 44%;
     --cat-danger: 5 55% 45%;
 
+    /* Cores dos blocos no editor do jogo: hue do Blockly (290, 150, 120)
+       com saturação 0.45 e valor 0.65, os padrões da biblioteca */
+    --block-move: 290 29% 50%;
+    --block-logic: 150 29% 50%;
+    --block-loop: 120 29% 50%;
+
     --font-display: var(--font-outfit), Outfit, system-ui, sans-serif;
     --font-ui: var(--font-inter), Inter, system-ui, sans-serif;
     --font-mono:

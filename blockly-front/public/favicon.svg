@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-  <!-- Block 1 — events yellow -->
-  <rect x="1" y="2" width="17" height="7" rx="1.5" fill="#b8942a"/>
-  <!-- Notch saindo do bloco 1 -->
-  <rect x="4.5" y="9" width="4" height="2" rx="0.75" fill="#b8942a"/>
-
-  <!-- Block 2 — loops green -->
-  <rect x="6" y="11" width="17" height="7" rx="1.5" fill="#3d8b4e"/>
-  <!-- Notch saindo do bloco 2 -->
-  <rect x="9.5" y="18" width="4" height="2" rx="0.75" fill="#3d8b4e"/>
-
-  <!-- Block 3 — funcs purple -->
-  <rect x="11" y="20" width="17" height="7" rx="1.5" fill="#7b52a0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Mesmo desenho do LogoMark (src/components/ui/logo-mark.tsx).
+       Cores: tokens block-loop, block-logic e block-move em hex. -->
+  <path fill="#5ba65b" d="M3.5 2 H28.5 Q30 2 30 3.5 V7.5 Q30 9 28.5 9 H14 L13 11 H10 L9 9 H6 V26 H18.5 Q20 26 20 27.5 V28.5 Q20 30 18.5 30 H3.5 Q2 30 2 28.5 V3.5 Q2 2 3.5 2 Z"/>
+  <path fill="#5ba680" d="M8 10 H9 L10 12 H13 L14 10 H26 Q27 10 27 11 V14 Q27 15 26 15 H18 L17 17 H14 L13 15 H10 V22 H17 Q18 22 18 23 V24 Q18 25 17 25 H8 Q7 25 7 24 V11 Q7 10 8 10 Z"/>
+  <path fill="#995ba6" d="M12 16 H13 L14 18 H17 L18 16 H23 Q24 16 24 17 V20 Q24 21 23 21 H12 Q11 21 11 20 V17 Q11 16 12 16 Z"/>
 </svg>

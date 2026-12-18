@@ -1,10 +1,10 @@
 import type React from 'react'
 
-// Cores dos blocos no jogo (hue do Blockly com saturação 0.45 e valor 0.65)
+// Cores dos blocos no jogo: tokens --block-* do globals.css
 const COLORS = {
-  move: '#995ba6', // movimento, hue 290
-  logic: '#5ba680', // lógica, hue 150
-  loop: '#5ba65b', // repetição, hue 120
+  move: 'hsl(var(--block-move))',
+  logic: 'hsl(var(--block-logic))',
+  loop: 'hsl(var(--block-loop))',
 } as const
 
 type Color = keyof typeof COLORS

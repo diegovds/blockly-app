@@ -5,12 +5,11 @@ import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
-// Cores reais dos blocos no editor: hue do Blockly (290, 150, 120)
-// convertido com saturação 0.45 e valor 0.65, os padrões da biblioteca
+// Cores reais dos blocos no editor: tokens --block-* do globals.css
 const BLOCK_COLOR = {
-  movimento: '#995ba5',
-  logica: '#5ba580',
-  repeticao: '#5ba55b',
+  movimento: 'hsl(var(--block-move))',
+  logica: 'hsl(var(--block-logic))',
+  repeticao: 'hsl(var(--block-loop))',
 } as const
 
 type BlockCategory = keyof typeof BLOCK_COLOR
