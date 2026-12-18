@@ -1,9 +1,11 @@
 import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import Navbar from '@/components/Navbar'
+import { NavHistoryTracker } from '@/components/NavHistoryTracker'
 import { getSessionState } from '@/lib/auth'
 import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
+import { Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
 import './globals.css'
 
@@ -70,6 +72,10 @@ export default async function RootLayout({
       <body className="font-sans">
         <QueryClientContext>
           <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
+          {/* Suspense: o useSearchParams dele não tira o resto do HTML estático */}
+          <Suspense fallback={null}>
+            <NavHistoryTracker />
+          </Suspense>
           <Navbar user={session ? { name: session.user.name } : null} />
           <main className="min-h-[calc(100vh-72px)]">{children}</main>
           <Toaster

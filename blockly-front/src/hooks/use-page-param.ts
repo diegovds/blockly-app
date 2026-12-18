@@ -1,5 +1,6 @@
 'use client'
 
+import { markNextAsReplace } from '@/lib/nav-history'
 import { parsePage } from '@/lib/page-param'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect } from 'react'
@@ -41,6 +42,7 @@ export function useClampPage(
 ) {
   useEffect(() => {
     if (totalPages && page > totalPages) {
+      markNextAsReplace()
       window.history.replaceState(null, '', urlWith(key, totalPages))
     }
   }, [key, page, totalPages])

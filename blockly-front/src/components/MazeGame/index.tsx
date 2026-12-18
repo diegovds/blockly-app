@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useBackLink } from '@/hooks/use-back-link'
 import { useIncrementExecutions } from '@/hooks/use-increment-executions'
 import { postMazesIdPlaySessions } from '@/http/api'
 import {
@@ -359,6 +360,9 @@ export default function MazeGame({
   startLevelIndex,
   backUrl,
 }: Props) {
+  // "← Jogo" e "Ver o jogo": se a página do jogo é a anterior, voltam como o
+  // botão do navegador, sem empilhar uma entrada nova
+  const onBack = useBackLink(backUrl)
   const [levelIdx, setLevelIdx] = useState(startLevelIndex)
   const [status, setStatus] = useState<
     'idle' | 'running' | 'success' | 'fail' | 'complete'
@@ -1146,6 +1150,7 @@ export default function MazeGame({
         <div className="flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4">
           <Link
             href={backUrl}
+            onClick={onBack}
             prefetch={false}
             aria-label="Voltar para o jogo"
             className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white/90"
@@ -1407,6 +1412,7 @@ export default function MazeGame({
                   action={
                     <Link
                       href={backUrl}
+                      onClick={onBack}
                       prefetch={false}
                       className={resultActionClass('primary')}
                     >
