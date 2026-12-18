@@ -2,6 +2,7 @@
 
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
+import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
 import { Icon } from '@/components/ui/icon'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useProfile } from '@/hooks/use-profile'
@@ -13,10 +14,6 @@ import toast from 'react-hot-toast'
 import { DeleteMazeModal } from './DeleteMazeModal'
 
 const NO_MAZES: GetUsers200MazesItem[] = []
-
-// Celular: lista de uma coluna. Do sm para cima: a grade de cards
-const GRID =
-  'grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-5'
 
 export default function DashboardClient() {
   const [page, setPage] = useState(1)
@@ -68,21 +65,7 @@ export default function DashboardClient() {
 
       <section aria-label="Jogos publicados">
         {isLoading ? (
-          <div className={GRID}>
-            {Array.from({ length: PROFILE_PAGE_LIMIT }).map((_, i) => (
-              <div
-                key={i}
-                className="maze-card flex animate-pulse flex-row sm:flex-col"
-              >
-                <div className="aspect-[4/3] w-28 shrink-0 bg-surface-2 sm:w-auto" />
-                <div className="flex flex-1 flex-col gap-2 p-3.5">
-                  <div className="h-4 w-3/4 rounded bg-surface-2" />
-                  <div className="h-3 w-1/2 rounded bg-surface-2" />
-                  <div className="h-3 w-1/3 rounded bg-surface-2" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <MazeGridSkeleton count={PROFILE_PAGE_LIMIT} />
         ) : mazes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <h2 className="font-display text-lg font-semibold text-ink">
@@ -101,7 +84,7 @@ export default function DashboardClient() {
           </div>
         ) : (
           <>
-            <div className={GRID}>
+            <div className={MAZE_GRID}>
               {mazes.map((maze, index) => (
                 <MazeCard
                   key={maze.id}
