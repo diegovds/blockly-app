@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { getUsers, type GetUsers200 } from '@/http/api'
-import { isAuthRejectionError } from './fetch-client'
+import { isSessionRejectionError } from './fetch-client'
 import { PROFILE_PAGE_LIMIT } from './profile-query'
 
 const COOKIE_NAME = 'auth-token'
@@ -34,9 +34,11 @@ export async function getSessionState(): Promise<{
     )
     return { session: { user, token }, hasRejectedAuthToken: false }
   } catch (error) {
+    // 404: o token é válido, mas o usuário não existe mais (conta excluída
+    // ou banco recriado pelo seed). O cookie também tem de sair
     return {
       session: null,
-      hasRejectedAuthToken: isAuthRejectionError(error),
+      hasRejectedAuthToken: isSessionRejectionError(error),
     }
   }
 }
