@@ -30,8 +30,10 @@ const FRONTEND_URL = 'http://localhost:3000'
 const OUTPUT_DIR   = path.join(__dirname, 'portfolio-screenshots')
 const TEMP_DIR     = path.join(OUTPUT_DIR, '_temp_mobile')
 
-const SEED_EMAIL    = 'john@email.com'
-const SEED_PASSWORD = 'blockly123'
+// Um dos autores do seed (blockly-back/src/scripts/seed/games.ts). A senha é a
+// padrão do seed, ou a mesma SEED_USER_PASSWORD usada ao rodá-lo.
+const SEED_EMAIL    = 'lucas@email.com'
+const SEED_PASSWORD = process.env.SEED_USER_PASSWORD || 'blockly123'
 
 // ─── Helpers HTTP ─────────────────────────────────────────────────────────
 function request(method, url, body, token) {
