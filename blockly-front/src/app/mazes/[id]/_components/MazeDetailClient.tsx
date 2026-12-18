@@ -67,14 +67,18 @@ export default function MazeDetailClient({ maze }: Props) {
             </p>
           </header>
 
-          <LevelView
-            {...levelProps}
-            key={selected}
-            index={selected}
-            alt={`${maze.name}, nível ${selected + 1}`}
-            spinner
-            className="rounded-xl ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1"
-          />
+          {/* Moldura: o nível fica afastado da borda, com cantos próprios,
+              para o arredondado não recortar o caminho que chega ao canto */}
+          <div className="self-start rounded-xl bg-white/5 p-1.5 ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+            <LevelView
+              {...levelProps}
+              key={selected}
+              index={selected}
+              alt={`${maze.name}, nível ${selected + 1}`}
+              spinner
+              className="rounded-md"
+            />
+          </div>
 
           <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">
             <Link
@@ -117,21 +121,28 @@ export default function MazeDetailClient({ maze }: Props) {
                     onClick={() => setSelected(i)}
                     aria-pressed={i === selected}
                     aria-label={`Ver nível ${i + 1}`}
-                    className={`group relative rounded-md bg-white/5 p-1 outline-none ring-1 transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-white/60 ${
+                    className={`group rounded-md bg-white/5 p-1 outline-none ring-1 transition-[box-shadow] focus-visible:ring-2 focus-visible:ring-white/60 ${
                       i === selected
                         ? 'ring-2 ring-white'
                         : 'ring-white/10 hover:ring-white/30'
                     }`}
                   >
                     {/* Afastada da borda e com cantos próprios: o arredondado
-                        do botão não recorta o caminho que chega à borda */}
+                        do botão não recorta o caminho que chega à borda. O
+                        número fica embaixo, sem cobrir o labirinto */}
                     <LevelView
                       {...levelProps}
                       index={i}
                       alt=""
                       className="rounded"
                     />
-                    <span className="absolute bottom-2 left-2 rounded bg-ink/80 px-1 font-mono text-[11px] tabular-nums leading-4 text-white/90">
+                    <span
+                      className={`block pt-1 text-center font-mono text-[11px] tabular-nums leading-4 transition-colors ${
+                        i === selected
+                          ? 'text-white'
+                          : 'text-white/60 group-hover:text-white/80'
+                      }`}
+                    >
                       {i + 1}
                     </span>
                   </button>

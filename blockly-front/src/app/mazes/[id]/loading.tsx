@@ -38,7 +38,9 @@ export default function Loading() {
             </div>
           </div>
 
-          <div className="aspect-[7/6] animate-pulse rounded-xl bg-white/5 ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1" />
+          <div className="self-start rounded-xl bg-white/5 p-1.5 ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+            <div className="aspect-[7/6] animate-pulse rounded-md bg-white/5" />
+          </div>
 
           <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">
             <div className={`h-12 rounded-lg ${BAR}`} />
@@ -59,6 +61,9 @@ export default function Loading() {
                   className="rounded-md bg-white/5 p-1 ring-1 ring-white/10"
                 >
                   <div className="aspect-[7/6] animate-pulse rounded bg-white/5" />
+                  <div className="flex h-5 items-center justify-center pt-1">
+                    <div className="h-2.5 w-2 animate-pulse rounded-sm bg-white/10" />
+                  </div>
                 </div>
               ))}
             </div>
