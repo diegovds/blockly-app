@@ -123,12 +123,8 @@ export function BrandLogo({ dark = false, className }: BrandProps) {
       <LogoMark size={36} />
       <span className="inline-flex items-baseline gap-1">
         <span className={quiet}>My</span>
-        <span
-          className="text-[18px] font-semibold"
-          style={{ color: 'hsl(var(--cat-loops))' }}
-        >
-          BLOCKLY
-        </span>
+        {/* Cor do link: branco no escuro. A cor da marca fica só no ícone */}
+        <span className="text-[18px] font-semibold">BLOCKLY</span>
         <span className={quiet}>Maze</span>
       </span>
     </Link>
