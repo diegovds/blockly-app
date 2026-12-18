@@ -1344,16 +1344,20 @@ export default function MazeGame({
                 <ResultCard
                   tone="success"
                   title={
-                    remaining > 0
-                      ? `Nível ${levelIdx + 1} concluído`
-                      : 'Todos os níveis concluídos'
+                    levels.length === 1
+                      ? 'Nível concluído'
+                      : remaining > 0
+                        ? `Nível ${levelIdx + 1} concluído`
+                        : 'Todos os níveis concluídos'
                   }
                   description={
-                    remaining === 0
-                      ? 'Você resolveu o último nível.'
-                      : remaining === 1
-                        ? 'Falta 1 nível.'
-                        : `Faltam ${remaining} níveis.`
+                    levels.length === 1
+                      ? 'Você chegou ao fim do caminho.'
+                      : remaining === 0
+                        ? 'Você resolveu o último nível.'
+                        : remaining === 1
+                          ? 'Falta 1 nível.'
+                          : `Faltam ${remaining} níveis.`
                   }
                   action={
                     <button
