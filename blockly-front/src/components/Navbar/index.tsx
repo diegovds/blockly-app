@@ -75,7 +75,9 @@ export default function Navbar({ user }: Props) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-[72px] bg-ink text-white">
+      {/* Fio claro embaixo (inset, sem mudar os 72px): separa a navbar das
+          páginas escuras, como jogar e detalhes, que têm a mesma cor */}
+      <header className="sticky top-0 z-40 h-[72px] bg-ink text-white shadow-[inset_0_-1px_0_rgb(255_255_255_/_0.08)]">
         <div className="flex h-full items-center gap-3 px-4 md:gap-6 md:px-9">
           <BrandLogo dark className="shrink-0 text-[18px] md:text-[20px]" />
 
