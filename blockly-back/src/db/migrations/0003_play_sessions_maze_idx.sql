@@ -1,0 +1,1 @@
+CREATE INDEX "play_sessions_maze_id_idx" ON "play_sessions" USING btree ("maze_id");

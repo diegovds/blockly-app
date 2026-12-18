@@ -5,6 +5,7 @@ import * as repository from './users.repository.js'
 import type {
   CreateUserInput,
   LoginInput,
+  StatsResponse,
   UpdateUserInput,
 } from './users.schema.js'
 
@@ -63,6 +64,54 @@ export async function getProfile(id: string, input = defaultPagination) {
     ...user,
     mazes: user.mazes.map(withImageUrl),
     meta: meta(input, total),
+  }
+}
+
+const STATS_DAYS = 30
+const STATS_TOP_MAZES = 5
+
+const rate = (completed: number, attempts: number) =>
+  attempts > 0 ? completed / attempts : null
+
+/** Os `days` dias até hoje no fuso do painel, do mais antigo ao de hoje */
+function lastDays(days: number) {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: repository.STATS_TIME_ZONE,
+  }).format(new Date())
+  const end = new Date(`${today}T00:00:00Z`)
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(end)
+    date.setUTCDate(end.getUTCDate() - (days - 1 - i))
+    return date.toISOString().slice(0, 10)
+  })
+}
+
+export async function getStats(userId: string): Promise<StatsResponse> {
+  const [mazeTotals, attemptTotals, daily, topMazes] = await Promise.all([
+    repository.getMazeTotals(userId),
+    repository.getAttemptTotals(userId),
+    repository.getDailyCompletions(userId, STATS_DAYS),
+    repository.getTopMazes(userId, STATS_TOP_MAZES),
+  ])
+
+  // Dias sem jogadas entram com zero, para a linha não pular datas
+  const byDay = new Map(daily.map((row) => [row.date, row.completions]))
+
+  return {
+    totals: {
+      mazes: mazeTotals.mazes,
+      completions: mazeTotals.completions,
+      attempts: attemptTotals.attempts,
+      completionRate: rate(attemptTotals.completed, attemptTotals.attempts),
+    },
+    daily: lastDays(STATS_DAYS).map((date) => ({
+      date,
+      completions: byDay.get(date) ?? 0,
+    })),
+    topMazes: topMazes.map(({ completed, ...maze }) => ({
+      ...maze,
+      completionRate: rate(completed, maze.attempts),
+    })),
   }
 }
 

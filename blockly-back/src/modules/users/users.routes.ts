@@ -7,6 +7,7 @@ import {
   createUserSchema,
   loginSchema,
   paginationQuerySchema,
+  statsResponseSchema,
   tokenResponseSchema,
   updateUserSchema,
   userResponseSchema,
@@ -64,6 +65,19 @@ export async function usersRoutes(instance: FastifyInstance) {
       },
     },
     controller.getProfile,
+  )
+
+  app.get(
+    '/users/stats',
+    {
+      onRequest: [authenticate],
+      schema: {
+        tags: ['Users'],
+        summary: 'Estatísticas dos jogos do usuário',
+        response: { 200: statsResponseSchema },
+      },
+    },
+    controller.getStats,
   )
 
   app.patch(

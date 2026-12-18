@@ -63,10 +63,46 @@ export const userResponseSchema = z.object({
   meta: paginationMetaSchema,
 })
 
+const completionRateSchema = z
+  .number()
+  .nullable()
+  .describe('Conclusões ÷ tentativas, de 0 a 1; null sem tentativas')
+
+export const statsResponseSchema = z.object({
+  totals: z.object({
+    mazes: z.number(),
+    completions: z
+      .number()
+      .describe('Soma do contador de jogadas concluídas dos jogos'),
+    attempts: z
+      .number()
+      .describe('Vezes que alguém abriu a tela de jogar de um dos jogos'),
+    completionRate: completionRateSchema,
+  }),
+  daily: z
+    .array(z.object({ date: z.string(), completions: z.number() }))
+    .describe(
+      'Jogadas concluídas por dia, nos últimos 30 dias (horário de Brasília)',
+    ),
+  topMazes: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        code: z.string(),
+        completions: z.number(),
+        attempts: z.number(),
+        completionRate: completionRateSchema,
+      }),
+    )
+    .describe('Os jogos mais jogados, do mais para o menos jogado'),
+})
+
 export const tokenResponseSchema = z.object({
   token: z.string(),
 })
 
 export type CreateUserInput = z.infer<typeof createUserSchema>
 export type UpdateUserInput = z.infer<typeof updateUserSchema>
+export type StatsResponse = z.infer<typeof statsResponseSchema>
 export type LoginInput = z.infer<typeof loginSchema>

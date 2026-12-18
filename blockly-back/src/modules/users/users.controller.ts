@@ -37,6 +37,11 @@ export async function getProfile(
   return reply.send(user)
 }
 
+export async function getStats(request: FastifyRequest, reply: FastifyReply) {
+  const stats = await service.getStats(request.user.sub)
+  return reply.send(stats)
+}
+
 export async function updateUser(
   this: FastifyInstance,
   request: FastifyRequest<{ Body: UpdateUserInput }>,
