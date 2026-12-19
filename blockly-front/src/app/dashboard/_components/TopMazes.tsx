@@ -25,7 +25,7 @@ export function TopMazes({ mazes }: Props) {
   return (
     <section
       aria-labelledby="top-mazes-title"
-      className="h-full rounded-xl border border-border bg-surface p-5"
+      className="h-full rounded-xl border border-border bg-surface p-4 sm:p-5"
     >
       <h2
         id="top-mazes-title"

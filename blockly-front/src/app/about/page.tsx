@@ -30,7 +30,7 @@ const steps = [
 export default function About() {
   return (
     <div className="min-h-[calc(100vh-72px)] bg-background">
-      <section className="bg-ink px-6 py-12 text-white lg:px-9 lg:py-16">
+      <section className="bg-ink px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-9 lg:py-16">
         <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-16">
           <div className="max-w-xl">
             <p className="mb-4 font-mono text-xs text-white/50">
@@ -66,7 +66,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="grid gap-6 px-6 py-12 lg:grid-cols-[280px_1fr] lg:gap-12 lg:px-9">
+      <section className="grid gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[280px_1fr] lg:gap-12 lg:px-9">
         <div>
           <p className="mb-2 font-mono text-xs text-ink-3">// como funciona</p>
           <h2 className="font-display text-2xl font-semibold leading-tight text-ink">

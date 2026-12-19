@@ -13,7 +13,7 @@ export default function Loading() {
     >
       <HomeHero loading />
 
-      <section className="px-6 pb-10 pt-8 lg:px-9">
+      <section className="px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-9">
         <h2 className="mb-4 font-mono text-xs font-normal text-ink-3">
           // criados recentemente
         </h2>

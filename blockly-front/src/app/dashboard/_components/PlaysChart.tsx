@@ -64,7 +64,7 @@ export function PlaysChart({ daily }: Props) {
   return (
     <section
       aria-labelledby="plays-chart-title"
-      className="flex h-full flex-col rounded-xl border border-border bg-surface p-5"
+      className="flex h-full flex-col rounded-xl border border-border bg-surface p-4 sm:p-5"
     >
       {/* O total do período fica no card de jogadas, acima: aqui não repete */}
       <header>

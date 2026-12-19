@@ -11,7 +11,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Carregando seus jogos…"
-      className="min-h-[calc(100vh-72px)] bg-background px-6 py-8 lg:px-9"
+      className="min-h-[calc(100vh-72px)] bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-9"
     >
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>

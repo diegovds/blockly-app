@@ -11,7 +11,7 @@ export default function Loading() {
       aria-label="Carregando jogo…"
       className="min-h-[calc(100vh-72px)] bg-ink text-white"
     >
-      <div className="mx-auto max-w-[1140px] px-6 pb-12 pt-6 lg:px-9">
+      <div className="mx-auto max-w-[1140px] px-4 pb-12 pt-6 sm:px-6 lg:px-9">
         <BackToList />
 
         <div
