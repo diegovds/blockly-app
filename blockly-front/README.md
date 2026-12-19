@@ -7,7 +7,7 @@ O front consome a API de `blockly-back`. Na configuração local, espera a API e
 ## Stack
 
 - Next.js 16 (App Router), React e TypeScript
-- Tailwind CSS, Radix UI e ícones do Lucide e do React Icons
+- Tailwind CSS e ícones do Lucide
 - Blockly, no editor de blocos do jogo
 - TanStack Query para dados da API, com o cliente gerado pelo Orval
 - React Hook Form e Zod nos formulários
@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-O front abre em `http://localhost:3000`. O editor pede uma tela de pelo menos 1115px de largura, e o jogo, 1024px. Em telas menores, aparece um aviso no lugar do editor.
+O front abre em `http://localhost:3000`. Todas as páginas funcionam no celular, inclusive o editor e o jogo: neles, a área do labirinto e o painel de blocos ficam um embaixo do outro.
 
 ## Cliente da API
 
@@ -52,21 +52,35 @@ Só é preciso regenerar quando rotas, parâmetros ou respostas mudam. O `custom
 - `/`: labirintos publicados, com busca.
 - `/search`: resultados da busca.
 - `/login` e `/register`: entrar e criar conta.
-- `/dashboard`: labirintos do usuário logado.
+- `/dashboard`: estatísticas e labirintos do usuário logado.
 - `/mazes/create`: editor de labirintos.
 - `/mazes/[id]`: detalhes de um labirinto.
 - `/play/[id]`: o jogo.
 - `/about`: sobre a plataforma.
 
+## Painel
+
+O `/dashboard` abre com as estatísticas dos labirintos do usuário (`GET /users/stats`): jogadas concluídas, tentativas e taxa de conclusão; um gráfico das jogadas por dia nos últimos 30 dias; e os 5 mais jogados, com uma barra proporcional às jogadas. O gráfico é um SVG feito à mão, sem biblioteca, com tooltip ao passar o mouse e uma tabela escondida para leitores de tela. A linha do gráfico e as barras animam ao aparecer, e as animações somem com "reduzir movimento" ligado no sistema.
+
+Quem ainda não publicou nada vê só o convite para criar o primeiro jogo, sem painel zerado. Os componentes ficam em `src/app/dashboard/_components`.
+
+## Navegação
+
+A página das listas (home, painel e busca) fica na URL, como `?page=2`. Abrir um labirinto e voltar reabre a lista na mesma página e na mesma altura. Os links "← voltar" do app, como o "← Meus jogos", fazem o mesmo que o botão de voltar do navegador quando o destino é a página anterior, sem empilhar uma entrada nova no histórico (`src/lib/nav-history.ts` e `src/hooks/use-back-link.ts`). Já as navegações para frente sempre abrem a página no topo (`src/components/ScrollToTop.tsx`).
+
+Cada rota com dados tem o próprio `loading.tsx`, com um esqueleto que repete o layout da página. Títulos e textos fixos aparecem prontos; só o que vem da API vira esqueleto.
+
+Se o token guardado no cookie deixar de valer, por exemplo porque a conta foi apagada, o front limpa a sessão e a navbar volta ao estado de deslogado.
+
 ## Editor de labirintos
 
-Fica em `src/components/MazeBuilder`. Cada nível é uma grade de 12 por 14 casas. O clique esquerdo avança o tipo da casa (vazio, início, caminho, fim) e o direito volta. O botão "Ajuda" explica os controles.
+Fica em `src/components/MazeBuilder`. Cada nível é uma grade de 12 por 14 casas. O clique esquerdo avança o tipo da casa (vazio, início, caminho, fim) e o direito volta; no celular, o toque faz o papel do clique esquerdo. O botão "Ajuda" explica os controles.
 
 Ao salvar, o editor confere cada nível antes de enviar. Precisa haver um início, um fim e caminho, o caminho precisa ligar os dois, e o trajeto mais curto precisa caber em 149 passos. Esse é o limite da animação do jogo. Os níveis com problema aparecem num modal, e clicar num deles leva até o nível. A API repete as mesmas checagens, e se ela recusar, a mensagem dela aparece num aviso.
 
 ## Jogo
 
-Fica em `src/components/MazeGame`. O jogador arrasta blocos de movimento ("mover para frente", "virar"), de lógica ("se caminho", "se caminho… senão") e de repetição ("repetir até chegar"), e clica em Executar.
+Fica em `src/components/MazeGame`. O jogador arrasta blocos de movimento ("mover para frente", "virar"), de lógica ("se caminho", "se caminho… senão") e de repetição ("repetir até chegar"), e clica em Executar. Durante a execução, o bloco que está rodando fica destacado na área de trabalho, e a velocidade pode ser 1× ou 2×. A escolha fica salva no navegador.
 
 O botão "Ajuda" abre um modal com o passo a passo e os blocos. O mesmo modal tem o botão "Ver solução", que monta na área de trabalho um programa que resolve o nível atual. Ele tenta primeiro um programa com repetição: seguir em frente ou seguir a parede da direita ou da esquerda. Se nenhum funcionar no nível, usa a sequência mais curta de "mover" e "virar". Quem usa a solução em algum nível termina o labirinto sem que a partida conte nas execuções.
 

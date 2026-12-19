@@ -31,7 +31,7 @@ npm run dev
 
 Com a configuração padrão, o front abre em `http://localhost:3000`, a API responde em `http://localhost:3333` e a documentação das rotas fica em `http://localhost:3333/docs`.
 
-Para ter labirintos de exemplo no banco, rode `npm run seed` em `blockly-back`.
+Para ter dados de exemplo, rode `npm run seed` em `blockly-back`. Ele cria 25 labirintos de 5 autores, com imagens e um histórico de partidas para as estatísticas do painel. Para entrar como um deles, use `lucas@email.com` com a senha `blockly123` (ou a que estiver em `SEED_USER_PASSWORD`). Cuidado: o seed apaga todos os usuários e labirintos do banco antes de recriar, e as imagens deles no storage.
 
 ## Variáveis de ambiente
 
@@ -49,6 +49,9 @@ STORAGE_DRIVER=local
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
+
+# Opcional: senha dos usuários criados pelo seed (padrão: blockly123)
+SEED_USER_PASSWORD=
 ```
 
 Front-end (`blockly-front/.env.local`):
@@ -59,7 +62,7 @@ NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
 
 ## No dia a dia
 
-Mudou o schema do banco? Gere a migração com `npx drizzle-kit generate` em `blockly-back` e aplique com `npm run migrate`.
+Mudou o schema do banco? Gere a migração com `npx drizzle-kit generate` em `blockly-back` e aplique com `npm run migrate`. Em produção, na Vercel, as migrações rodam sozinhas no deploy do back-end (`vercel-build`).
 
 Mudou rotas, parâmetros ou respostas da API? Com a API rodando, regenere o cliente do front com `npx orval` em `blockly-front`. Mudanças só em mensagens de erro ou em regras de validação não exigem isso.
 
@@ -80,4 +83,4 @@ blockly-app/
   scripts/               # Captura de screenshots para portfólio (Playwright)
 ```
 
-O script de `scripts/` precisa do back-end, com o seed aplicado, e do front rodando. As instruções de uso estão no topo de `scripts/take-screenshots.js`.
+O script de `scripts/` tira as capturas do portfólio: as telas no desktop e composições de três telas do celular. Ele precisa do back-end, com o seed aplicado, e do front rodando, e entra como `lucas@email.com`. As instruções de uso estão no topo de `scripts/take-screenshots.js`.
