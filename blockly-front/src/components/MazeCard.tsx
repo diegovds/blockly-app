@@ -107,9 +107,10 @@ export default function MazeCard({
         href={`/mazes/${maze.id}`}
         className={`relative block shrink-0 overflow-hidden bg-ink ${
           compactOnMobile
-            ? // Celular: miniatura afastada da borda, com cantos próprios, para o
-              // arredondado do card não recortar os cantos da imagem
-              'm-1.5 w-28 self-start rounded sm:m-0 sm:w-auto sm:self-stretch sm:rounded-none'
+            ? // Celular: miniatura a 16px da borda (o respiro dos outros cards
+              // da tela), com cantos próprios para o arredondado do card não
+              // recortar os cantos da imagem
+              'my-4 ml-4 w-28 self-start rounded sm:m-0 sm:w-auto sm:self-stretch sm:rounded-none'
             : ''
         }`}
         // 7:6, a proporção do nível: a imagem entra inteira, sem recorte
@@ -169,13 +170,17 @@ export default function MazeCard({
       <Link
         href={`/mazes/${maze.id}`}
         className={`flex min-w-0 flex-1 flex-col gap-2 p-3.5 transition-colors hover:bg-surface-2/60 ${
-          compactOnMobile ? 'justify-center sm:justify-start' : ''
-        } ${compactOnMobile && onDelete ? 'pr-12 sm:pr-3.5' : ''}`}
+          compactOnMobile
+            ? 'justify-center py-4 pl-3 pr-4 sm:justify-start sm:p-3.5'
+            : ''
+        }`}
       >
         <h3
           className={`font-display text-[15px] font-semibold leading-snug text-ink ${
             compactOnMobile
-              ? 'line-clamp-1 sm:line-clamp-2 sm:min-h-10'
+              ? // Só o título abre espaço para a lixeira; as linhas de
+                // baixo vão até o respiro da borda
+                `line-clamp-1 sm:line-clamp-2 sm:min-h-10 ${onDelete ? 'pr-8 sm:pr-0' : ''}`
               : 'line-clamp-2 min-h-10'
           }`}
         >
@@ -209,7 +214,12 @@ export default function MazeCard({
               compactOnMobile && !hideAuthor ? 'hidden sm:inline' : ''
             }`}
           >
-            {hideAuthor && 'criado em '}
+            {/* Na lista compacta, o prefixo sai no celular para caber o código */}
+            {hideAuthor && (
+              <span className={compactOnMobile ? 'hidden sm:inline' : ''}>
+                criado em{' '}
+              </span>
+            )}
             {dayjs(maze.createdAt).format('DD/MM/YY')}
           </span>
           {compactOnMobile && (
