@@ -1,6 +1,7 @@
 import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import Navbar from '@/components/Navbar'
 import { NavHistoryTracker } from '@/components/NavHistoryTracker'
+import { ScrollToTop } from '@/components/ScrollToTop'
 import { getSessionState } from '@/lib/auth'
 import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata, Viewport } from 'next'
@@ -76,6 +77,7 @@ export default async function RootLayout({
           <Suspense fallback={null}>
             <NavHistoryTracker />
           </Suspense>
+          <ScrollToTop />
           <Navbar user={session ? { name: session.user.name } : null} />
           <main className="min-h-[calc(100vh-72px)]">{children}</main>
           <Toaster
