@@ -75,8 +75,10 @@ export function TopMazes({ mazes }: Props) {
                       style={{ background: 'hsl(var(--ink) / 0.06)' }}
                     >
                       <span
-                        className={`block h-full rounded-full ${index === 0 ? 'bg-blockly-loops' : ''}`}
+                        className={`bar-grow block h-full rounded-full ${index === 0 ? 'bg-blockly-loops' : ''}`}
                         style={{
+                          // Crescem do zero, uma depois da outra (globals.css)
+                          animationDelay: `${150 + index * 100}ms`,
                           width: `${(maze.completions / max) * 100}%`,
                           background:
                             index === 0 ? undefined : 'hsl(var(--ink) / 0.3)',

@@ -12,6 +12,9 @@ type Props = { daily?: GetUsersStats200DailyItem[] }
 const W = 600
 const H = 160
 
+const SLIDE =
+  'transition-[left,top] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
+
 /**
  * Topo do eixo: o próximo número redondo acima do máximo, no mínimo 4 e
  * sempre com metade inteira (a linha do meio não mostra 7,5)
@@ -157,19 +160,24 @@ function Plot({
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            <path
-              d={`${line} L${W} ${H} L0 ${H} Z`}
-              fill="hsl(var(--cat-loops) / 0.08)"
-            />
-            <path
-              d={line}
-              fill="none"
-              stroke="hsl(var(--cat-loops))"
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
+            {/* Linha e área entram uma vez, da esquerda para a direita
+                (globals.css); o hover só re-renderiza, não reinicia */}
+            <g className="chart-reveal">
+              <path
+                className="chart-area"
+                d={`${line} L${W} ${H} L0 ${H} Z`}
+                fill="hsl(var(--cat-loops) / 0.08)"
+              />
+              <path
+                d={line}
+                fill="none"
+                stroke="hsl(var(--cat-loops))"
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
           </svg>
 
           {isEmpty && (
@@ -178,16 +186,19 @@ function Plot({
             </p>
           )}
 
+          {/* Marcador desliza entre os dias. Anima left/top, e não
+              transform, porque a posição é em % do gráfico; são três
+              elementos pequenos e absolutos, sem custo de layout */}
           {active && hover !== null && (
             <>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 w-px bg-ink/20"
+                className={`pointer-events-none absolute inset-y-0 w-px bg-ink/20 ${SLIDE}`}
                 style={{ left: left(hover) }}
               />
               <div
                 aria-hidden
-                className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blockly-loops ring-2 ring-surface"
+                className={`pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blockly-loops ring-2 ring-surface ${SLIDE}`}
                 style={{
                   left: left(hover),
                   top: `${(y(active.completions) / H) * 100}%`,
@@ -195,7 +206,7 @@ function Plot({
               />
               <div
                 role="status"
-                className={`pointer-events-none absolute -top-2 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs shadow-sm ${
+                className={`pointer-events-none absolute -top-2 whitespace-nowrap ${SLIDE} rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs shadow-sm ${
                   hover > last * 0.7
                     ? '-translate-x-[calc(100%+8px)]'
                     : 'translate-x-2'

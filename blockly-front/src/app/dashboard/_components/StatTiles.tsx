@@ -1,5 +1,6 @@
 import type { GetUsersStats200 } from '@/http/api'
-import { formatInteger, formatPercent } from '@/lib/format'
+import { formatInteger } from '@/lib/format'
+import { CountUp } from './CountUp'
 
 type Props = { stats?: GetUsersStats200 }
 
@@ -14,7 +15,7 @@ export function StatTiles({ stats }: Props) {
   const tiles = [
     {
       label: 'Jogadas concluídas',
-      value: totals && formatInteger(totals.completions),
+      value: totals && <CountUp value={totals.completions} format="integer" />,
       context:
         last30 === undefined
           ? undefined
@@ -22,16 +23,18 @@ export function StatTiles({ stats }: Props) {
     },
     {
       label: 'Tentativas',
-      value: totals && formatInteger(totals.attempts),
+      value: totals && <CountUp value={totals.attempts} format="integer" />,
       context: totals && 'Vezes que abriram seus jogos',
     },
     {
       label: 'Taxa de conclusão',
       value:
         totals &&
-        (totals.completionRate === null
-          ? '—'
-          : formatPercent(totals.completionRate)),
+        (totals.completionRate === null ? (
+          '—'
+        ) : (
+          <CountUp value={totals.completionRate} format="percent" />
+        )),
       context: totals && 'Das tentativas chegam ao fim',
     },
   ]
