@@ -7,12 +7,13 @@ type Props = { mazes?: GetUsersStats200TopMazesItem[] }
 
 const SKELETON_ROWS = 5
 
-// Como no grid do celular: a imagem (7:6, 84 × 72; 70 × 60 no celular, para
-// sobrar espaço ao texto) fica recuada 4px dentro
-// de uma moldura com borda, sem encostar no canto arredondado. Raios
-// aninhados: moldura 8px = imagem 4px + 4px de respiro
-const FRAME = 'shrink-0 rounded-md border border-border bg-surface p-1'
-const THUMB = 'block aspect-[7/6] w-[70px] rounded sm:w-[84px]'
+// Miniatura solta, sem moldura (7:6, 84 × 72; 70 × 60 no celular, para
+// sobrar espaço ao texto). Canto de 6px: pequeno o bastante para não cortar
+// o caminho que encosta na borda da imagem
+const THUMB =
+  'relative block aspect-[7/6] w-[70px] shrink-0 overflow-hidden rounded-md bg-surface-2 sm:w-[84px]'
+const ROW = '-mx-2 flex items-center gap-3 rounded-lg p-2'
+const TRACK = 'mt-1.5 h-1.5 overflow-hidden rounded-full'
 
 /**
  * Os jogos mais jogados, cada um com a miniatura do primeiro nível, uma
@@ -21,8 +22,6 @@ const THUMB = 'block aspect-[7/6] w-[70px] rounded sm:w-[84px]'
  * As jogadas contam desde a publicação, não só os 30 dias do gráfico ao lado.
  * Cada linha é um link só, com fundo ao passar o mouse.
  */
-const ROW = '-mx-2 flex items-center gap-3 rounded-lg p-2'
-const TRACK = 'mt-1.5 h-1.5 overflow-hidden rounded-full'
 export function TopMazes({ mazes }: Props) {
   const max = Math.max(1, ...(mazes ?? []).map((maze) => maze.completions))
 
@@ -49,18 +48,14 @@ export function TopMazes({ mazes }: Props) {
                   href={`/mazes/${maze.id}`}
                   className={`${ROW} transition-colors hover:bg-surface-2/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion`}
                 >
-                  <span className={FRAME}>
-                    <span
-                      className={`${THUMB} relative overflow-hidden bg-surface-2`}
-                    >
-                      <Image
-                        src={maze.previewUrl}
-                        alt=""
-                        fill
-                        sizes="84px"
-                        className="object-cover"
-                      />
-                    </span>
+                  <span className={THUMB}>
+                    <Image
+                      src={maze.previewUrl}
+                      alt=""
+                      fill
+                      sizes="84px"
+                      className="object-cover"
+                    />
                   </span>
 
                   <span className="block min-w-0 flex-1">
@@ -99,9 +94,7 @@ export function TopMazes({ mazes }: Props) {
             ))
           : Array.from({ length: SKELETON_ROWS }, (_, i) => (
               <li key={i} className={`${ROW} animate-pulse`}>
-                <div className={FRAME}>
-                  <div className={`${THUMB} bg-surface-2`} />
-                </div>
+                <div className={THUMB} />
                 <div className="min-w-0 flex-1">
                   <div className="flex h-5 items-center justify-between gap-3">
                     <div className="h-3 w-32 rounded bg-surface-2" />
