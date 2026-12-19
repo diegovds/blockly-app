@@ -7,11 +7,11 @@ type Props = { mazes?: GetUsersStats200TopMazesItem[] }
 
 const SKELETON_ROWS = 5
 
-// Miniatura solta, sem moldura (7:6, 84 × 72; 70 × 60 no celular, para
-// sobrar espaço ao texto). Canto de 6px: pequeno o bastante para não cortar
-// o caminho que encosta na borda da imagem
+// Miniatura solta, sem moldura, em 7:6. No celular segue a lista compacta
+// dos cards (112 × 96, canto de 4px); a partir de sm fica em 84 × 72, canto
+// de 6px. Cantos pequenos para não cortar o caminho que encosta na borda
 const THUMB =
-  'relative block aspect-[7/6] w-[70px] shrink-0 overflow-hidden rounded-md bg-surface-2 sm:w-[84px]'
+  'relative block aspect-[7/6] w-28 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-[84px] sm:rounded-md'
 const ROW = '-mx-2 flex items-center gap-3 rounded-lg p-2'
 const TRACK = 'mt-1.5 h-1.5 overflow-hidden rounded-full'
 
@@ -53,14 +53,16 @@ export function TopMazes({ mazes }: Props) {
                       src={maze.previewUrl}
                       alt=""
                       fill
-                      sizes="84px"
+                      sizes="(max-width: 640px) 112px, 84px"
                       className="object-cover"
                     />
                   </span>
 
                   <span className="block min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate text-sm font-medium text-ink">
+                    {/* No celular, as jogadas descem para baixo do nome, que fica inteiro */}
+                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      {/* No celular, o título segue o dos cards; a partir de sm, texto de lista */}
+                      <span className="min-w-0 truncate font-display text-[15px] font-semibold text-ink sm:font-sans sm:text-sm sm:font-medium">
                         {maze.name}
                       </span>
                       <span className="shrink-0 text-sm font-medium tabular-nums text-ink">
@@ -98,9 +100,13 @@ export function TopMazes({ mazes }: Props) {
               <li key={i} className={`${ROW} animate-pulse`}>
                 <div className={THUMB} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex h-5 items-center justify-between gap-3">
-                    <div className="h-3 w-32 rounded bg-surface-2" />
-                    <div className="h-3 w-16 rounded bg-surface-2" />
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-3">
+                    <div className="flex h-5 items-center">
+                      <div className="h-3 w-32 rounded bg-surface-2" />
+                    </div>
+                    <div className="flex h-5 items-center">
+                      <div className="h-3 w-16 rounded bg-surface-2" />
+                    </div>
                   </div>
                   <div
                     className={TRACK}
