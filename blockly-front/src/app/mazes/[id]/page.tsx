@@ -1,4 +1,5 @@
 import { getMazesId } from '@/http/api'
+import { mazeMetadata } from '@/lib/maze-metadata'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import MazeDetailClient from './_components/MazeDetailClient'
@@ -9,10 +10,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const maze = await getMazesId(id, { cache: 'no-store' }).catch(() => null)
   if (!maze) return { title: 'Jogo não encontrado' }
-  return {
+  // Link compartilhado ('Copiar link' leva a esta página): nome e prévia
+  return mazeMetadata(maze, {
     title: `My BLOCKLY Maze | ${maze.name}`,
-    description: `Jogo criado por ${maze.user?.name}. Resolva o labirinto com blocos.`,
-  }
+    path: `/mazes/${id}`,
+  })
 }
 
 export default async function MazePage({ params }: Props) {
