@@ -1,6 +1,8 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
   Award,
   CircleCheck,
   CircleHelp,
@@ -30,6 +32,8 @@ import { cn } from '@/lib/utils'
 const icons = {
   arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
+  arrowUp: ArrowUp,
+  arrowUpRight: ArrowUpRight,
   award: Award,
   circleCheck: CircleCheck,
   circleX: CircleX,

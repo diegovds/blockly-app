@@ -102,12 +102,18 @@ export function LogoMark({ className, size = 32 }: LogoMarkProps) {
 
 type BrandProps = {
   dark?: boolean
+  /** sm: versão menor, para o rodapé (ícone 24px, nome 16px) */
+  small?: boolean
   className?: string
 }
 
-export function BrandLogo({ dark = false, className }: BrandProps) {
+export function BrandLogo({
+  dark = false,
+  small = false,
+  className,
+}: BrandProps) {
   const quiet = cn(
-    'text-[15px] font-normal',
+    small ? 'text-[13px] font-normal' : 'text-[15px] font-normal',
     dark ? 'text-white/60' : 'text-ink-3',
   )
 
@@ -115,16 +121,23 @@ export function BrandLogo({ dark = false, className }: BrandProps) {
     <Link
       href="/"
       className={cn(
-        'flex items-center gap-2.5 font-display font-semibold tracking-tight',
+        'flex items-center font-display font-semibold tracking-tight',
+        small ? 'gap-2' : 'gap-2.5',
         dark ? 'text-white' : 'text-ink',
         className,
       )}
     >
-      <LogoMark size={36} />
+      <LogoMark size={small ? 24 : 36} />
       <span className="inline-flex items-baseline gap-1">
         <span className={quiet}>My</span>
         {/* Cor do link: branco no escuro. A cor da marca fica só no ícone */}
-        <span className="text-[18px] font-semibold">BLOCKLY</span>
+        <span
+          className={
+            small ? 'text-[16px] font-semibold' : 'text-[18px] font-semibold'
+          }
+        >
+          BLOCKLY
+        </span>
         <span className={quiet}>Maze</span>
       </span>
     </Link>
