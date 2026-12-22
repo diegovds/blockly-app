@@ -234,23 +234,26 @@ function Plot({
         <span>hoje</span>
       </div>
 
-      <table className="sr-only">
-        <caption>Jogadas concluídas por dia nos últimos 30 dias</caption>
-        <thead>
-          <tr>
-            <th scope="col">Dia</th>
-            <th scope="col">Jogadas</th>
-          </tr>
-        </thead>
-        <tbody>
-          {daily.map((day) => (
-            <tr key={day.date}>
-              <td>{formatDay(day.date)}</td>
-              <td>{day.completions}</td>
+      {/* sr-only no div: tabela ignora width de 1px e vazaria para fora da tela */}
+      <div className="sr-only">
+        <table>
+          <caption>Jogadas concluídas por dia nos últimos 30 dias</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dia</th>
+              <th scope="col">Jogadas</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {daily.map((day) => (
+              <tr key={day.date}>
+                <td>{formatDay(day.date)}</td>
+                <td>{day.completions}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

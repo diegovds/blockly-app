@@ -55,12 +55,16 @@ export function TopMazes({ mazes }: Props) {
                       fill
                       sizes="(max-width: 640px) 112px, 84px"
                       className="object-cover"
+                      // Cinco miniaturas no topo do painel: carregam já (a 1ª costuma
+                      // ser o LCP da página)
+                      loading="eager"
                     />
                   </span>
 
                   <span className="block min-w-0 flex-1">
-                    {/* No celular, as jogadas descem para baixo do nome, que fica inteiro */}
-                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                    {/* No celular e entre lg e xl (coluna estreita ao lado do gráfico),
+                        as jogadas descem para baixo do nome, que fica inteiro */}
+                    <span className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 lg:flex-col lg:items-stretch lg:gap-0 xl:flex-row xl:items-baseline xl:gap-3">
                       {/* No celular, o título segue o dos cards; a partir de sm, texto de lista */}
                       <span className="min-w-0 truncate font-display text-[15px] font-semibold text-ink sm:font-sans sm:text-sm sm:font-medium">
                         {maze.name}
@@ -87,7 +91,7 @@ export function TopMazes({ mazes }: Props) {
                         }}
                       />
                     </span>
-                    <span className="mt-1 block truncate text-xs tabular-nums text-ink-3">
+                    <span className="mt-1 block truncate text-xs tabular-nums text-ink-3 lg:whitespace-normal xl:truncate">
                       {maze.completionRate === null
                         ? 'Sem tentativas registradas'
                         : `${formatPercent(maze.completionRate)} de ${formatInteger(maze.attempts)} ${maze.attempts === 1 ? 'tentativa conclui' : 'tentativas concluem'}`}
@@ -100,7 +104,7 @@ export function TopMazes({ mazes }: Props) {
               <li key={i} className={`${ROW} animate-pulse`}>
                 <div className={THUMB} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-3">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-3 lg:flex-col lg:gap-0 xl:flex-row xl:gap-3">
                     <div className="flex h-5 items-center">
                       <div className="h-3 w-32 rounded bg-surface-2" />
                     </div>

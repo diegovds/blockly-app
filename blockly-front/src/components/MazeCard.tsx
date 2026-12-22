@@ -26,6 +26,9 @@ type Maze = (
   user?: GetMazesId200['user']
 }
 
+/** Cards do começo da grade com imagem carregada sem lazy */
+const EAGER_CARDS = 6
+
 type Props = {
   maze: Maze
   onDelete?: () => void
@@ -148,8 +151,10 @@ export default function MazeCard({
               setImgLoaded(true)
               setImgError(true)
             }}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            priority={index === 0}
+            // A 1ª linha da grade (até 5 colunas em 1600px) aparece sem rolar:
+            // carrega já, e a 1ª imagem com prioridade (candidata a LCP)
+            loading={index < EAGER_CARDS ? 'eager' : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
             unoptimized
           />
         )}
