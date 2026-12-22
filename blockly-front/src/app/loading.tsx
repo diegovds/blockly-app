@@ -104,11 +104,15 @@ export default function Loading() {
         }
       `}</style>
 
-      <div className="loading-blocks" aria-hidden>
+      {/* 10px à direita: os braços dos blocos em C pesam à esquerda, e a
+          pilha centralizada pela caixa parecia deslocada */}
+      <div className="loading-blocks translate-x-2.5" aria-hidden>
         <SolutionBlocks />
       </div>
 
-      <p className="mt-8 font-mono text-xs text-ink-3">Carregando…</p>
+      <p className="mt-6 font-display text-base font-medium text-ink-2">
+        Carregando…
+      </p>
     </div>
   )
 }
