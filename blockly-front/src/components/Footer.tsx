@@ -28,7 +28,7 @@ export function Footer() {
   if (FULLSCREEN.some((re) => re.test(pathname))) return null
 
   return (
-    <footer className="bg-ink px-4 text-sm text-white/60 sm:px-6 lg:px-9">
+    <footer className="bg-ink px-4 text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] sm:px-6 lg:px-9">
       <div className="flex flex-col items-center gap-5 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
         <div className="flex flex-col items-center gap-1 sm:items-start">
           <BrandLogo dark small />
