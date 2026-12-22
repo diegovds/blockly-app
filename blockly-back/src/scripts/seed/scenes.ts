@@ -2,13 +2,22 @@
 // labirinto (700 x 600, 14 x 12 casas de 50 px). Os sorteios usam uma
 // semente fixa por cena, então cada execução gera a mesma imagem.
 //
-// O caminho amarelo do jogo é desenhado por cima, no meio da imagem: as
-// cenas evitam áreas grandes de amarelo vivo e escurecem as bordas.
+// Estilo de pôster de viagem antigo: céu em faixas, poucas cores chapadas
+// por cena, um lado de sombra nas formas, laranja como cor de destaque e
+// textura de impressão por cima. O caminho amarelo do jogo é desenhado no
+// meio da imagem, então as cenas evitam áreas grandes de amarelo vivo.
 
 const W = 700
 const H = 600
 
-type Stop = [offset: number, color: string, opacity?: number]
+// Cores comuns a todas as cenas
+const CREAM = '#f4ead2'
+const ORANGE = '#e7774f'
+const ORANGE_SHADE = '#b85a3d'
+
+type Point = [x: number, y: number]
+type Wave = [amp: number, length: number, phase: number]
+type Point3 = [number, number, number]
 
 function random(seed: number) {
   let s = seed
@@ -21,6 +30,8 @@ function random(seed: number) {
 }
 
 const f = (n: number) => Math.round(n * 10) / 10
+const pts = (points: Point[]) =>
+  points.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')
 
 class Scene {
   private defs: string[] = []
@@ -40,80 +51,52 @@ class Scene {
     return `${prefix}${this.count++}`
   }
 
-  private stops(stops: Stop[]) {
-    return stops
-      .map(
-        ([offset, color, opacity = 1]) =>
-          `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`,
-      )
-      .join('')
-  }
-
-  /** Gradiente linear, por padrão de cima para baixo */
-  linear(stops: Stop[], x1 = 0, y1 = 0, x2 = 0, y2 = 1) {
-    const id = this.id('l')
-    this.defs.push(
-      `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${this.stops(stops)}</linearGradient>`,
-    )
-    return `url(#${id})`
-  }
-
-  /** Gradiente radial em coordenadas da imagem */
-  radial(stops: Stop[], cx: number, cy: number, r: number) {
-    const id = this.id('r')
-    this.defs.push(
-      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${this.stops(stops)}</radialGradient>`,
-    )
-    return `url(#${id})`
-  }
-
-  blur(sd: number) {
-    const id = this.id('b')
-    this.defs.push(
-      `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}"/></filter>`,
-    )
-    return `url(#${id})`
-  }
-
   add(markup: string) {
     this.body.push(markup)
     return this
   }
 
-  rect(fill: string, y = 0, h = H, extra = '') {
+  rect(fill: string, y = 0, h = H) {
     return this.add(
-      `<rect x="0" y="${f(y)}" width="${W}" height="${f(h)}" fill="${fill}" ${extra}/>`,
+      `<rect x="0" y="${f(y)}" width="${W}" height="${f(h)}" fill="${fill}"/>`,
     )
   }
 
-  sky(stops: Stop[]) {
-    return this.rect(this.linear(stops))
+  poly(points: Point[], fill: string) {
+    return this.add(`<polygon points="${pts(points)}" fill="${fill}"/>`)
   }
 
-  /** Brilho redondo (sol, lua, lâmpada) que some nas bordas */
-  glow(cx: number, cy: number, r: number, color: string, strength = 0.6) {
-    return this.add(
-      `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${this.radial(
-        [
-          [0, color, strength],
-          [1, color, 0],
-        ],
-        cx,
-        cy,
-        r,
-      )}"/>`,
+  /** Faixas horizontais chapadas entre top e bottom; a última segue até o fim */
+  bands(colors: string[], top = 0, bottom = H) {
+    const h = (bottom - top) / colors.length
+    colors.forEach((c, i) =>
+      this.rect(
+        c,
+        top + i * h,
+        i === colors.length - 1 ? H - top - i * h : h + 1,
+      ),
     )
+    return this
   }
 
-  /** Silhueta de montanha por deslocamento do ponto médio */
+  /** Sol ou lua: disco com um halo de outra cor ao redor */
+  sun(cx: number, cy: number, r: number, core: string, halo?: string) {
+    if (halo)
+      this.add(
+        `<circle cx="${cx}" cy="${cy}" r="${f(r * 1.4)}" fill="${halo}"/>`,
+      )
+    return this.add(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${core}"/>`)
+  }
+
+  /** Silhueta de serra por deslocamento do ponto médio, com poucos vértices */
   ridge(
     base: number,
     amp: number,
     fill: string,
-    { rough = 0.55, steps = 7, extra = '' } = {},
+    { rough = 0.5, steps = 5 } = {},
   ) {
     const n = 2 ** steps
-    const ys = new Array(n + 1).fill(base)
+    const ys = new Array<number>(n + 1).fill(base)
     ys[0] = base + this.between(-amp, amp) * 0.5
     ys[n] = base + this.between(-amp, amp) * 0.5
     let size = n
@@ -127,115 +110,150 @@ class Scene {
       scale *= rough
     }
     const step = (W + 40) / n
-    const points = ys.map((y, i) => `${f(-20 + i * step)},${f(y)}`).join(' ')
-    return this.add(
-      `<polygon points="-20,${H + 20} ${points} ${W + 20},${H + 20}" fill="${fill}" ${extra}/>`,
-    )
+    const line = ys.map((y, i): Point => [-20 + i * step, y])
+    return this.poly([[-20, H + 20], ...line, [W + 20, H + 20]], fill)
   }
 
   /** Colinas suaves: soma de senos */
-  hills(
-    base: number,
-    waves: Array<[amp: number, length: number, phase: number]>,
-    fill: string,
-    extra = '',
-  ) {
-    const points: string[] = []
+  hills(base: number, waves: Wave[], fill: string) {
+    const line: Point[] = []
     for (let x = -20; x <= W + 20; x += 10) {
-      const y = waves.reduce(
-        (sum, [amp, length, phase]) =>
-          sum + amp * Math.sin((x / length) * Math.PI * 2 + phase),
-        base,
-      )
-      points.push(`${x},${f(y)}`)
+      line.push([
+        x,
+        waves.reduce(
+          (y, [a, l, p]) => y + a * Math.sin((x / l) * Math.PI * 2 + p),
+          base,
+        ),
+      ])
     }
+    return this.poly([[-20, H + 20], ...line, [W + 20, H + 20]], fill)
+  }
+
+  /** Montanha triangular com o lado direito na sombra e neve opcional no topo */
+  mountain(
+    x: number,
+    base: number,
+    w: number,
+    h: number,
+    light: string,
+    shade: string,
+    snow?: string,
+  ) {
+    const peak: Point = [x, base - h]
+    this.poly([[x - w / 2, base], peak, [x + w / 2, base]], light)
+    this.poly([peak, [x + w / 2, base], [x + w * 0.08, base]], shade)
+    if (snow) {
+      const k = 0.28
+      const l: Point = [x - (w / 2) * k, base - h * (1 - k)]
+      const rr: Point = [x + (w / 2) * k, base - h * (1 - k)]
+      this.poly(
+        [
+          peak,
+          rr,
+          [x + w * 0.06, rr[1] - h * 0.04],
+          [x - w * 0.04, l[1] + h * 0.05],
+          l,
+        ],
+        snow,
+      )
+    }
+    return this
+  }
+
+  /** Árvore em forma de gota, com metade direita mais escura */
+  drop(x: number, y: number, r: number, fill: string, shade: string) {
+    const top = y - r * 2.4
     return this.add(
-      `<polygon points="-20,${H + 20} ${points.join(' ')} ${W + 20},${H + 20}" fill="${fill}" ${extra}/>`,
+      `<path d="M ${f(x)} ${f(top)} C ${f(x + r)} ${f(y - r * 1.2)}, ${f(x + r)} ${f(y)}, ${f(x)} ${f(y)} C ${f(x - r)} ${f(y)}, ${f(x - r)} ${f(y - r * 1.2)}, ${f(x)} ${f(top)} Z" fill="${fill}"/>` +
+        `<path d="M ${f(x)} ${f(top)} C ${f(x + r)} ${f(y - r * 1.2)}, ${f(x + r)} ${f(y)}, ${f(x)} ${f(y)} Z" fill="${shade}"/>`,
     )
   }
 
-  stars(count: number, maxY: number, color = '#ffffff', maxSize = 1.6) {
+  /** Pinheiro em triângulos empilhados, com metade direita mais escura */
+  pine(x: number, base: number, h: number, fill: string, shade = fill) {
+    const w = h * 0.42
+    for (let i = 0; i < 3; i++) {
+      const top = base - h + i * h * 0.28
+      const bottom = top + h * 0.46
+      const half = (w / 2) * (0.6 + i * 0.25)
+      this.poly(
+        [
+          [x, top],
+          [x + half, bottom],
+          [x - half, bottom],
+        ],
+        fill,
+      )
+      this.poly(
+        [
+          [x, top],
+          [x + half, bottom],
+          [x, bottom],
+        ],
+        shade,
+      )
+    }
+    return this
+  }
+
+  stars(count: number, maxY: number, color = CREAM, maxSize = 1.8) {
     const dots: string[] = []
     for (let i = 0; i < count; i++) {
-      const size = this.between(0.4, maxSize)
       dots.push(
-        `<circle cx="${f(this.between(0, W))}" cy="${f(this.between(0, maxY))}" r="${f(size)}" opacity="${f(this.between(0.35, 1))}"/>`,
+        `<circle cx="${f(this.between(0, W))}" cy="${f(this.between(0, maxY))}" r="${f(this.between(0.6, maxSize))}"/>`,
       )
     }
     return this.add(`<g fill="${color}">${dots.join('')}</g>`)
   }
 
-  cloud(cx: number, cy: number, scale: number, fill: string, opacity = 0.8) {
-    const puffs: string[] = []
-    for (let i = 0; i < 6; i++) {
-      const dx = this.between(-60, 60) * scale
-      const dy = this.between(-12, 8) * scale
-      const rx = this.between(26, 48) * scale
-      puffs.push(
-        `<ellipse cx="${f(cx + dx)}" cy="${f(cy + dy)}" rx="${f(rx)}" ry="${f(rx * 0.55)}"/>`,
-      )
-    }
+  /** Nuvem chapada: base reta e três bolhas por cima */
+  cloud(cx: number, cy: number, w: number, fill: string) {
+    const h = w * 0.22
     return this.add(
-      `<g fill="${fill}" opacity="${opacity}" filter="${this.blur(3 * scale)}">${puffs.join('')}</g>`,
+      `<g fill="${fill}"><rect x="${f(cx - w / 2)}" y="${f(cy - h)}" width="${f(w)}" height="${f(h)}" rx="${f(h / 2)}"/>` +
+        `<circle cx="${f(cx - w * 0.14)}" cy="${f(cy - h)}" r="${f(w * 0.17)}"/>` +
+        `<circle cx="${f(cx + w * 0.12)}" cy="${f(cy - h * 1.1)}" r="${f(w * 0.22)}"/></g>`,
     )
   }
 
-  pine(x: number, base: number, height: number, fill: string) {
-    const w = height * 0.42
-    const tiers = 4
-    const parts: string[] = [
-      `<rect x="${f(x - w * 0.06)}" y="${f(base - height * 0.12)}" width="${f(w * 0.12)}" height="${f(height * 0.12)}"/>`,
-    ]
-    for (let i = 0; i < tiers; i++) {
-      const top = base - height + (i * height * 0.8) / tiers
-      const bottom = top + height * 0.42
-      const half = (w / 2) * (0.55 + (i / tiers) * 0.6)
-      parts.push(
-        `<polygon points="${f(x)},${f(top)} ${f(x + half)},${f(bottom)} ${f(x - half)},${f(bottom)}"/>`,
-      )
-    }
-    return this.add(`<g fill="${fill}">${parts.join('')}</g>`)
-  }
-
-  roundTree(x: number, base: number, r: number, crown: string, trunk: string) {
-    return this.add(
-      `<rect x="${f(x - r * 0.12)}" y="${f(base - r * 1.2)}" width="${f(r * 0.24)}" height="${f(r * 1.2)}" fill="${trunk}"/>` +
-        `<circle cx="${f(x)}" cy="${f(base - r * 1.5)}" r="${f(r)}" fill="${crown}"/>` +
-        `<circle cx="${f(x - r * 0.55)}" cy="${f(base - r * 1.15)}" r="${f(r * 0.7)}" fill="${crown}"/>` +
-        `<circle cx="${f(x + r * 0.55)}" cy="${f(base - r * 1.2)}" r="${f(r * 0.72)}" fill="${crown}"/>`,
-    )
-  }
-
-  /** Linhas de brilho na água */
-  shimmer(top: number, bottom: number, color: string, count = 40) {
+  /** Traços horizontais de brilho na água */
+  dashes(
+    top: number,
+    bottom: number,
+    color: string,
+    count = 30,
+    x0 = 0,
+    x1 = W,
+  ) {
     const lines: string[] = []
     for (let i = 0; i < count; i++) {
       const y = this.between(top, bottom)
-      const w = this.between(10, 50) * (0.4 + (y - top) / (bottom - top))
-      const x = this.between(0, W)
+      const w = this.between(14, 46) * (0.5 + (y - top) / (bottom - top))
       lines.push(
-        `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="1.5" rx="0.75" opacity="${f(this.between(0.15, 0.5))}"/>`,
+        `<rect x="${f(this.between(x0, x1 - w))}" y="${f(y)}" width="${f(w)}" height="3" rx="1.5"/>`,
       )
     }
     return this.add(`<g fill="${color}">${lines.join('')}</g>`)
   }
 
-  /** Escurece as bordas, para o centro (onde fica o caminho) respirar */
-  vignette(strength = 0.45) {
-    return this.rect(
-      this.radial(
-        [
-          [0.55, '#000', 0],
-          [1, '#000', strength],
-        ],
-        W / 2,
-        H / 2,
-        Math.hypot(W, H) / 2,
-      ),
+  /** Textura de impressão: retícula fina de pontos e papel irregular */
+  private print() {
+    const dot = this.id('p')
+    const noise = this.id('n')
+    this.defs.push(
+      `<pattern id="${dot}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="0.9" fill="#000"/></pattern>`,
+      `<filter id="${noise}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 -1.2 0.75"/></filter>`,
+    )
+    this.add(
+      `<rect width="${W}" height="${H}" fill="url(#${dot})" opacity="0.07"/>`,
+    )
+    this.add(
+      `<rect width="${W}" height="${H}" filter="url(#${noise})" opacity="0.18"/>`,
     )
   }
 
   toString() {
+    this.print()
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${this.defs.join('')}</defs>${this.body.join('')}</svg>`
   }
 }
@@ -244,1040 +262,1098 @@ class Scene {
 
 function meadow() {
   const s = new Scene(11)
-  s.sky([
-    [0, '#7fb8dd'],
-    [0.55, '#cfe6ea'],
-  ])
-  s.glow(560, 110, 160, '#fff6d8', 0.7)
-  s.cloud(170, 90, 1, '#ffffff', 0.85).cloud(430, 140, 0.7, '#ffffff', 0.7)
-  s.ridge(320, 34, '#9bbf9a', { rough: 0.5 })
+  s.bands(['#e9dcc0', '#dfcfae', '#d3c09c', '#c7b28c'], 0, 330)
+  s.sun(180, 190, 38, ORANGE, CREAM)
   s.hills(
-    380,
+    300,
     [
-      [16, 420, 0.4],
-      [8, 180, 1.2],
+      [10, 500, 1],
+      [6, 170, 2],
     ],
-    '#73a865',
+    '#9fae8a',
   )
   s.hills(
-    450,
+    360,
     [
-      [20, 520, 2],
-      [6, 160, 0.3],
+      [18, 600, 2.4],
+      [6, 200, 0.5],
     ],
-    '#5a944f',
+    '#6f8d63',
   )
-  // Trilha de terra que some no horizonte
+  s.hills(
+    430,
+    [
+      [22, 560, 4],
+      [8, 210, 1.5],
+    ],
+    '#4f6d4a',
+  )
+  s.hills(
+    530,
+    [
+      [14, 420, 1],
+      [5, 130, 2],
+    ],
+    '#2f4a35',
+  )
+  // Trilha de terra que estreita até a colina do meio
   s.add(
-    `<path d="M 250 600 C 330 520, 420 470, 380 420 S 330 380, 360 352 L 372 352 C 352 382, 410 410, 420 430 S 410 520, 470 600 Z" fill="#c8a678" opacity="0.9"/>`,
+    `<path d="M 476 404 L 492 404 C 520 470, 610 520, 640 600 L 540 600 C 530 530, 480 460, 476 404 Z" fill="#e2cfa6"/>`,
   )
-  s.hills(
-    540,
-    [
-      [14, 380, 1],
-      [5, 120, 2],
-    ],
-    '#447f3e',
-  )
-  const flowers: string[] = []
-  for (let i = 0; i < 90; i++) {
-    const color = ['#f4f1ea', '#e9a6b8', '#c9b5e8'][i % 3]
-    flowers.push(
-      `<circle cx="${f(s.between(0, W))}" cy="${f(s.between(470, 600))}" r="${f(s.between(1.5, 3))}" fill="${color}"/>`,
-    )
+  for (const [x, y, r] of [
+    [90, 476, 26],
+    [140, 490, 18],
+    [640, 456, 22],
+  ] as Point3[]) {
+    s.drop(x, y, r, '#2f4a35', '#253c2b')
   }
-  s.add(flowers.join(''))
-  return s.vignette(0.35).toString()
+  return s.toString()
 }
 
 function river() {
   const s = new Scene(23)
-  s.sky([
-    [0, '#5f8fb5'],
-    [0.5, '#c4d8de'],
-  ])
-  s.cloud(520, 80, 0.9, '#f1f5f6', 0.7)
-  s.ridge(250, 60, '#7d97a6', { rough: 0.6 })
-  s.ridge(300, 46, '#5f7f74')
+  s.bands(['#c9d6d2', '#d6ddd0', '#e2e2cc', '#ece4c8'], 0, 300)
+  s.sun(520, 230, 34, ORANGE, '#f1e6c6')
+  s.ridge(250, 50, '#8fa6a4')
+  s.ridge(300, 36, '#6d8a83')
+  s.hills(
+    360,
+    [
+      [10, 400, 1],
+      [4, 140, 0.5],
+    ],
+    '#58776a',
+  )
   // Rio que desce até a frente
   s.add(
-    `<path d="M 330 300 C 300 360, 420 380, 360 440 S 200 520, 260 620 L 520 620 C 470 540, 560 470, 470 430 S 370 360, 360 300 Z" fill="${s.linear(
-      [
-        [0, '#a9c7d6'],
-        [1, '#3f6f8c'],
-      ],
-    )}"/>`,
+    `<path d="M 340 360 C 310 400, 420 420, 380 460 S 220 520, 270 620 L 520 620 C 480 540, 560 480, 480 450 S 380 400, 370 360 Z" fill="#b9d0cc"/>`,
   )
-  s.shimmer(330, 600, '#e8f3f7', 50)
-  s.hills(
-    470,
-    [
-      [24, 300, 0.2],
-      [10, 120, 1],
-    ],
-    '#4f7a46',
-    `clip-path="none"`,
-  )
-  // Margens escuras dos dois lados do rio
+  s.dashes(400, 600, '#e3ece6', 26, 280, 500)
   s.add(
-    `<path d="M -20 620 L -20 420 C 120 430, 200 470, 250 620 Z" fill="#3e6a3a"/>` +
-      `<path d="M 720 620 L 720 400 C 600 420, 540 500, 540 620 Z" fill="#3e6a3a"/>`,
+    `<path d="M -20 620 L -20 430 C 120 440, 210 480, 255 620 Z" fill="#3f5e4a"/>` +
+      `<path d="M 720 620 L 720 410 C 600 430, 540 500, 535 620 Z" fill="#3f5e4a"/>`,
   )
-  // Ponte de pedra em arco
+  // Ponte de pedra em arco, com o lado de baixo na sombra
   s.add(
-    `<path d="M 200 455 L 560 455 L 560 478 L 520 478 Q 380 380 240 478 L 200 478 Z" fill="#8b8172"/>` +
-      `<rect x="196" y="446" width="368" height="10" rx="3" fill="#6f665a"/>`,
+    `<path d="M 200 455 L 560 455 L 560 482 L 520 482 Q 380 386 240 482 L 200 482 Z" fill="${ORANGE}"/>` +
+      `<path d="M 240 482 Q 380 386 520 482 L 506 482 Q 380 404 254 482 Z" fill="${ORANGE_SHADE}"/>` +
+      `<rect x="196" y="446" width="368" height="10" fill="${ORANGE_SHADE}"/>`,
   )
-  return s.vignette(0.4).toString()
+  for (const x of [60, 110, 640])
+    s.drop(x, 470 + (x % 3) * 8, 20, '#2c4535', '#22382a')
+  return s.toString()
 }
 
 function desert() {
   const s = new Scene(37)
-  s.sky([
-    [0, '#3c2f63'],
-    [0.45, '#c8607a'],
-    [0.75, '#f0a36a'],
-  ])
-  s.glow(470, 300, 200, '#ffd29a', 0.55)
-  s.add(`<circle cx="470" cy="300" r="46" fill="#ffd9a8" opacity="0.9"/>`)
+  s.bands(['#5b3f5e', '#8a4f62', '#c06a62', '#e3916a', '#efb98a'], 0, 340)
+  s.sun(470, 270, 56, '#f6d7a8', '#f2c38f')
   // Mesas ao longe
-  s.add(
-    `<path d="M 40 330 L 70 300 L 170 300 L 200 330 Z M 560 330 L 585 296 L 650 296 L 680 330 Z" fill="#7c4a5a"/>`,
+  s.poly(
+    [
+      [30, 340],
+      [64, 296],
+      [176, 296],
+      [206, 340],
+    ],
+    '#7a4a5a',
+  )
+  s.poly(
+    [
+      [550, 340],
+      [580, 290],
+      [650, 290],
+      [684, 340],
+    ],
+    '#7a4a5a',
+  )
+  s.poly(
+    [
+      [620, 290],
+      [650, 290],
+      [684, 340],
+      [640, 340],
+    ],
+    '#633c4b',
   )
   s.hills(
     350,
     [
-      [18, 500, 0.5],
+      [16, 500, 0.5],
       [6, 170, 2],
     ],
-    '#c98a5e',
+    '#d49a68',
   )
   s.hills(
     420,
     [
-      [26, 620, 2.2],
+      [24, 620, 2.2],
       [8, 210, 0.7],
     ],
-    '#b0704a',
+    '#bb7a50',
   )
   s.hills(
     510,
     [
-      [30, 540, 4],
+      [28, 540, 4],
       [10, 200, 1.5],
     ],
-    '#8e5638',
+    '#94573a',
   )
   for (const [x, base, h] of [
     [110, 470, 70],
     [600, 520, 90],
-  ]) {
+  ] as Point3[]) {
     s.add(
-      `<g fill="#4a3a33"><rect x="${x - 7}" y="${base - h}" width="14" height="${h}" rx="7"/>` +
+      `<g fill="#3f3330"><rect x="${x - 7}" y="${base - h}" width="14" height="${h}" rx="7"/>` +
         `<path d="M ${x - 7} ${base - h * 0.5} h -16 a 6 6 0 0 1 -6 -6 v -18 a 6 6 0 0 1 12 0 v 12 h 10 Z"/>` +
         `<path d="M ${x + 7} ${base - h * 0.65} h 14 a 6 6 0 0 0 6 -6 v -14 a 6 6 0 0 0 -12 0 v 8 h -8 Z"/></g>`,
     )
   }
-  return s.vignette(0.45).toString()
+  return s.toString()
 }
 
 function temple() {
   const s = new Scene(41)
-  s.sky([
-    [0, '#1f2350'],
-    [0.5, '#7a4a78'],
-    [0.85, '#e08a62'],
-  ])
-  s.stars(70, 200, '#fff', 1.3)
-  s.glow(350, 420, 260, '#ffb27a', 0.35)
-  // Pirâmide em degraus
-  const steps: string[] = []
+  s.bands(['#232548', '#3b3158', '#5f3e62', '#8e4f62', '#c46a5e'], 0, 420)
+  s.stars(60, 180)
+  s.sun(560, 110, 30, CREAM)
+  // Pirâmide em degraus, com o lado direito na sombra
   for (let i = 0; i < 9; i++) {
     const w = 460 - i * 44
     const y = 480 - i * 30
-    steps.push(
-      `<rect x="${350 - w / 2}" y="${y}" width="${w}" height="30" fill="${i % 2 ? '#7a5a4c' : '#6c4f43'}"/>` +
-        `<rect x="${350 - w / 2}" y="${y}" width="${w}" height="4" fill="#9a7462" opacity="0.6"/>`,
+    s.add(
+      `<rect x="${350 - w / 2}" y="${y}" width="${w}" height="30" fill="#8a6452"/>` +
+        `<rect x="350" y="${y}" width="${w / 2}" height="30" fill="#6a4a3e"/>` +
+        `<rect x="${350 - w / 2}" y="${y}" width="${w}" height="4" fill="#a87c64"/>`,
     )
   }
-  s.add(steps.join(''))
   s.add(
-    `<rect x="328" y="210" width="44" height="300" fill="#5a4038" opacity="0.8"/>` +
-      `<rect x="318" y="170" width="64" height="42" fill="#4d362f"/>` +
-      `<rect x="340" y="184" width="20" height="28" fill="#2a1d1a"/>`,
+    `<rect x="326" y="186" width="48" height="54" fill="#6a4a3e"/><polygon points="318,186 350,160 382,186" fill="${ORANGE}"/><polygon points="350,160 382,186 350,186" fill="${ORANGE_SHADE}"/>`,
+  )
+  s.hills(
+    560,
+    [
+      [10, 400, 1],
+      [4, 120, 2],
+    ],
+    '#2a3a2e',
   )
   // Selva nas laterais
-  s.hills(
-    500,
-    [
-      [22, 140, 0],
-      [10, 60, 1],
-    ],
-    '#26402f',
-  )
-  for (let i = 0; i < 9; i++) {
-    const left = i < 5
-    s.roundTree(
-      left ? s.between(-10, 140) : s.between(560, 720),
-      s.between(560, 610),
-      s.between(28, 44),
-      '#1e3527',
-      '#1a2a20',
-    )
+  for (const [x, y, r] of [
+    [30, 560, 40],
+    [96, 590, 30],
+    [660, 560, 42],
+    [600, 600, 30],
+  ] as Point3[]) {
+    s.drop(x, y, r, '#2e4a36', '#22382a')
   }
-  return s.vignette(0.5).toString()
+  return s.toString()
 }
 
 function lake() {
-  const s = new Scene(53)
-  const horizon = 330
-  s.sky([
-    [0, '#6d9cc4'],
-    [0.55, '#dbe8ee'],
-  ])
-  const mountains = new Scene(54)
-  mountains.ridge(210, 90, '#8ea4b8', { rough: 0.58 })
-  mountains.ridge(270, 60, '#6c8697', { rough: 0.6 })
-  mountains.ridge(315, 24, '#3f5f52')
-  const inner = mountains
-    .toString()
-    .replace(/^<svg[^>]*>/, '')
-    .replace(/<\/svg>$/, '')
-  s.add(
-    `<svg x="0" y="0" width="${W}" height="${horizon}" viewBox="0 0 ${W} ${horizon}" preserveAspectRatio="none" overflow="hidden">${inner}</svg>`,
+  const s = new Scene(43)
+  s.bands(['#bfd3d6', '#cddbd6', '#dbe2d4', '#e7e7d2'], 0, 330)
+  s.sun(170, 120, 30, ORANGE, CREAM)
+  s.cloud(620, 70, 100, '#f1eee0')
+  s.mountain(240, 330, 380, 210, '#8aa0a8', '#6c8590', CREAM)
+  s.mountain(500, 330, 420, 250, '#7a929c', '#5d7682', CREAM)
+  // Água com o reflexo das montanhas, mais claro e invertido
+  s.rect('#a9c3c6', 330, 270)
+  s.poly(
+    [
+      [50, 330],
+      [240, 470],
+      [430, 330],
+    ],
+    '#98b4b8',
   )
-  // Água com o reflexo das montanhas
-  s.rect(
-    s.linear([
-      [0, '#7da0b4'],
-      [1, '#2f5a73'],
-    ]),
-    horizon,
-    H - horizon,
+  s.poly(
+    [
+      [290, 330],
+      [500, 520],
+      [710, 330],
+    ],
+    '#90adb2',
   )
-  s.add(
-    `<g opacity="0.45" transform="translate(0 ${horizon * 2}) scale(1 -1)"><svg x="0" y="0" width="${W}" height="${horizon}" viewBox="0 0 ${W} ${horizon}" preserveAspectRatio="none">${inner}</svg></g>`,
+  s.dashes(350, 520, '#d7e5e3', 30)
+  s.hills(
+    530,
+    [
+      [10, 380, 1],
+      [4, 120, 0.4],
+    ],
+    '#3b5546',
   )
-  s.shimmer(horizon + 6, H, '#eef6f9', 70)
   // Pinheiros na margem
-  for (let i = 0; i < 14; i++) {
-    const x = i < 7 ? s.between(-10, 180) : s.between(520, 720)
-    s.pine(x, s.between(560, 600), s.between(110, 170), '#1f3b30')
-  }
-  return s.vignette(0.4).toString()
+  for (const [x, h] of [
+    [40, 120],
+    [80, 90],
+    [610, 110],
+    [660, 140],
+  ])
+    s.pine(x, 560, h, '#2c4537', '#22382b')
+  return s.toString()
 }
 
 function jungle() {
-  const s = new Scene(67)
-  s.sky([
-    [0, '#9cc7b0'],
-    [0.6, '#e3eedc'],
-  ])
-  s.ridge(230, 50, '#86ad92', { rough: 0.5 })
-  s.ridge(290, 40, '#5f8d6b')
+  const s = new Scene(53)
+  s.bands(['#d9e3c6', '#cbd9b4', '#bccfa2'], 0, 300)
+  s.sun(530, 150, 34, ORANGE, '#ecead0')
+  s.hills(
+    260,
+    [
+      [20, 300, 0.4],
+      [10, 120, 1.2],
+    ],
+    '#97b07c',
+  )
+  s.hills(
+    320,
+    [
+      [22, 260, 2],
+      [8, 100, 0.2],
+    ],
+    '#6f9160',
+  )
   // Rio em S
-  s.add(
-    `<path d="M 300 290 C 200 340, 520 380, 380 430 S 120 500, 220 620 L 470 620 C 380 520, 640 470, 450 420 S 290 330, 340 290 Z" fill="${s.linear(
-      [
-        [0, '#a8c4a2'],
-        [1, '#4f7a6a'],
-      ],
-    )}"/>`,
+  s.hills(
+    380,
+    [
+      [14, 220, 1],
+      [8, 90, 2],
+    ],
+    '#4c7048',
   )
-  s.shimmer(310, 600, '#e7f2e2', 40)
   s.add(
-    `<rect x="0" y="250" width="${W}" height="120" fill="#f2f7ee" opacity="0.35" filter="${s.blur(18)}"/>`,
+    `<path d="M 344 366 C 320 410, 450 440, 390 490 S 250 550, 300 620 L 460 620 C 420 560, 560 490, 470 450 S 370 400, 362 366 Z" fill="#cfd9b8"/>`,
   )
+  s.dashes(440, 600, '#e6ecd6', 14, 330, 450)
   // Folhas grandes na frente
-  const leaves: string[] = []
-  for (let i = 0; i < 16; i++) {
-    const left = i % 2 === 0
-    const x = left ? s.between(-40, 120) : s.between(580, 740)
-    const y = s.between(380, 640)
-    const rot = left ? s.between(-60, 10) : s.between(170, 240)
-    leaves.push(
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(s.between(70, 110))}" ry="${f(s.between(20, 30))}" transform="rotate(${f(rot)} ${f(x)} ${f(y)})" fill="${['#1f4a2e', '#28593a', '#173d26'][i % 3]}"/>`,
+  const leaf = (
+    x: number,
+    y: number,
+    a: number,
+    len: number,
+    fill: string,
+    shade: string,
+  ) =>
+    s.add(
+      `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M 0 0 C ${len * 0.3} ${-len * 0.22}, ${len * 0.75} ${-len * 0.2}, ${len} 0 C ${len * 0.75} ${len * 0.2}, ${len * 0.3} ${len * 0.22}, 0 0 Z" fill="${fill}"/><path d="M 0 0 C ${len * 0.3} ${len * 0.22}, ${len * 0.75} ${len * 0.2}, ${len} 0 Z" fill="${shade}"/></g>`,
     )
+  for (const [x, y, a, l] of [
+    [-20, 600, -40, 200],
+    [-10, 520, -10, 160],
+    [0, 420, 20, 130],
+    [720, 600, -140, 210],
+    [720, 500, -170, 160],
+    [720, 400, 160, 130],
+  ] as Array<[number, number, number, number]>) {
+    leaf(x, y, a, l, '#2f5136', '#244229')
   }
-  s.add(leaves.join(''))
-  return s.vignette(0.5).toString()
+  return s.toString()
 }
 
 function beach() {
-  const s = new Scene(79)
-  s.sky([
-    [0, '#5aa5cf'],
-    [0.5, '#d6eef2'],
-  ])
-  s.cloud(140, 90, 0.9, '#ffffff', 0.85).cloud(540, 60, 0.7, '#ffffff', 0.7)
-  s.rect(
-    s.linear([
-      [0, '#5fb8c4'],
-      [1, '#2b8aa0'],
-    ]),
-    280,
-    120,
-  )
-  s.shimmer(285, 395, '#e9fbfd', 40)
+  const s = new Scene(59)
+  s.bands(['#cfe0dc', '#dbe6d8', '#e7ebd4', '#f1edd0'], 0, 280)
+  s.sun(480, 170, 40, ORANGE, CREAM)
+  s.cloud(170, 120, 130, '#f6f2e2')
+  s.bands(['#5f9aa0', '#76aaab', '#8fbab6'], 280, 400)
+  s.dashes(290, 395, '#cfe3de', 24)
   // Espuma e areia
-  s.hills(
-    400,
-    [
-      [8, 260, 0.6],
-      [4, 90, 2],
-    ],
-    '#e9f4f0',
-  )
   s.hills(
     410,
     [
-      [8, 260, 0.6],
-      [4, 90, 2],
+      [8, 300, 0.4],
+      [4, 110, 1],
     ],
-    s.linear([
-      [0, '#e6cfa3'],
-      [1, '#c9a874'],
-    ]),
+    '#eef0e2',
   )
-  // Concha em espiral
-  const spiral: string[] = []
-  for (let t = 0; t <= Math.PI * 7; t += 0.15) {
-    const r = 3 + t * 6.5
-    spiral.push(`${f(560 + Math.cos(t) * r)},${f(500 + Math.sin(t) * r * 0.8)}`)
-  }
+  s.hills(
+    424,
+    [
+      [8, 300, 0.4],
+      [4, 110, 1],
+    ],
+    '#e6d4a8',
+  )
+  s.hills(
+    520,
+    [
+      [10, 500, 2],
+      [4, 160, 0.4],
+    ],
+    '#d9c294',
+  )
+  // Concha
   s.add(
-    `<polyline points="${spiral.join(' ')}" fill="none" stroke="#a07a58" stroke-width="7" stroke-linecap="round" opacity="0.85"/>`,
+    `<path d="M 520 540 a 22 22 0 0 1 44 0 Z" fill="${ORANGE}"/><path d="M 542 518 L 532 540 M 542 518 L 542 540 M 542 518 L 552 540" stroke="${ORANGE_SHADE}" stroke-width="3"/>`,
   )
   // Coqueiro
   s.add(
-    `<path d="M 90 600 C 100 520, 120 440, 150 360" fill="none" stroke="#5b4636" stroke-width="12" stroke-linecap="round"/>`,
+    `<path d="M 120 560 C 130 480, 150 400, 190 330 L 202 336 C 166 404, 146 482, 140 560 Z" fill="#7a5a44"/>`,
   )
-  for (const angle of [-150, -110, -60, -20, 20, -175]) {
-    const rad = (angle * Math.PI) / 180
-    const x2 = 150 + Math.cos(rad) * 110
-    const y2 = 360 + Math.sin(rad) * 60 + 40
+  for (const a of [-160, -120, -60, -20, 20]) {
     s.add(
-      `<path d="M 150 360 Q ${f(150 + Math.cos(rad) * 60)} ${f(360 + Math.sin(rad) * 60 - 20)} ${f(x2)} ${f(y2)}" fill="none" stroke="#2f5a3a" stroke-width="14" stroke-linecap="round"/>`,
+      `<g transform="translate(196 332) rotate(${a})"><path d="M 0 0 C 30 -22, 70 -18, 100 10 C 70 0, 30 4, 0 0 Z" fill="#3e6a48"/><path d="M 0 0 C 30 4, 70 0, 100 10 C 66 14, 30 10, 0 0 Z" fill="#2f5638"/></g>`,
     )
   }
-  return s.vignette(0.35).toString()
+  return s.toString()
 }
 
 function pineForest() {
-  const s = new Scene(83)
-  s.sky([
-    [0, '#c9d6d8'],
-    [0.6, '#eef1ec'],
-  ])
-  s.glow(470, 150, 200, '#fff3dc', 0.6)
-  const layers: Array<[number, string, number, number]> = [
-    [300, '#a9bcbc', 70, 110],
-    [380, '#7f9a94', 90, 140],
-    [460, '#4f6f62', 110, 170],
-    [560, '#26463a', 140, 220],
+  const s = new Scene(61)
+  s.bands(['#d7dccb', '#cfd6c0', '#c5cdb3', '#bac4a6'], 0, 360)
+  s.sun(350, 170, 44, ORANGE, CREAM)
+  s.ridge(280, 40, '#a5b29a')
+  // Fileiras de pinheiros que escurecem para a frente
+  const rows: Array<
+    [base: number, h: number, light: string, shade: string, gap: number]
+  > = [
+    [340, 70, '#869a80', '#748a6f', 34],
+    [420, 110, '#5c7a5c', '#4c6a4e', 52],
+    [520, 160, '#3b5843', '#2f4a37', 78],
+    [640, 230, '#24392c', '#1b2e23', 120],
   ]
-  for (const [base, color, minH, maxH] of layers) {
-    s.rect(color, base - 6, H - base + 6)
-    for (let x = -20; x < W + 20; x += s.between(18, 32)) {
-      s.pine(x, base + s.between(0, 12), s.between(minH, maxH), color)
+  for (const [base, h, light, shade, gap] of rows) {
+    s.hills(base - 6, [[6, 300, s.between(0, 6)]], light)
+    for (
+      let x = -10 + s.between(0, gap);
+      x < W + 20;
+      x += gap * s.between(0.8, 1.2)
+    ) {
+      // Deixa uma clareira no meio para o caminho do jogo respirar
+      if (h > 120 && x > 230 && x < 470) continue
+      s.pine(x, base + s.between(-6, 6), h * s.between(0.85, 1.1), light, shade)
     }
-    s.rect('#eef1ec', base - 90, 120, `opacity="0.28" filter="${s.blur(14)}"`)
   }
-  return s.vignette(0.45).toString()
+  return s.toString()
 }
 
 function castle() {
   const s = new Scene(97)
-  s.sky([
-    [0, '#0d1633'],
-    [0.7, '#2c3d6b'],
-  ])
-  s.stars(140, 360)
-  s.glow(540, 120, 150, '#dfe6ff', 0.45)
-  s.add(`<circle cx="540" cy="120" r="42" fill="#eef1ff"/>`)
-  s.cloud(470, 160, 0.8, '#3c4c7a', 0.8)
+  s.bands(['#1e2a44', '#26355a', '#2f4170', '#3a4f84'], 0, 420)
+  s.stars(60, 300, CREAM, 1.5)
+  s.sun(170, 140, 44, '#efe3c4')
   s.hills(
-    470,
+    420,
     [
-      [40, 900, 1.6],
+      [30, 800, 1.6],
       [8, 200, 0.4],
     ],
     '#1a2238',
   )
-  // Castelo: muralha, torres com ameias e janelas acesas
-  const c = '#141a2c'
-  const parts: string[] = [
-    `<rect x="210" y="330" width="280" height="140" fill="${c}"/>`,
-  ]
-  for (const [x, w, top] of [
-    [190, 60, 250],
-    [320, 60, 210],
-    [450, 60, 260],
-  ]) {
-    parts.push(
-      `<rect x="${x}" y="${top}" width="${w}" height="${470 - top}" fill="${c}"/>`,
-    )
-    for (let i = 0; i < 3; i++) {
-      parts.push(
-        `<rect x="${x + i * 22}" y="${top - 14}" width="14" height="14" fill="${c}"/>`,
-      )
-    }
-    parts.push(
-      `<rect x="${x + w / 2 - 6}" y="${top + 30}" width="12" height="18" rx="6" fill="#f0a35a" opacity="0.85"/>`,
-    )
-  }
-  for (let i = 0; i < 12; i++) {
-    parts.push(
-      `<rect x="${210 + i * 24}" y="316" width="14" height="14" fill="${c}"/>`,
-    )
-  }
-  parts.push(
-    `<path d="M 330 470 v -50 a 20 20 0 0 1 40 0 v 50 Z" fill="#0a0e1a"/>`,
+  s.add(
+    `<path d="M 330 600 C 400 470, 470 430, 560 424 S 690 450, 720 470 L 720 600 Z" fill="#121a2c"/>`,
   )
-  s.add(parts.join(''))
+  // Castelo: muralha e três torres com telhado cônico laranja
+  const c = '#0c1220'
+  s.add(`<rect x="468" y="356" width="196" height="96" fill="${c}"/>`)
+  for (let i = 0; i < 8; i++)
+    s.add(
+      `<rect x="${470 + i * 25}" y="344" width="13" height="14" fill="${c}"/>`,
+    )
+  for (const [x, w, top, roof] of [
+    [446, 40, 300, 40],
+    [532, 46, 256, 56],
+    [636, 36, 318, 34],
+  ]) {
+    s.add(
+      `<rect x="${x}" y="${top}" width="${w}" height="${452 - top}" fill="${c}"/>`,
+    )
+    s.poly(
+      [
+        [x - 4, top],
+        [x + w / 2, top - roof],
+        [x + w + 4, top],
+      ],
+      ORANGE,
+    )
+    s.poly(
+      [
+        [x + w / 2, top - roof],
+        [x + w + 4, top],
+        [x + w / 2, top],
+      ],
+      ORANGE_SHADE,
+    )
+  }
+  s.add(
+    `<rect x="551" y="292" width="8" height="12" fill="#efe3c4"/><rect x="462" y="330" width="7" height="10" fill="#efe3c4"/>`,
+  )
   s.hills(
     560,
     [
-      [16, 500, 0.4],
-      [6, 150, 1],
+      [14, 520, 0.4],
+      [5, 150, 1],
     ],
-    '#0f1424',
+    '#0a0f1a',
   )
-  return s.vignette(0.5).toString()
+  return s.toString()
 }
 
 function ocean() {
   const s = new Scene(101)
-  s.sky([
-    [0, '#2b3f6b'],
-    [0.45, '#c97a6a'],
-    [0.62, '#f2b27c'],
-  ])
-  s.cloud(160, 140, 1.1, '#e99a86', 0.6).cloud(520, 100, 0.9, '#d98a80', 0.55)
-  s.glow(350, 330, 220, '#ffcf9a', 0.55)
-  s.add(`<circle cx="350" cy="336" r="40" fill="#ffd8a8"/>`)
-  s.rect(
-    s.linear([
-      [0, '#6a6f8e'],
-      [1, '#1f2c4a'],
-    ]),
-    340,
-    H - 340,
-  )
-  // Reflexo do sol
-  const lines: string[] = []
-  for (let i = 0; i < 26; i++) {
-    const y = 346 + i * 10
-    const w = 30 + i * 4 + s.between(-10, 10)
-    lines.push(
-      `<rect x="${f(350 - w / 2 + s.between(-8, 8))}" y="${y}" width="${f(w)}" height="3" rx="1.5" opacity="${f(0.7 - i * 0.022)}"/>`,
+  s.bands(['#3c3f66', '#6a4d6e', '#a65f6c', '#d9806a', '#efa877'], 0, 330)
+  s.add(`<path d="M 290 330 a 60 60 0 0 1 120 0 Z" fill="#f6d7a8"/>`)
+  s.bands(['#3d5f7a', '#35536c', '#2c465d', '#233a4e'], 330, 600)
+  // Reflexo do sol em traços que alargam para a frente
+  for (let i = 0; i < 12; i++) {
+    const y = 344 + i * 20
+    const w = 60 + i * 8 - s.between(0, 30)
+    s.add(
+      `<rect x="${f(350 - w / 2 + s.between(-10, 10))}" y="${y}" width="${f(w)}" height="5" rx="2.5" fill="#efa877"/>`,
     )
   }
-  s.add(`<g fill="#ffd3a0" filter="${s.blur(1.2)}">${lines.join('')}</g>`)
-  s.shimmer(350, H, '#9aa3c2', 60)
+  s.dashes(350, 590, '#5b7f97', 30)
   // Veleiro
   s.add(
-    `<g fill="#1b2135"><path d="M 520 420 L 600 420 L 588 436 L 530 436 Z"/><rect x="558" y="330" width="3" height="90"/><path d="M 563 336 L 600 414 L 563 414 Z"/><path d="M 556 348 L 528 414 L 556 414 Z"/></g>`,
+    `<path d="M 130 360 L 210 360 L 196 378 L 144 378 Z" fill="#1d2b3a"/>` +
+      `<polygon points="168,356 168,270 120,356" fill="${CREAM}"/>` +
+      `<polygon points="174,356 174,280 206,356" fill="${ORANGE}"/>`,
   )
-  return s.vignette(0.45).toString()
+  return s.toString()
 }
 
 function summit() {
-  const s = new Scene(113)
-  s.sky([
-    [0, '#2f6ea8'],
-    [0.7, '#bcd8ec'],
-  ])
-  s.cloud(130, 300, 1.2, '#ffffff', 0.55).cloud(580, 330, 1, '#ffffff', 0.5)
-  // Picos com lado iluminado e lado em sombra
-  const peaks: Array<[number, number, number]> = [
-    [140, 260, 200],
-    [560, 240, 220],
-    [350, 120, 280],
-  ]
-  for (const [x, top, half] of peaks) {
-    const base = 600
-    s.add(
-      `<polygon points="${x},${top} ${x + half},${base} ${x - half},${base}" fill="#5d6f86"/>` +
-        `<polygon points="${x},${top} ${x + half},${base} ${x + half * 0.1},${base}" fill="#45556b"/>` +
-        `<polygon points="${x},${top} ${f(x + half * 0.28)},${f(top + (base - top) * 0.3)} ${f(x + half * 0.08)},${f(top + (base - top) * 0.24)} ${f(x - half * 0.06)},${f(top + (base - top) * 0.33)} ${f(x - half * 0.3)},${f(top + (base - top) * 0.28)}" fill="#eef3f8"/>`,
-    )
-  }
-  // Bandeira no cume mais alto
+  const s = new Scene(103)
+  s.bands(['#9cb5c6', '#b3c6cf', '#c9d6d6', '#dde3da'], 0, 360)
+  s.sun(560, 110, 30, ORANGE, CREAM)
+  s.mountain(120, 420, 360, 200, '#8a9fb0', '#6e8597', CREAM)
+  s.mountain(600, 430, 380, 230, '#8a9fb0', '#6e8597', CREAM)
+  // Pico mais alto com bandeira no cume
+  s.mountain(350, 470, 520, 390, '#6f879a', '#53697c', CREAM)
   s.add(
-    `<rect x="349" y="84" width="2.5" height="38" fill="#2a2f3a"/><path d="M 351.5 86 L 376 93 L 351.5 100 Z" fill="#c4473a"/>`,
+    `<rect x="348" y="44" width="4" height="40" fill="#2b3744"/><polygon points="352,46 384,56 352,66" fill="${ORANGE}"/>`,
   )
-  s.rect('#ffffff', 470, 140, `opacity="0.25" filter="${s.blur(20)}"`)
-  return s.vignette(0.4).toString()
-}
-
-function starryStairs() {
-  const s = new Scene(127)
-  s.sky([
-    [0, '#060b1f'],
-    [0.7, '#1b2550'],
-  ])
-  // Via Láctea na diagonal
-  s.add(
-    `<ellipse cx="350" cy="230" rx="420" ry="70" transform="rotate(-24 350 230)" fill="#8a7fc4" opacity="0.28" filter="${s.blur(28)}"/>`,
+  s.hills(
+    500,
+    [
+      [14, 420, 0.3],
+      [6, 140, 1],
+    ],
+    '#43586a',
   )
-  s.stars(320, 520, '#ffffff', 1.4)
-  s.stars(30, 420, '#cfd8ff', 2.2)
-  // Rochas em degraus subindo para a direita
-  const steps: string[] = []
-  for (let i = 0; i < 11; i++) {
-    const x = -20 + i * 70
-    const y = 560 - i * 26
-    steps.push(
-      `<rect x="${x}" y="${y}" width="80" height="${H - y}" fill="${i % 2 ? '#141a33' : '#10152b'}"/>`,
-    )
-    steps.push(`<rect x="${x}" y="${y}" width="80" height="3" fill="#2d3866"/>`)
-  }
-  s.add(steps.join(''))
-  return s.vignette(0.4).toString()
-}
-
-function volcano() {
-  const s = new Scene(131)
-  s.sky([
-    [0, '#1a0d12'],
-    [0.6, '#5a1e1a'],
-    [1, '#2a0f0d'],
-  ])
-  s.glow(350, 230, 260, '#ff6a2a', 0.45)
-  s.cloud(260, 120, 1.4, '#3a2626', 0.85).cloud(470, 90, 1.2, '#2e1f20', 0.85)
-  s.add(
-    `<polygon points="120,600 300,240 400,240 600,600" fill="#24161a"/>` +
-      `<polygon points="350,240 400,240 600,600 420,600" fill="#1b1013"/>`,
-  )
-  s.add(`<ellipse cx="350" cy="242" rx="52" ry="10" fill="#ff8a3a"/>`)
-  // Rios de lava
-  s.add(
-    `<g fill="none" stroke-linecap="round" filter="${s.blur(1.5)}">` +
-      `<path d="M 330 248 C 310 320, 280 380, 250 470 S 200 560, 190 600" stroke="#ff7a2a" stroke-width="7"/>` +
-      `<path d="M 372 248 C 390 330, 420 380, 430 460 S 470 540, 500 600" stroke="#ff9a3a" stroke-width="5"/></g>`,
-  )
-  const embers: string[] = []
-  for (let i = 0; i < 60; i++) {
-    embers.push(
-      `<circle cx="${f(s.between(240, 460))}" cy="${f(s.between(60, 240))}" r="${f(s.between(0.8, 2.2))}" opacity="${f(s.between(0.4, 1))}"/>`,
-    )
-  }
-  s.add(`<g fill="#ffb067">${embers.join('')}</g>`)
   s.hills(
     560,
     [
-      [14, 300, 0.8],
-      [6, 110, 2],
+      [10, 360, 2],
+      [4, 120, 0.6],
     ],
-    '#120a0c',
+    '#2e3e4c',
   )
-  return s.vignette(0.5).toString()
+  return s.toString()
+}
+
+function starryStairs() {
+  const s = new Scene(107)
+  s.bands(['#14193a', '#1b2248', '#232c58', '#2c3768'], 0, 600)
+  // Via Láctea: faixa diagonal mais clara, cheia de estrelas
+  s.add(`<polygon points="0,420 0,300 700,40 700,160" fill="#36437a"/>`)
+  s.add(`<polygon points="0,390 0,330 700,70 700,130" fill="#43528c"/>`)
+  s.stars(220, 600, CREAM, 1.6)
+  s.sun(560, 380, 26, '#efe3c4')
+  // Rochas em degraus subindo para a direita
+  for (let i = 0; i < 7; i++) {
+    const x = -20 + i * 110
+    const top = 560 - i * 46
+    s.add(
+      `<rect x="${x}" y="${top}" width="${110 + 20}" height="${H - top}" fill="#10142c"/><rect x="${x}" y="${top}" width="130" height="8" fill="#2a2f52"/>`,
+    )
+  }
+  s.add(`<rect x="128" y="482" width="8" height="12" fill="${ORANGE}"/>`)
+  return s.toString()
+}
+
+function volcano() {
+  const s = new Scene(109)
+  s.bands(['#2a1d2a', '#3f2430', '#5a2b33', '#7a3434', '#9c4636'], 0, 420)
+  // Fumaça em nuvens chapadas
+  s.cloud(380, 120, 160, '#4b3a40')
+  s.cloud(470, 70, 120, '#5a4549')
+  s.cloud(300, 170, 110, '#3e2f36')
+  // Vulcão com o lado direito na sombra
+  s.poly(
+    [
+      [60, 600],
+      [300, 200],
+      [400, 200],
+      [660, 600],
+    ],
+    '#3a2a2c',
+  )
+  s.poly(
+    [
+      [350, 200],
+      [400, 200],
+      [660, 600],
+      [420, 600],
+    ],
+    '#2a1e21',
+  )
+  s.add(`<ellipse cx="350" cy="200" rx="50" ry="8" fill="${ORANGE}"/>`)
+  // Rios de lava
+  s.add(
+    `<path d="M 330 204 C 320 280, 270 340, 250 420 C 236 480, 210 540, 200 600 L 216 600 C 228 540, 254 480, 266 420 C 288 340, 334 284, 344 204 Z" fill="${ORANGE}"/>` +
+      `<path d="M 370 204 C 380 260, 420 320, 430 380 C 438 430, 470 500, 480 600 L 466 600 C 454 500, 424 432, 416 382 C 406 322, 362 262, 360 204 Z" fill="${ORANGE_SHADE}"/>`,
+  )
+  s.hills(
+    540,
+    [
+      [14, 420, 1],
+      [6, 140, 2],
+    ],
+    '#1c1416',
+  )
+  return s.toString()
 }
 
 function cave() {
-  const s = new Scene(139)
-  s.rect(
-    s.radial(
-      [
-        [0, '#1d2a44'],
-        [1, '#05070d'],
-      ],
-      350,
-      330,
-      460,
-    ),
+  const s = new Scene(113)
+  s.rect('#1f1a1c')
+  // Boca da caverna ao fundo, com a luz de fora
+  s.add(
+    `<path d="M 200 600 C 200 330, 260 200, 350 200 C 440 200, 500 330, 500 600 Z" fill="#5a4640"/>`,
+  )
+  s.add(
+    `<path d="M 250 600 C 250 380, 290 270, 350 270 C 410 270, 450 380, 450 600 Z" fill="#8a6a58"/>`,
   )
   // Estalactites e estalagmites
-  const spikes = (fromTop: boolean, count: number) => {
-    const shapes: string[] = []
-    for (let i = 0; i < count; i++) {
-      const x = s.between(-20, W + 20)
-      const w = s.between(24, 60)
-      const h = s.between(60, 190)
-      shapes.push(
-        fromTop
-          ? `<polygon points="${f(x - w / 2)},0 ${f(x + w / 2)},0 ${f(x + s.between(-6, 6))},${f(h)}"/>`
-          : `<polygon points="${f(x - w / 2)},${H} ${f(x + w / 2)},${H} ${f(x + s.between(-6, 6))},${f(H - h * 0.8)}"/>`,
-      )
-    }
-    return shapes.join('')
+  for (let x = -10; x < W; x += s.between(36, 60)) {
+    const h = s.between(40, 140)
+    s.poly(
+      [
+        [x, 0],
+        [x + 30, 0],
+        [x + 15, h],
+      ],
+      '#3a3032',
+    )
+    s.poly(
+      [
+        [x + 15, 0],
+        [x + 30, 0],
+        [x + 15, h],
+      ],
+      '#2e2628',
+    )
   }
-  s.add(`<g fill="#0b1019">${spikes(true, 22)}${spikes(false, 16)}</g>`)
+  for (let x = -10; x < W; x += s.between(60, 110)) {
+    if (x > 230 && x < 450) continue
+    const h = s.between(50, 130)
+    s.poly(
+      [
+        [x, H],
+        [x + 40, H],
+        [x + 20, H - h],
+      ],
+      '#3a3032',
+    )
+    s.poly(
+      [
+        [x + 20, H],
+        [x + 40, H],
+        [x + 20, H - h],
+      ],
+      '#2e2628',
+    )
+  }
   // Cristais que brilham
-  for (const [x, y, color] of [
-    [90, 520, '#58e1e6'],
-    [610, 500, '#a77bf0'],
-    [180, 80, '#7bd1f0'],
-    [560, 60, '#58e1e6'],
-  ] as Array<[number, number, string]>) {
-    s.glow(x, y, 110, color, 0.35)
-    const shards: string[] = []
-    for (let i = 0; i < 5; i++) {
-      const dx = (i - 2) * 12
-      const h = s.between(30, 70)
-      const up = y > 300 ? -1 : 1
-      shards.push(
-        `<polygon points="${x + dx - 7},${y} ${x + dx + 7},${y} ${x + dx},${f(y + up * h)}" fill="${color}" opacity="${f(s.between(0.6, 0.95))}"/>`,
-      )
-    }
-    s.add(shards.join(''))
+  const crystal = (
+    x: number,
+    y: number,
+    h: number,
+    a: number,
+    fill: string,
+    shade: string,
+  ) =>
+    s.add(
+      `<g transform="translate(${x} ${y}) rotate(${a})"><polygon points="-10,0 -10,${-h * 0.75} 0,${-h} 10,${-h * 0.75} 10,0" fill="${fill}"/><polygon points="0,0 0,${-h} 10,${-h * 0.75} 10,0" fill="${shade}"/></g>`,
+    )
+  for (const [x, y, h, a] of [
+    [90, 560, 70, -14],
+    [116, 566, 50, 12],
+    [70, 570, 40, -30],
+    [600, 556, 80, 10],
+    [574, 566, 50, -18],
+    [630, 570, 44, 28],
+  ] as Array<[number, number, number, number]>) {
+    crystal(x, y, h, a, '#7fb7b4', '#5d9592')
   }
-  return s.vignette(0.55).toString()
+  crystal(624, 570, 30, 40, ORANGE, ORANGE_SHADE)
+  crystal(60, 572, 26, -50, ORANGE, ORANGE_SHADE)
+  return s.toString()
 }
 
 function island() {
   const s = new Scene(149)
-  s.sky([
-    [0, '#4aa3d8'],
-    [0.35, '#bfe6f2'],
-  ])
-  s.cloud(560, 70, 0.9, '#ffffff', 0.85).cloud(150, 110, 0.7, '#ffffff', 0.7)
-  s.rect(
-    s.radial(
-      [
-        [0, '#5fd0cf'],
-        [0.45, '#2fa5b8'],
-        [1, '#155a86'],
-      ],
-      350,
-      420,
-      460,
-    ),
-    200,
-    H - 200,
-  )
-  s.shimmer(210, H, '#e9fbfd', 70)
+  s.bands(['#cfe2de', '#dbe8da', '#e7edd6'], 0, 200)
+  s.sun(560, 100, 32, ORANGE, CREAM)
+  s.cloud(170, 110, 120, '#f5f3e4')
+  s.bands(['#5b9ea6', '#4e8f9a', '#43818e', '#38727f', '#2e6371'], 200, 600)
+  s.dashes(210, 590, '#8fc1c2', 40)
   // Ilha com recife ao redor
   s.add(
-    `<ellipse cx="350" cy="420" rx="250" ry="120" fill="#7fe0d8" opacity="0.45"/>` +
-      `<ellipse cx="350" cy="420" rx="200" ry="92" fill="#e6d2a0"/>` +
-      `<ellipse cx="330" cy="408" rx="120" ry="52" fill="#4f9a5a"/>`,
+    `<ellipse cx="350" cy="420" rx="250" ry="120" fill="#7fbcb6"/>` +
+      `<ellipse cx="350" cy="420" rx="200" ry="92" fill="#e6d4a8"/>` +
+      `<ellipse cx="330" cy="406" rx="122" ry="52" fill="#4f7d56"/>` +
+      `<path d="M 330 354 A 122 52 0 0 1 452 406 L 330 406 Z" fill="#426b49"/>`,
   )
-  for (const [x, y] of [
-    [290, 400],
-    [370, 392],
-    [335, 420],
-  ]) {
-    s.roundTree(x, y, 18, '#2f7a45', '#6b4f36')
+  for (const [x, y, r] of [
+    [290, 408, 16],
+    [370, 398, 18],
+    [330, 426, 14],
+  ] as Point3[]) {
+    s.drop(x, y, r, '#2f5638', '#244229')
   }
   // X do tesouro
   s.add(
-    `<g stroke="#b2402f" stroke-width="5" stroke-linecap="round"><line x1="470" y1="430" x2="490" y2="450"/><line x1="490" y1="430" x2="470" y2="450"/></g>`,
+    `<g stroke="${ORANGE_SHADE}" stroke-width="6" stroke-linecap="round"><line x1="470" y1="430" x2="490" y2="450"/><line x1="490" y1="430" x2="470" y2="450"/></g>`,
   )
-  return s.vignette(0.4).toString()
+  return s.toString()
 }
 
 function aurora() {
   const s = new Scene(151)
-  s.sky([
-    [0, '#04101c'],
-    [0.7, '#0f2f3d'],
-  ])
-  s.stars(180, 380)
-  // Cortinas: faixas verticais que sobem de uma linha ondulada e somem
-  const curtains: Array<[string, number, number, number]> = [
-    ['#3df5a8', 210, 150, 0.7],
-    ['#2fc7c9', 250, 110, 0.5],
-    ['#9b6cf0', 170, 90, 0.4],
-  ]
-  for (const [color, base, height, opacity] of curtains) {
-    const fill = s.linear([
-      [0, color, 0],
-      [0.7, color, 0.8],
-      [1, color, 0.15],
-    ])
-    const phase = s.between(0, Math.PI * 2)
-    const strips: string[] = []
-    for (let x = -20; x < W + 20; x += 6) {
-      const y = base + Math.sin(x / 120 + phase) * 40 + Math.sin(x / 47) * 10
-      const h = height * (0.6 + 0.4 * Math.sin(x / 90 + phase * 2) ** 2)
-      strips.push(
-        `<rect x="${x}" y="${f(y - h)}" width="7" height="${f(h)}" fill="${fill}"/>`,
-      )
-    }
-    s.add(
-      `<g opacity="${opacity}" filter="${s.blur(5)}">${strips.join('')}</g>`,
-    )
-  }
-  s.ridge(370, 90, '#c9dbe6', { rough: 0.6 })
-  s.ridge(420, 50, '#8fb0c2', { rough: 0.55 })
-  s.rect(
-    s.linear([
-      [0, '#6f93a8'],
-      [1, '#1f3a4c'],
-    ]),
-    450,
-    150,
-  )
-  s.rect('#3df5a8', 450, 80, `opacity="0.12" filter="${s.blur(12)}"`)
-  s.shimmer(455, H, '#e6f6ff', 50)
-  return s.vignette(0.45).toString()
-}
-
-function city() {
-  const s = new Scene(163)
-  s.sky([
-    [0, '#0b1230'],
-    [0.75, '#3b2f5c'],
-  ])
-  s.stars(60, 220)
-  s.add(`<circle cx="120" cy="100" r="30" fill="#efe9d6" opacity="0.9"/>`)
-  const skyline = (
+  s.bands(['#0d1a26', '#11232f', '#152c38', '#1a3642'], 0, 420)
+  s.stars(90, 380, CREAM, 1.4)
+  // Cortinas: faixas verticais que sobem de uma linha ondulada
+  const curtain = (
     base: number,
-    color: string,
-    minH: number,
-    maxH: number,
-    windows: boolean,
+    amp: number,
+    height: number,
+    fill: string,
+    phase: number,
   ) => {
-    const parts: string[] = []
-    for (let x = -10; x < W + 10; ) {
-      const w = s.between(36, 78)
-      const h = s.between(minH, maxH)
-      parts.push(
-        `<rect x="${f(x)}" y="${f(base - h)}" width="${f(w)}" height="${f(h + 10)}" fill="${color}"/>`,
+    for (let x = 0; x < W; x += 14) {
+      const y = base + amp * Math.sin(x / 90 + phase)
+      const h = height * (0.6 + 0.4 * Math.sin(x / 50 + phase * 2))
+      s.add(
+        `<rect x="${x}" y="${f(y - h)}" width="10" height="${f(h)}" fill="${fill}"/>`,
       )
-      if (windows) {
-        for (let wy = base - h + 12; wy < base - 10; wy += 16) {
-          for (let wx = x + 7; wx < x + w - 10; wx += 13) {
-            if (s.r() < 0.32) {
-              parts.push(
-                `<rect x="${f(wx)}" y="${f(wy)}" width="6" height="8" fill="#f2b766" opacity="${f(s.between(0.55, 0.95))}"/>`,
-              )
-            }
-          }
-        }
-      }
-      x += w + s.between(2, 8)
     }
-    s.add(parts.join(''))
   }
-  skyline(420, '#26254a', 120, 260, false)
-  skyline(520, '#17182f', 100, 280, true)
-  s.rect('#0d0e1d', 520, 80)
-  return s.vignette(0.45).toString()
-}
-
-function lavender() {
-  const s = new Scene(173)
-  s.sky([
-    [0, '#6a5aa0'],
-    [0.45, '#e39aa6'],
-    [0.62, '#f6c79a'],
-  ])
-  s.glow(470, 300, 180, '#ffe0b8', 0.6)
-  s.add(`<circle cx="470" cy="300" r="34" fill="#ffe4c2" opacity="0.9"/>`)
-  s.hills(
-    318,
-    [
-      [8, 400, 1],
-      [3, 140, 2],
-    ],
-    '#7d7a9a',
-  )
-  s.roundTree(160, 318, 16, '#4b4a68', '#3c3b55')
-  // Fileiras em perspectiva até o horizonte
-  const vx = 350
-  const vy = 318
-  const rows: string[] = []
-  for (let i = -14; i <= 14; i++) {
-    const x1 = vx + i * 60
-    const x2 = vx + (i + 0.5) * 60
-    rows.push(
-      `<polygon points="${vx + i * 3},${vy} ${vx + (i + 0.5) * 3},${vy} ${x2 * 1 + (x2 - vx) * 1.6},${H} ${x1 + (x1 - vx) * 1.6},${H}" fill="#7a5aa8"/>`,
-    )
-  }
-  s.rect('#4f6a45', vy, H - vy)
-  s.add(rows.join(''))
-  s.rect(
-    s.linear([
-      [0, '#e39aa6', 0.35],
-      [1, '#e39aa6', 0],
-    ]),
-    vy,
-    90,
-  )
-  return s.vignette(0.45).toString()
-}
-
-function space() {
-  const s = new Scene(181)
-  s.rect('#04050d')
-  s.add(
-    `<ellipse cx="200" cy="180" rx="260" ry="120" fill="#5a3a9a" opacity="0.35" filter="${s.blur(40)}"/>` +
-      `<ellipse cx="520" cy="420" rx="220" ry="110" fill="#1f5a9a" opacity="0.35" filter="${s.blur(40)}"/>`,
-  )
-  s.stars(260, H)
-  // Planeta com anel
-  const planet = s.radial(
-    [
-      [0, '#e0a77a'],
-      [0.7, '#9a5a4a'],
-      [1, '#4a2a2a'],
-    ],
-    430,
-    190,
-    130,
-  )
-  s.add(
-    `<path d="M 290 230 A 170 34 0 0 1 630 230" fill="none" stroke="#d9c3a8" stroke-width="6" opacity="0.55" transform="rotate(-14 460 230)"/>` +
-      `<circle cx="460" cy="230" r="96" fill="${planet}"/>` +
-      `<path d="M 290 230 A 170 34 0 0 0 630 230" fill="none" stroke="#e8d6bd" stroke-width="6" opacity="0.8" transform="rotate(-14 460 230)"/>`,
-  )
-  // Estação orbital ao longe
-  s.add(
-    `<g fill="#8f9bb5" opacity="0.85"><rect x="130" y="440" width="70" height="10"/><rect x="160" y="420" width="10" height="50"/><rect x="92" y="430" width="34" height="30" fill="#4a6aa8"/><rect x="204" y="430" width="34" height="30" fill="#4a6aa8"/></g>`,
-  )
-  return s.vignette(0.35).toString()
-}
-
-function underwater() {
-  const s = new Scene(191)
-  s.sky([
-    [0, '#2fa3b8'],
-    [1, '#06263f'],
-  ])
-  // Raios de luz
-  for (let i = 0; i < 6; i++) {
-    const x = s.between(60, 640)
-    s.add(
-      `<polygon points="${f(x - 20)},0 ${f(x + 20)},0 ${f(x + 120)},${H} ${f(x - 40)},${H}" fill="#bff3ff" opacity="0.08" filter="${s.blur(8)}"/>`,
-    )
-  }
-  // Algas
-  const weeds: string[] = []
-  for (let i = 0; i < 18; i++) {
-    const x = i < 9 ? s.between(-10, 170) : s.between(530, 710)
-    const h = s.between(120, 260)
-    let d = `M ${f(x)} ${H}`
-    for (let y = H; y > H - h; y -= 30) {
-      d += ` Q ${f(x + s.between(-22, 22))} ${f(y - 15)} ${f(x + s.between(-6, 6))} ${f(y - 30)}`
-    }
-    weeds.push(
-      `<path d="${d}" fill="none" stroke="${['#2f8a5a', '#1f6a4a', '#3a9a6a'][i % 3]}" stroke-width="${f(s.between(6, 11))}" stroke-linecap="round"/>`,
-    )
-  }
-  s.add(weeds.join(''))
-  s.hills(
-    570,
-    [
-      [10, 260, 1],
-      [4, 80, 2],
-    ],
-    '#0b2a3c',
-  )
-  // Bolhas e peixes
-  const bubbles: string[] = []
-  for (let i = 0; i < 30; i++) {
-    bubbles.push(
-      `<circle cx="${f(s.between(0, W))}" cy="${f(s.between(0, 560))}" r="${f(s.between(2, 6))}"/>`,
-    )
-  }
-  s.add(
-    `<g fill="none" stroke="#d8f7ff" stroke-width="1.2" opacity="0.5">${bubbles.join('')}</g>`,
-  )
-  const fish: string[] = []
-  for (let i = 0; i < 7; i++) {
-    const x = s.between(80, 620)
-    const y = s.between(80, 300)
-    fish.push(
-      `<path d="M ${f(x)} ${f(y)} q 14 -9 28 0 q -14 9 -28 0 Z M ${f(x + 28)} ${f(y)} l 9 -6 v 12 Z"/>`,
-    )
-  }
-  s.add(`<g fill="#0e3550" opacity="0.8">${fish.join('')}</g>`)
-  return s.vignette(0.5).toString()
-}
-
-function canyon() {
-  const s = new Scene(197)
-  s.sky([
-    [0, '#7fa9c9'],
-    [0.5, '#f1d9bd'],
-  ])
-  s.glow(560, 120, 160, '#fff1d6', 0.5)
-  const strata: Array<[number, number, string]> = [
-    [200, 40, '#d99a6c'],
-    [260, 36, '#c97c52'],
-    [320, 34, '#b8653f'],
-    [380, 30, '#a35233'],
-    [440, 28, '#8c4329'],
-  ]
-  for (const [base, amp, color] of strata) {
-    s.ridge(base, amp, color, { rough: 0.45, steps: 6 })
-  }
-  // Rio no fundo do cânion
-  s.ridge(500, 26, '#6e3420', { rough: 0.5, steps: 6 })
-  s.add(
-    `<path d="M 352 520 C 330 545, 400 560, 370 585 S 330 610, 340 620" fill="none" stroke="#5a9ab2" stroke-width="16" stroke-linecap="round"/>` +
-      `<path d="M 352 520 C 330 545, 400 560, 370 585 S 330 610, 340 620" fill="none" stroke="#a9d4e2" stroke-width="3" opacity="0.6"/>`,
-  )
-  return s.vignette(0.45).toString()
-}
-
-function terraces() {
-  const s = new Scene(211)
-  s.sky([
-    [0, '#9cc0c9'],
-    [0.6, '#eef2e6'],
-  ])
-  s.ridge(220, 60, '#a9c0b6', { rough: 0.55 })
-  s.rect('#f4f6ee', 160, 120, `opacity="0.4" filter="${s.blur(16)}"`)
-  // Terraços: faixas curvas alternando campo e lâmina d'água
-  for (let i = 0; i < 12; i++) {
-    const base = 250 + i * 32
-    const color = i % 2 ? '#6aa25a' : '#5a9450'
-    s.hills(
-      base,
-      [
-        [18 + i, 520, 0.9],
-        [5, 170, 1.7 + i * 0.1],
-      ],
-      color,
-    )
-    s.hills(
-      base + 4,
-      [
-        [18 + i, 520, 0.9],
-        [5, 170, 1.7 + i * 0.1],
-      ],
-      '#b9d8c8',
-      'opacity="0.35"',
-    )
-  }
-  return s.vignette(0.4).toString()
-}
-
-function snowVillage() {
-  const s = new Scene(223)
-  s.sky([
-    [0, '#0f1d3a'],
-    [0.7, '#34507a'],
-  ])
-  s.stars(80, 260)
-  s.hills(
-    360,
-    [
-      [20, 500, 0.4],
-      [6, 150, 1],
-    ],
-    '#b8c8dc',
-  )
-  for (let i = 0; i < 10; i++) {
-    s.pine(
-      s.between(-10, W + 10),
-      s.between(360, 390),
-      s.between(60, 100),
-      '#1d2f45',
-    )
-  }
-  s.hills(
-    470,
-    [
-      [14, 420, 2],
-      [5, 120, 0.4],
-    ],
-    '#e3ebf4',
-  )
-  // Casinhas com telhado de neve e janelas acesas
-  for (const [x, y, w] of [
-    [90, 470, 110],
-    [250, 490, 90],
-    [470, 480, 120],
-    [600, 500, 80],
-  ]) {
-    const h = w * 0.7
-    s.add(
-      `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="#5a4a5c"/>` +
-        `<polygon points="${x - 10},${y - h} ${x + w / 2},${y - h - w * 0.45} ${x + w + 10},${y - h}" fill="#3e3446"/>` +
-        `<polygon points="${x - 12},${y - h + 2} ${x + w / 2},${y - h - w * 0.45 - 4} ${x + w + 12},${y - h + 2} ${x + w + 4},${y - h + 8} ${x + w / 2},${y - h - w * 0.45 + 6} ${x - 4},${y - h + 8}" fill="#f2f6fb"/>` +
-        `<rect x="${x + w * 0.2}" y="${y - h * 0.6}" width="${w * 0.2}" height="${h * 0.28}" fill="#f2a95a"/>` +
-        `<rect x="${x + w * 0.6}" y="${y - h * 0.6}" width="${w * 0.2}" height="${h * 0.28}" fill="#f2a95a" opacity="0.8"/>`,
-    )
-  }
-  s.rect('#eef3f9', 500, 100)
-  const flakes: string[] = []
-  for (let i = 0; i < 160; i++) {
-    flakes.push(
-      `<circle cx="${f(s.between(0, W))}" cy="${f(s.between(0, H))}" r="${f(s.between(0.8, 2.4))}" opacity="${f(s.between(0.4, 0.9))}"/>`,
-    )
-  }
-  s.add(`<g fill="#ffffff">${flakes.join('')}</g>`)
-  return s.vignette(0.45).toString()
-}
-
-function autumn() {
-  const s = new Scene(229)
-  s.sky([
-    [0, '#c98a5a'],
-    [0.6, '#f2d4a8'],
-  ])
-  s.glow(200, 160, 180, '#ffe8c4', 0.5)
-  s.ridge(330, 30, '#b88a6a', { rough: 0.5 })
+  curtain(260, 40, 130, '#2f6b5e', 0)
+  curtain(240, 50, 90, '#4f9a7c', 1.4)
+  curtain(250, 30, 40, '#8fcf9e', 2.4)
   s.hills(
     420,
     [
-      [14, 500, 1],
-      [5, 160, 2],
+      [20, 600, 1],
+      [8, 200, 2],
     ],
-    '#8a5a3a',
+    '#c9d6d4',
   )
-  const crowns = ['#c0502a', '#d97a2a', '#a8402a', '#c9862f', '#8f3a24']
-  for (let i = 0; i < 16; i++) {
-    const x = i < 8 ? s.between(-20, 210) : s.between(490, 720)
-    s.roundTree(
-      x,
-      s.between(440, 600),
-      s.between(30, 52),
-      crowns[i % crowns.length],
-      '#4a3224',
+  s.hills(
+    480,
+    [
+      [16, 500, 3],
+      [6, 160, 0.4],
+    ],
+    '#a8bbbd',
+  )
+  for (const [x, h] of [
+    [40, 130],
+    [90, 100],
+    [140, 80],
+    [580, 90],
+    [630, 120],
+    [680, 150],
+  ]) {
+    s.pine(x, 560, h, '#14262a', '#0e1c20')
+  }
+  s.hills(
+    560,
+    [
+      [8, 400, 1],
+      [4, 120, 0.4],
+    ],
+    '#8ea3a8',
+  )
+  return s.toString()
+}
+
+function city() {
+  const s = new Scene(157)
+  s.bands(['#2b2c52', '#4a3a64', '#76486a', '#a85a6a', '#d0786a'], 0, 460)
+  s.sun(160, 140, 34, CREAM)
+  // Prédios em duas camadas, os da frente com janelas acesas
+  function skyline(
+    base: number,
+    fill: string,
+    minH: number,
+    maxH: number,
+    lit: boolean,
+  ) {
+    for (let x = -10; x < W; ) {
+      const w = s.between(40, 90)
+      const h = s.between(minH, maxH)
+      s.add(
+        `<rect x="${f(x)}" y="${f(base - h)}" width="${f(w)}" height="${f(h + 200)}" fill="${fill}"/>`,
+      )
+      if (lit) {
+        for (let wy = base - h + 16; wy < base - 10; wy += 22) {
+          for (let wx = x + 10; wx < x + w - 14; wx += 18) {
+            if (s.r() < 0.35)
+              s.add(
+                `<rect x="${f(wx)}" y="${f(wy)}" width="8" height="10" fill="${s.r() < 0.7 ? ORANGE : CREAM}"/>`,
+              )
+          }
+        }
+      }
+      x += w + s.between(0, 8)
+    }
+  }
+  skyline(440, '#3b3360', 120, 260, false)
+  skyline(540, '#1c1a34', 100, 280, true)
+  s.rect('#14122a', 540, 60)
+  return s.toString()
+}
+
+function lavender() {
+  const s = new Scene(163)
+  s.bands(['#e8d6c4', '#e6c9b6', '#e2b9a4', '#dca592'], 0, 300)
+  s.sun(470, 220, 40, ORANGE, '#f0dcc6')
+  s.hills(
+    300,
+    [
+      [8, 400, 1],
+      [4, 140, 2],
+    ],
+    '#9a8aa0',
+  )
+  s.rect('#6e5f86', 310, 290)
+  // Fileiras em perspectiva até o horizonte
+  for (let i = -12; i <= 12; i++) {
+    const xb = 350 + i * 70
+    const xt = 350 + i * 12
+    s.poly(
+      [
+        [xt - 4, 310],
+        [xt + 4, 310],
+        [xb + 22, 600],
+        [xb - 22, 600],
+      ],
+      '#8a78a8',
     )
   }
-  // Trilha e folhas no chão
+  for (let i = -12; i <= 12; i++) {
+    const xb = 350 + i * 70
+    const xt = 350 + i * 12
+    s.poly(
+      [
+        [xt, 310],
+        [xt + 4, 310],
+        [xb + 22, 600],
+        [xb, 600],
+      ],
+      '#7a6898',
+    )
+  }
+  s.drop(120, 330, 26, '#4f5a44', '#424c38')
   s.add(
-    `<path d="M 280 600 C 320 520, 380 480, 350 430 L 362 430 C 400 480, 400 540, 440 600 Z" fill="#d8b08a" opacity="0.85"/>`,
+    `<rect x="560" y="286" width="44" height="30" fill="${CREAM}"/><polygon points="554,286 582,268 610,286" fill="${ORANGE}"/><polygon points="582,268 610,286 582,286" fill="${ORANGE_SHADE}"/>`,
   )
-  const leaves: string[] = []
-  for (let i = 0; i < 120; i++) {
-    leaves.push(
-      `<ellipse cx="${f(s.between(0, W))}" cy="${f(s.between(440, 600))}" rx="3.5" ry="2" fill="${crowns[i % crowns.length]}" transform="rotate(${f(s.between(0, 180))})"/>`,
+  return s.toString()
+}
+
+function space() {
+  const s = new Scene(167)
+  s.bands(['#0f1024', '#14152e', '#1a1b38', '#202242'], 0, 600)
+  s.stars(200, 600, CREAM, 1.6)
+  // Planeta com anel laranja
+  const ring = (sweep: number, color: string) =>
+    s.add(
+      `<path d="M 50 200 A 150 28 0 0 ${sweep} 350 200" fill="none" stroke="${color}" stroke-width="12" transform="rotate(-18 200 200)"/>`,
+    )
+  ring(1, ORANGE_SHADE)
+  s.sun(200, 200, 80, '#7a8cb8')
+  s.add(`<path d="M 200 120 A 80 80 0 0 1 200 280 Z" fill="#5f709c"/>`)
+  ring(0, ORANGE)
+  s.sun(560, 460, 24, '#c9a98a')
+  s.add(`<path d="M 560 436 A 24 24 0 0 1 560 484 Z" fill="#a8876c"/>`)
+  // Estação orbital ao longe
+  s.add(
+    `<g fill="#9aa3c0"><rect x="520" y="140" width="60" height="6"/><rect x="544" y="128" width="12" height="30"/><rect x="500" y="132" width="20" height="22"/><rect x="580" y="132" width="20" height="22"/></g>`,
+  )
+  return s.toString()
+}
+
+function underwater() {
+  const s = new Scene(173)
+  s.bands(
+    ['#3f8a96', '#357c8b', '#2c6d7e', '#245e70', '#1d5062', '#174254'],
+    0,
+    600,
+  )
+  // Raios de luz em faixas chapadas mais claras
+  for (const [x, w] of [
+    [120, 40],
+    [260, 60],
+    [470, 50],
+    [600, 30],
+  ]) {
+    s.poly(
+      [
+        [x, 0],
+        [x + w, 0],
+        [x + w * 3 - 60, 600],
+        [x + w * 2 - 80, 600],
+      ],
+      '#ffffff22',
     )
   }
-  s.add(leaves.join(''))
-  return s.vignette(0.45).toString()
+  s.hills(
+    540,
+    [
+      [14, 300, 1],
+      [6, 120, 2],
+    ],
+    '#c9b88c',
+  )
+  // Algas
+  for (const [x, h] of [
+    [50, 240],
+    [90, 180],
+    [610, 220],
+    [660, 280],
+    [570, 150],
+  ]) {
+    const d: string[] = [`M ${x} 600`]
+    for (let y = 600; y > 600 - h; y -= 40)
+      d.push(`q ${y % 80 ? 18 : -18} -20 0 -40`)
+    s.add(
+      `<path d="${d.join(' ')}" fill="none" stroke="#2f6a4a" stroke-width="14" stroke-linecap="round"/>`,
+    )
+  }
+  // Bolhas e peixes
+  for (let i = 0; i < 18; i++) {
+    s.add(
+      `<circle cx="${f(s.between(140, 560))}" cy="${f(s.between(40, 400))}" r="${f(s.between(3, 8))}" fill="none" stroke="#a9d2d2" stroke-width="2"/>`,
+    )
+  }
+  for (const [x, y, sc] of [
+    [180, 160, 1],
+    [230, 190, 0.7],
+    [520, 300, 1.2],
+    [470, 330, 0.8],
+  ] as Point3[]) {
+    s.add(
+      `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="0" rx="22" ry="11" fill="${ORANGE}"/><path d="M 0 -11 A 22 11 0 0 1 0 11 Z" fill="${ORANGE_SHADE}" transform="scale(-1 1)"/><polygon points="18,0 34,-10 34,10" fill="${ORANGE_SHADE}"/><circle cx="-12" cy="-2" r="2" fill="#174254"/></g>`,
+    )
+  }
+  return s.toString()
+}
+
+function canyon() {
+  const s = new Scene(179)
+  s.bands(['#e6d6bf', '#ecd2b0', '#efc79c', '#eeb98a'], 0, 260)
+  s.sun(350, 150, 36, ORANGE, CREAM)
+  s.rect('#6a3a2a', 300, 300)
+  // Paredes do cânion, cada camada mais escura e mais perto
+  s.add(
+    `<path d="M -20 260 L 200 260 L 220 300 L 280 300 L 290 600 L -20 600 Z" fill="#c9825a"/>`,
+  )
+  s.add(
+    `<path d="M 720 260 L 480 260 L 470 300 L 420 300 L 410 600 L 720 600 Z" fill="#c9825a"/>`,
+  )
+  s.add(
+    `<path d="M -20 320 L 140 320 L 160 380 L 230 384 L 250 600 L -20 600 Z" fill="#a9603e"/>`,
+  )
+  s.add(
+    `<path d="M 720 310 L 560 310 L 540 370 L 470 380 L 450 600 L 720 600 Z" fill="#a9603e"/>`,
+  )
+  s.add(
+    `<path d="M -20 420 L 90 420 L 110 480 L 200 490 L 200 600 L -20 600 Z" fill="#7f4430"/>`,
+  )
+  s.add(
+    `<path d="M 720 420 L 600 410 L 580 470 L 500 486 L 500 600 L 720 600 Z" fill="#7f4430"/>`,
+  )
+  for (const y of [280, 344, 448])
+    s.add(
+      `<rect x="0" y="${y}" width="${W}" height="3" fill="#ffffff" opacity="0.12"/>`,
+    )
+  // Rio no fundo do cânion
+  s.add(
+    `<path d="M 330 300 C 320 400, 380 460, 340 600 L 420 600 C 450 470, 360 400, 360 300 Z" fill="#6fa0a0"/>`,
+  )
+  s.dashes(330, 590, '#a9cbc6', 10, 330, 420)
+  return s.toString()
+}
+
+function terraces() {
+  const s = new Scene(181)
+  s.bands(['#d6dfcf', '#cbd6c2', '#bfcdb5'], 0, 220)
+  s.sun(540, 110, 30, ORANGE, CREAM)
+  s.ridge(200, 30, '#9fb39a')
+  // Terraços: faixas curvas alternando campo e lâmina d'água
+  for (let i = 0; i < 9; i++) {
+    const y = 210 + i * 46
+    const field = i % 2 === 0
+    s.hills(
+      y,
+      [
+        [18 + i * 2, 700, 0.6],
+        [6, 200, i],
+      ],
+      field ? (i % 4 === 0 ? '#7fa06a' : '#6a9058') : '#a9c4bc',
+    )
+    s.hills(
+      y + 6,
+      [
+        [18 + i * 2, 700, 0.6],
+        [6, 200, i],
+      ],
+      field ? '#5d8050' : '#94b3ab',
+    )
+  }
+  s.add(
+    `<rect x="580" y="300" width="40" height="26" fill="${CREAM}"/><polygon points="572,300 600,280 628,300" fill="${ORANGE}"/><polygon points="600,280 628,300 600,300" fill="${ORANGE_SHADE}"/>`,
+  )
+  return s.toString()
+}
+
+function snowVillage() {
+  const s = new Scene(191)
+  s.bands(['#1f2a46', '#26345a', '#2e3f6a', '#384c7c'], 0, 380)
+  s.stars(70, 300, CREAM, 1.4)
+  s.sun(560, 100, 30, '#efe3c4')
+  s.mountain(160, 380, 420, 200, '#5a6c94', '#475882', '#c9d2e0')
+  s.mountain(520, 380, 480, 230, '#5a6c94', '#475882', '#c9d2e0')
+  s.hills(
+    390,
+    [
+      [14, 500, 1],
+      [6, 160, 2],
+    ],
+    '#d8dfe8',
+  )
+  s.hills(
+    470,
+    [
+      [18, 600, 3],
+      [6, 200, 0.4],
+    ],
+    '#c4cede',
+  )
+  // Casinhas com telhado de neve e janelas acesas
+  for (const [x, y, w] of [
+    [70, 440, 70],
+    [170, 460, 56],
+    [520, 450, 66],
+    [610, 430, 60],
+  ] as Point3[]) {
+    const h = w * 0.7
+    s.add(
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#6a4a40"/>` +
+        `<rect x="${x + w / 2}" y="${y}" width="${w / 2}" height="${h}" fill="#563b33"/>` +
+        `<polygon points="${x - 8},${y + 2} ${x + w / 2},${y - w * 0.45} ${x + w + 8},${y + 2}" fill="#eef1f5"/>` +
+        `<rect x="${x + w * 0.2}" y="${y + h * 0.3}" width="12" height="14" fill="${ORANGE}"/>`,
+    )
+  }
+  for (const [x, h] of [
+    [30, 90],
+    [260, 70],
+    [460, 80],
+    [680, 100],
+  ])
+    s.pine(x, 500, h, '#2c3e4e', '#22323f')
+  s.hills(
+    560,
+    [
+      [8, 400, 1],
+      [4, 120, 0.4],
+    ],
+    '#b2bed0',
+  )
+  return s.toString()
+}
+
+function autumn() {
+  const s = new Scene(197)
+  s.bands(['#ecd9bc', '#e9ccaa', '#e4bd98', '#dcac86'], 0, 320)
+  s.sun(530, 170, 38, ORANGE, CREAM)
+  s.hills(
+    310,
+    [
+      [10, 400, 1],
+      [4, 140, 2],
+    ],
+    '#b59a6e',
+  )
+  s.hills(
+    380,
+    [
+      [16, 500, 2.4],
+      [6, 180, 0.6],
+    ],
+    '#8f7a4e',
+  )
+  s.hills(
+    520,
+    [
+      [10, 420, 1],
+      [4, 130, 2],
+    ],
+    '#6d5a3a',
+  )
+  // Trilha
+  s.add(
+    `<path d="M 340 380 L 360 380 C 380 450, 440 520, 450 600 L 300 600 C 320 520, 340 450, 340 380 Z" fill="#e2c9a0"/>`,
+  )
+  for (const [x, y, r, c] of [
+    [80, 440, 34, 0],
+    [170, 470, 26, 1],
+    [250, 400, 20, 2],
+    [470, 410, 22, 1],
+    [560, 460, 30, 0],
+    [650, 430, 36, 2],
+  ] as Array<[number, number, number, number]>) {
+    const [fill, shade] = [
+      [ORANGE, ORANGE_SHADE],
+      ['#c9563c', '#a3432f'],
+      ['#d9a04e', '#b8823a'],
+    ][c]
+    s.add(
+      `<rect x="${x - 3}" y="${y - 8}" width="6" height="${r * 0.6}" fill="#4a3a2c"/>`,
+    )
+    s.drop(x, y - 6, r, fill, shade)
+  }
+  // Folhas no chão
+  for (let i = 0; i < 40; i++) {
+    s.add(
+      `<circle cx="${f(s.between(0, W))}" cy="${f(s.between(540, 600))}" r="${f(s.between(2, 4))}" fill="${[ORANGE, '#c9563c', '#d9a04e'][i % 3]}"/>`,
+    )
+  }
+  return s.toString()
 }
 
 function moonSea() {
-  const s = new Scene(233)
-  s.sky([
-    [0, '#050a1e'],
-    [0.6, '#16244a'],
-  ])
-  s.stars(160, 320)
-  s.glow(350, 170, 220, '#dfe6ff', 0.4)
+  const s = new Scene(199)
+  s.bands(['#18203a', '#1e2848', '#253256', '#2d3d66'], 0, 340)
+  s.stars(80, 300, CREAM, 1.5)
+  s.sun(350, 180, 90, '#efe3c4', '#2f3f68')
   s.add(
-    `<circle cx="350" cy="170" r="74" fill="#eef0f7"/>` +
-      `<circle cx="326" cy="150" r="14" fill="#d5d9e6"/><circle cx="378" cy="196" r="10" fill="#d5d9e6"/><circle cx="372" cy="140" r="7" fill="#dadeea"/>`,
+    `<circle cx="318" cy="150" r="14" fill="#ded0ae"/><circle cx="380" cy="210" r="20" fill="#ded0ae"/><circle cx="390" cy="140" r="8" fill="#ded0ae"/>`,
   )
-  s.cloud(180, 230, 0.9, '#2a3a66', 0.8).cloud(540, 210, 0.8, '#2a3a66', 0.8)
-  s.rect(
-    s.linear([
-      [0, '#1d2d55'],
-      [1, '#070d22'],
-    ]),
-    340,
-    H - 340,
-  )
-  const lines: string[] = []
-  for (let i = 0; i < 26; i++) {
-    const y = 346 + i * 10
-    const w = 24 + i * 3 + s.between(-8, 8)
-    lines.push(
-      `<rect x="${f(350 - w / 2 + s.between(-10, 10))}" y="${y}" width="${f(w)}" height="2.5" rx="1.2" opacity="${f(0.7 - i * 0.022)}"/>`,
+  s.bands(['#1c2a46', '#18243e', '#141f36', '#101a2e'], 340, 600)
+  // Reflexo da lua: coluna de traços
+  for (let i = 0; i < 12; i++) {
+    const y = 352 + i * 20
+    const w = 120 - i * 4 - s.between(0, 40)
+    s.add(
+      `<rect x="${f(350 - w / 2 + s.between(-12, 12))}" y="${y}" width="${f(w)}" height="5" rx="2.5" fill="#cfc4a6"/>`,
     )
   }
-  s.add(`<g fill="#e6ebff" filter="${s.blur(1.2)}">${lines.join('')}</g>`)
-  s.shimmer(350, H, '#5a6aa0', 50)
-  return s.vignette(0.45).toString()
+  s.dashes(350, 590, '#2a3a5c', 30)
+  s.add(
+    `<path d="M -20 600 L -20 380 C 60 380, 120 420, 160 600 Z" fill="#0a1020"/>`,
+  )
+  s.add(
+    `<rect x="70" y="330" width="16" height="70" fill="#0a1020"/><rect x="66" y="320" width="24" height="12" fill="${ORANGE}"/>`,
+  )
+  return s.toString()
 }
 
 export const scenes = {
