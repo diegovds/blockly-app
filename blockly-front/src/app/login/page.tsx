@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { getSessionState } from '@/lib/auth'
 import LoginForm from './_components/LoginForm'
 
-export const metadata: Metadata = { title: 'My BLOCKLY Maze | Login' }
+export const metadata: Metadata = { title: 'Login' }
 
 export default async function Login() {
   const { session, hasRejectedAuthToken } = await getSessionState()

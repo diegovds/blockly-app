@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { getSessionState } from '@/lib/auth'
 import RegisterForm from './_components/RegisterForm'
 
-export const metadata: Metadata = { title: 'My BLOCKLY Maze | Cadastro' }
+export const metadata: Metadata = { title: 'Cadastro' }
 
 export default async function Register() {
   const { session, hasRejectedAuthToken } = await getSessionState()

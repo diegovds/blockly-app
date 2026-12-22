@@ -11,7 +11,7 @@ import {
 import { Metadata } from 'next'
 import DashboardClient from './_components/DashboardClient'
 
-export const metadata: Metadata = { title: 'My BLOCKLY Maze | Dashboard' }
+export const metadata: Metadata = { title: 'Dashboard' }
 
 type Props = { searchParams: Promise<{ page?: string }> }
 

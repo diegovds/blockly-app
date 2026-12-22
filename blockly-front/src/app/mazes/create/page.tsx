@@ -3,7 +3,7 @@ import { getSession } from '@/lib/auth'
 import { Metadata } from 'next'
 import CreateClient from './_components/CreateClient'
 
-export const metadata: Metadata = { title: 'My BLOCKLY Maze | Criar jogo' }
+export const metadata: Metadata = { title: 'Criar jogo' }
 
 type Props = { searchParams: Promise<{ name?: string }> }
 

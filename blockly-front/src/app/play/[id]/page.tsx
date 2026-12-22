@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!maze) return { title: 'Jogar' }
   // Quem compartilha a tela de jogar também leva nome e prévia
   return mazeMetadata(maze, {
-    title: `Jogar: ${maze.name} — My BLOCKLY Maze`,
+    title: `Jogar: ${maze.name}`,
     path: `/play/${id}`,
   })
 }

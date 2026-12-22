@@ -8,7 +8,7 @@ import {
 import { Metadata } from 'next'
 import SearchClient from './_components/SearchClient'
 
-export const metadata: Metadata = { title: 'My BLOCKLY Maze | Busca' }
+export const metadata: Metadata = { title: 'Busca' }
 
 type Props = {
   searchParams: Promise<{ q?: string; codePage?: string; namePage?: string }>

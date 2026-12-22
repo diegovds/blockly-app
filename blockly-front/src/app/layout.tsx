@@ -34,7 +34,12 @@ export const metadata: Metadata = {
   // Base das URLs relativas (como /opengraph-image.png): as redes sociais
   // precisam do endereço completo para mostrar a imagem do link
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: 'My BLOCKLY Maze',
+  // As páginas passam só o próprio nome (title: 'Sobre'); o template
+  // completa. Sem title, como na home, fica o default
+  title: {
+    default: 'My BLOCKLY Maze',
+    template: 'My BLOCKLY Maze | %s',
+  },
   description:
     'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
   icons: {

@@ -7,8 +7,8 @@ import {
 } from '@tanstack/react-query'
 import { HomeClient } from './_components/HomeClient'
 
+// Sem title: vale o default do layout (só o nome do site)
 export const metadata = {
-  title: 'My Blockly Maze',
   description:
     'Crie, resolva e compartilhe jogos de labirinto com programação visual.',
 }

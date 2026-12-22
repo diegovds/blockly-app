@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!maze) return { title: 'Jogo não encontrado' }
   // Link compartilhado ('Copiar link' leva a esta página): nome e prévia
   return mazeMetadata(maze, {
-    title: `My BLOCKLY Maze | ${maze.name}`,
+    title: maze.name,
     path: `/mazes/${id}`,
   })
 }

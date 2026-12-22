@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ExampleLevel } from '@/components/ExampleLevel'
 
 export const metadata: Metadata = {
-  title: 'My BLOCKLY Maze | Sobre',
+  title: 'Sobre',
   description:
     'Desenhe um labirinto, publique com um link e deixe quem jogar resolver com blocos de programação.',
 }
