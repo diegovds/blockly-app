@@ -29,7 +29,7 @@ const steps = [
 
 export default function About() {
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-background">
+    <div className="flex-1 bg-background">
       <section className="bg-ink px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-9 lg:py-16">
         <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-16">
           <div className="max-w-xl">

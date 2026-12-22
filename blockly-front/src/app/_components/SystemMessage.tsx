@@ -24,7 +24,7 @@ export function SystemMessage({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-[calc(100dvh-72px)] items-center justify-center bg-background px-4 py-12 sm:px-6">
+    <div className="flex flex-1 items-center justify-center bg-background px-4 py-12 sm:px-6">
       <div className="w-full max-w-[440px] text-center">
         {visual && <div className="mb-8 flex justify-center">{visual}</div>}
         <p className="mb-3 font-mono text-xs text-ink-3">{label}</p>

@@ -71,7 +71,9 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}
     >
-      <body className="font-sans">
+      {/* Coluna: navbar, conteúdo (flex-1) e rodapé. Em página curta, o rodapé
+          fica no fim da tela; o dvh acompanha a barra do navegador no celular */}
+      <body className="flex min-h-dvh flex-col font-sans">
         <QueryClientContext>
           <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
           {/* Suspense: o useSearchParams dele não tira o resto do HTML estático */}
@@ -80,7 +82,8 @@ export default async function RootLayout({
           </Suspense>
           <ScrollToTop />
           <Navbar user={session ? { name: session.user.name } : null} />
-          <main className="min-h-[calc(100vh-72px)]">{children}</main>
+          {/* As páginas usam flex-1 para preencher o main */}
+          <main className="flex flex-1 flex-col">{children}</main>
           <Footer />
           <Toaster
             position="bottom-right"

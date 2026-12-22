@@ -74,7 +74,7 @@ export default function Loading() {
   return (
     <div
       role="status"
-      className="loading-root flex min-h-[calc(100dvh-72px)] flex-col items-center justify-center bg-background px-4 sm:px-6"
+      className="loading-root flex flex-1 flex-col items-center justify-center bg-background px-4 sm:px-6"
     >
       <style>{`
         .loading-root {

@@ -51,7 +51,7 @@ export default function DashboardClient() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-9">
+    <div className="flex-1 bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-9">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-semibold leading-tight text-ink">

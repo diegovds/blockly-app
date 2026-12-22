@@ -9,7 +9,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Carregando jogos…"
-      className="min-h-[calc(100vh-72px)] bg-background"
+      className="flex-1 bg-background"
     >
       <HomeHero loading />
 

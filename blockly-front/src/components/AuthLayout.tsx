@@ -31,7 +31,7 @@ export function AuthLayout({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-[calc(100dvh-72px)] items-start justify-center bg-background px-4 py-8 sm:items-center sm:px-6 sm:py-12">
+    <div className="flex flex-1 items-start justify-center bg-background px-4 py-8 sm:items-center sm:px-6 sm:py-12">
       <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-ink/10 bg-surface shadow-[0_12px_32px_-20px_hsl(var(--ink)/0.25)]">
         <MazePreview
           maze={MAZES[variant]}

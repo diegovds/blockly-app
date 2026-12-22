@@ -9,7 +9,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Buscando jogos…"
-      className="min-h-[calc(100vh-72px)] bg-background px-4 py-6 sm:px-6 sm:py-7 lg:px-9"
+      className="flex-1 bg-background px-4 py-6 sm:px-6 sm:py-7 lg:px-9"
     >
       <Suspense>
         <SearchLoadingHeader />

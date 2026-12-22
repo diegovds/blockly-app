@@ -19,7 +19,7 @@ export function HomeClient() {
   useRememberList('Jogos')
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-background">
+    <div className="flex-1 bg-background">
       <HomeHero totalMazes={meta?.totalCategories} loading={isLoading} />
 
       <section id="jogos" className="px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-9">
