@@ -33,12 +33,12 @@ export function CreateSkeleton() {
     <div
       role="status"
       aria-label="Carregando o editor…"
-      className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+      className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
       style={{ background: 'hsl(219,46%,7%)' }}
     >
       <div aria-hidden className="contents">
         {/* ── Barra do topo ── */}
-        <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2 lg:h-14 lg:px-5 lg:py-0">
+        <div className="bleed-rule flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2 md:px-9 lg:h-14 lg:py-0">
           <div className="min-w-0 flex-1">
             <p className="hidden font-mono text-xs text-white/45 sm:block">
               // editor de labirinto

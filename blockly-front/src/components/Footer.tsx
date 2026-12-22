@@ -28,69 +28,72 @@ export function Footer() {
   if (FULLSCREEN.some((re) => re.test(pathname))) return null
 
   return (
-    <footer className="bg-ink px-4 text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] sm:px-6 lg:px-9">
-      <div className="flex flex-col items-center gap-5 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
-        <div className="flex flex-col items-center gap-1 sm:items-start">
-          <BrandLogo dark small />
-          <p>
-            Feito por{' '}
-            <a
-              href={PORTFOLIO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`font-medium text-white/85 ${LINK}`}
-            >
-              Diego Viana
-              <span className="sr-only"> (portfólio, abre em nova aba)</span>
-            </a>
-          </p>
-        </div>
-
-        <nav aria-label="Rodapé">
-          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            <li>
-              <Link href="/about" className={LINK}>
-                Sobre
-              </Link>
-            </li>
-            <li>
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${EXTERNAL} ${LINK}`}
-              >
-                GitHub
-                <Icon name="arrowUpRight" size={12} />
-                <span className="sr-only"> (abre em nova aba)</span>
-              </a>
-            </li>
-            <li>
+    <footer className="bg-ink text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)]">
+      {/* Faixa na largura da tela; o miolo para em 1600px, como o conteúdo */}
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-9">
+        <div className="flex flex-col items-center gap-5 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="flex flex-col items-center gap-1 sm:items-start">
+            <BrandLogo dark small />
+            <p>
+              Feito por{' '}
               <a
                 href={PORTFOLIO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${EXTERNAL} ${LINK}`}
+                className={`font-medium text-white/85 ${LINK}`}
               >
-                Portfólio
-                <Icon name="arrowUpRight" size={12} />
-                <span className="sr-only"> (abre em nova aba)</span>
+                Diego Viana
+                <span className="sr-only"> (portfólio, abre em nova aba)</span>
               </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+            </p>
+          </div>
 
-      <div className="flex items-center justify-center gap-6 border-t border-white/10 py-4 text-xs text-white/55 sm:justify-between">
-        <span className="tabular-nums">© {new Date().getFullYear()}</span>
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0 })}
-          className={`inline-flex items-center gap-1.5 ${LINK}`}
-        >
-          Voltar ao topo
-          <Icon name="arrowUp" size={14} />
-        </button>
+          <nav aria-label="Rodapé">
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+              <li>
+                <Link href="/about" className={LINK}>
+                  Sobre
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${EXTERNAL} ${LINK}`}
+                >
+                  GitHub
+                  <Icon name="arrowUpRight" size={12} />
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PORTFOLIO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${EXTERNAL} ${LINK}`}
+                >
+                  Portfólio
+                  <Icon name="arrowUpRight" size={12} />
+                  <span className="sr-only"> (abre em nova aba)</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="bleed-rule-top flex items-center justify-center gap-6 border-t border-white/10 py-4 text-xs text-white/55 sm:justify-between">
+          <span className="tabular-nums">© {new Date().getFullYear()}</span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0 })}
+            className={`inline-flex items-center gap-1.5 ${LINK}`}
+          >
+            Voltar ao topo
+            <Icon name="arrowUp" size={14} />
+          </button>
+        </div>
       </div>
     </footer>
   )

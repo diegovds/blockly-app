@@ -82,8 +82,12 @@ export default async function RootLayout({
           </Suspense>
           <ScrollToTop />
           <Navbar user={session ? { name: session.user.name } : null} />
-          {/* As páginas usam flex-1 para preencher o main */}
-          <main className="flex flex-1 flex-col">{children}</main>
+          {/* As páginas usam flex-1 para preencher o main. O conteúdo para em
+              1600px; navbar e rodapé ocupam a tela toda, com o miolo nessa
+              mesma largura */}
+          <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col">
+            {children}
+          </main>
           <Footer />
           <Toaster
             position="bottom-right"

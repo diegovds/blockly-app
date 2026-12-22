@@ -22,15 +22,15 @@ export function PlaySkeleton() {
     <div
       role="status"
       aria-label="Carregando o jogo…"
-      className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+      className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
       style={{ background: 'hsl(219,46%,7%)' }}
     >
       {/* ── Barra do topo ── */}
       <div
         aria-hidden
-        className="flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4"
+        className="bleed-rule flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4 md:px-9"
       >
-        <span className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-white/60">
+        <span className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-white/60 md:-ml-2">
           <Icon name="arrowLeft" />
           <span className="hidden sm:inline">Jogo</span>
         </span>

@@ -78,7 +78,7 @@ export default function Navbar({ user }: Props) {
       {/* Fio claro embaixo (inset, sem mudar os 72px): separa a navbar das
           páginas escuras, como jogar e detalhes, que têm a mesma cor */}
       <header className="sticky top-0 z-40 h-[72px] bg-ink text-white shadow-[inset_0_-1px_0_rgb(255_255_255_/_0.08)]">
-        <div className="flex h-full items-center gap-3 px-4 md:gap-6 md:px-9">
+        <div className="mx-auto flex h-full max-w-[1600px] items-center gap-3 px-4 md:gap-6 md:px-9">
           <BrandLogo dark className="shrink-0 text-[18px] md:text-[20px]" />
 
           {/* Busca completa a partir de lg; entre md e lg vira um ícone */}
@@ -177,15 +177,11 @@ export default function Navbar({ user }: Props) {
       <div
         id="mobile-menu"
         inert={!open}
-        className={`fixed top-[72px] z-40 border-b border-white/10 bg-ink px-4 pb-4 pt-3 transition-[clip-path,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-x-0 top-[72px] z-40 border-b border-white/10 bg-ink px-4 pb-4 pt-3 transition-[clip-path,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden ${
           open
             ? 'visible [clip-path:inset(0_0_0_0)]'
             : 'invisible [clip-path:inset(0_0_100%_0)]'
         }`}
-        style={{
-          left: 'max(0px, calc((100vw - 1600px) / 2))',
-          right: 'max(0px, calc((100vw - 1600px) / 2))',
-        }}
       >
         {/* Na mesma página (/search?q=...) a rota não muda: fecha no envio */}
         <NavSearch onSearch={() => setOpen(false)} />

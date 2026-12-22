@@ -78,9 +78,6 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
     min-height: 100dvh;
-    max-width: 1600px;
-    margin-left: auto;
-    margin-right: auto;
   }
 
   ::-webkit-scrollbar {
@@ -219,6 +216,41 @@
 /* Cards da grade: entram todos juntos, num fade curto, quando trocam de
    lugar com o skeleton. Sem deslocamento nem sequência: o skeleton já
    mostrou onde cada um fica */
+/* Seção escura que vai até as bordas da tela, como navbar e rodapé, com o
+   conteúdo dentro dos 1600px do main: o border-image com outset só nas
+   laterais pinta a cor para fora da caixa. Não mexe no layout, não cria
+   rolagem horizontal e acompanha a altura exata da seção */
+.bleed-ink {
+  border-image: linear-gradient(hsl(var(--ink)) 0 0) fill 0 / 0 / 0 100vmax;
+}
+
+/* Linha de baixo da barra do painel, até as bordas da tela: o degradê
+   desenha só o último pixel (onde fica o border-b) e o resto é transparente */
+.bleed-rule {
+  border-image: linear-gradient(
+      to top,
+      rgb(255 255 255 / 0.1) 1px,
+      transparent 1px
+    )
+    fill 0 / 0 / 0 100vmax;
+}
+
+/* Variação com a linha em cima (border-t), para o rodapé */
+.bleed-rule-top {
+  border-image: linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.1) 1px,
+      transparent 1px
+    )
+    fill 0 / 0 / 0 100vmax;
+}
+
+/* O mesmo para o painel fixo de jogar e criar (e seus skeletons), que usa
+   um tom mais escuro que a navbar */
+.bleed-panel {
+  border-image: linear-gradient(hsl(219 46% 7%) 0 0) fill 0 / 0 / 0 100vmax;
+}
+
 .card-in {
   animation: card-in 150ms cubic-bezier(0.2, 0, 0, 1) both;
 }

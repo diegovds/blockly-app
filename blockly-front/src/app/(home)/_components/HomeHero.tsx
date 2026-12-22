@@ -9,7 +9,7 @@ type Props = {
 
 export function HomeHero({ totalMazes, loading = false }: Props) {
   return (
-    <section className="bg-ink px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-9">
+    <section className="bleed-ink bg-ink px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-9">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-[620px]">
           <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight text-white">

@@ -35,7 +35,7 @@ export default function MazeDetailClient({ maze }: Props) {
   }
 
   return (
-    <div className="flex-1 bg-ink text-white">
+    <div className="bleed-ink flex-1 bg-ink text-white">
       <div className="mx-auto max-w-[1140px] px-4 pb-12 pt-6 sm:px-6 lg:px-9">
         <BackToList />
 

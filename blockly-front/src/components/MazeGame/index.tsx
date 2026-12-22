@@ -1143,17 +1143,17 @@ export default function MazeGame({
       `}</style>
 
       <div
-        className="fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+        className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{ background: 'hsl(219,46%,7%)' }}
       >
         {/* ── Barra do topo ── */}
-        <div className="flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4">
+        <div className="bleed-rule flex h-14 shrink-0 items-center gap-1.5 border-b border-white/10 px-2 sm:gap-2 sm:px-4 md:px-9">
           <Link
             href={backUrl}
             onClick={onBack}
             prefetch={false}
             aria-label="Voltar para o jogo"
-            className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white/90"
+            className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white/90 md:-ml-2"
           >
             <Icon name="arrowLeft" />
             <span className="hidden sm:inline">Jogo</span>
