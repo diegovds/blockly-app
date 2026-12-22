@@ -18,7 +18,10 @@ Crie um `.env.local` na raiz de `blockly-front`:
 
 ```env
 NEXT_PUBLIC_BACKEND_URL=http://localhost:3333
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+O `NEXT_PUBLIC_SITE_URL` é o endereço do próprio site, usado nas imagens dos links compartilhados. Sem ele, vale o domínio de produção.
 
 Deixe a API rodando (veja [`../blockly-back`](../blockly-back)) e então:
 

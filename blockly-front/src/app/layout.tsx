@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar'
 import { NavHistoryTracker } from '@/components/NavHistoryTracker'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { getSessionState } from '@/lib/auth'
+import { env } from '@/lib/env'
 import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
@@ -30,6 +31,9 @@ const jetBrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  // Base das URLs relativas (como /opengraph-image.png): as redes sociais
+  // precisam do endereço completo para mostrar a imagem do link
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: 'My BLOCKLY Maze',
   description:
     'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
