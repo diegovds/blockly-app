@@ -70,24 +70,6 @@ const config: Config = {
         mono: ['var(--font-mono)', 'monospace'],
         sans: ['var(--font-ui)', 'sans-serif'],
       },
-      keyframes: {
-        'fade-up': {
-          '0%': { opacity: '0', transform: 'translateY(16px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 8px hsl(var(--primary) / 0.3)' },
-          '50%': { boxShadow: '0 0 24px hsl(var(--primary) / 0.6)' },
-        },
-        scanline: {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(100vh)' },
-        },
-      },
-      animation: {
-        'fade-up': 'fade-up 0.4s ease-out both',
-        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
-      },
     },
   },
   plugins: [],
