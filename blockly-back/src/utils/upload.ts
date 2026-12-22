@@ -183,7 +183,10 @@ export async function saveSeedImage(
       .end(buffer)
   })
 
-  return `${CLOUDINARY_PREFIX}${result.public_id}`
+  // URL com a versão (…/upload/v123/seed/…): o nome do arquivo se repete a
+  // cada seed e o Cloudinary manda cache imutável de 30 dias, então sem a
+  // versão o navegador continuaria mostrando a imagem anterior
+  return result.secure_url
 }
 
 export async function deleteFile(filename: string): Promise<void> {
