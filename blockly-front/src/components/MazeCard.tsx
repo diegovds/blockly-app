@@ -50,7 +50,6 @@ export default function MazeCard({
 }: Props) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
-  const delay = `${index * 60}ms`
   const authorName = authorNameProp ?? maze.user?.name ?? 'desconhecido'
   const levels = 'levels' in maze ? maze.levels : undefined
   const levelCount = parseLevels(levels).length
@@ -64,10 +63,9 @@ export default function MazeCard({
 
   return (
     <article
-      className={`maze-card group relative flex animate-fade-up ${
+      className={`maze-card card-in group relative flex ${
         compactOnMobile ? 'flex-row sm:flex-col' : 'flex-col'
       }`}
-      style={{ animationDelay: delay }}
     >
       {/* Delete icon — aparece no hover, canto superior direito */}
       {onDelete && (

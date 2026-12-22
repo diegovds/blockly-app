@@ -254,7 +254,20 @@
   animation: bar-grow 1000ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+/* Cards da grade: entram todos juntos, num fade curto, quando trocam de
+   lugar com o skeleton. Sem deslocamento nem sequência: o skeleton já
+   mostrou onde cada um fica */
+.card-in {
+  animation: card-in 150ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .card-in,
   .chart-reveal,
   .chart-area,
   .bar-grow {
