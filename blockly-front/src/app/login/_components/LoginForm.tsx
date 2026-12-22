@@ -1,11 +1,11 @@
 'use client'
 
+import { AuthIntro, LOGIN_INTRO } from '@/components/AuthIntro'
 import { AuthLayout } from '@/components/AuthLayout'
 import { FormField } from '@/components/ui/form-field'
 import { useLogin } from '@/hooks/use-login'
 import { emailField, passwordField } from '@/lib/auth-schemas'
 import { zodResolver } from '@hookform/resolvers/zod'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
@@ -41,19 +41,7 @@ export default function LoginForm() {
 
   return (
     <AuthLayout variant="login">
-      <p className="font-mono text-xs text-ink-3">// entrar</p>
-      <h1 className="mt-2 text-balance font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
-        Entre para criar e ver seus jogos
-      </h1>
-      <p className="mt-3 text-sm text-ink-3">
-        Não tem conta?{' '}
-        <Link
-          href="/register"
-          className="rounded font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
-        >
-          Criar conta
-        </Link>
-      </p>
+      <AuthIntro {...LOGIN_INTRO} />
 
       <form
         onSubmit={handleSubmit(onSubmit)}

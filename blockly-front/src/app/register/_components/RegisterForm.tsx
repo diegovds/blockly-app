@@ -1,11 +1,11 @@
 'use client'
 
+import { AuthIntro, REGISTER_INTRO } from '@/components/AuthIntro'
 import { AuthLayout } from '@/components/AuthLayout'
 import { FormField } from '@/components/ui/form-field'
 import { useRegister } from '@/hooks/use-register'
 import { emailField, PASSWORD_MIN, passwordField } from '@/lib/auth-schemas'
 import { zodResolver } from '@hookform/resolvers/zod'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
@@ -63,19 +63,7 @@ export default function RegisterForm() {
 
   return (
     <AuthLayout variant="register">
-      <p className="font-mono text-xs text-ink-3">// nova conta</p>
-      <h1 className="mt-2 text-balance font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
-        Crie uma conta para publicar labirintos
-      </h1>
-      <p className="mt-3 text-sm text-ink-3">
-        Já tem conta?{' '}
-        <Link
-          href="/login"
-          className="rounded font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
-        >
-          Entrar
-        </Link>
-      </p>
+      <AuthIntro {...REGISTER_INTRO} />
 
       <form
         onSubmit={handleSubmit(onSubmit)}
