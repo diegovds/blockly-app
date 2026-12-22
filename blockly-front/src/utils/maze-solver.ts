@@ -109,10 +109,14 @@ const ifElse = (
   },
 })
 
+type Dir = 'F' | 'L' | 'R'
+
 /**
- * Programas candidatos com repetição e lógica, do mais simples ao mais geral.
- * Seguir a parede resolve todo labirinto sem ciclos, mas pode andar em
- * círculos nos demais, então cada candidato é simulado antes de ser usado.
+ * Programas candidatos com repetição e lógica, do mais simples ao mais geral
+ * (no empate de movimentos, vence o que vem antes). Seguir a parede resolve
+ * todo labirinto sem ciclos, mas entra nos becos do caminho; os programas por
+ * prioridade de direção evitam becos que a parede não evita. Qualquer um pode
+ * andar em círculos, então cada candidato é simulado antes de ser usado.
  */
 function candidatePrograms(): BlockState[] {
   const followWall = (hand: 'L' | 'R') => {
@@ -126,7 +130,34 @@ function candidatePrograms(): BlockState[] {
     ])
   }
 
-  return [forever([move()]), followWall('R'), followWall('L')]
+  // Tenta as direções na ordem dada: a primeira com caminho leva um passo
+  // (virar e mover, ou só mover se for em frente); sem nenhuma, é um beco e
+  // o personagem dá meia-volta
+  const byPriority = ([first, second, third]: [Dir, Dir, Dir]) => {
+    const step = (dir: Dir) => (dir === 'F' ? [move()] : [turn(dir), move()])
+    return forever([
+      ifElse(first, step(first), [
+        ifElse(second, step(second), [
+          ifElse(third, step(third), [turn('R'), turn('R')]),
+        ]),
+      ]),
+    ])
+  }
+  const orders: Array<[Dir, Dir, Dir]> = [
+    ['F', 'L', 'R'],
+    ['F', 'R', 'L'],
+    ['L', 'F', 'R'],
+    ['R', 'F', 'L'],
+    ['L', 'R', 'F'],
+    ['R', 'L', 'F'],
+  ]
+
+  return [
+    forever([move()]),
+    followWall('R'),
+    followWall('L'),
+    ...orders.map(byPriority),
+  ]
 }
 
 // ── Simulação (mesmas regras do runMazeBlock do MazeGame) ────────────────────
@@ -141,6 +172,7 @@ function simulate(program: BlockState, maze: Maze) {
   const s = { x: maze.start.x, y: maze.start.y, d: maze.startDir }
   let ticks = MAX_TICKS
   let steps = 0
+  let moves = 0
   const atFinish = () => s.x === finish.x && s.y === finish.y
 
   const pathTo = (dir: string | undefined) => {
@@ -165,6 +197,7 @@ function simulate(program: BlockState, maze: Maze) {
         s.x += dx
         s.y += dy
         steps++
+        moves++
         return true
       }
       case 'maze_turn':
@@ -192,7 +225,7 @@ function simulate(program: BlockState, maze: Maze) {
   }
 
   const ok = runSequence(program) && atFinish()
-  return { ok: ok && steps <= MAX_ANIMATED_STEPS, steps }
+  return { ok: ok && steps <= MAX_ANIMATED_STEPS, steps, moves }
 }
 
 // ── Solução linear ───────────────────────────────────────────────────────────
@@ -260,8 +293,9 @@ export type MazeSolution =
   | { kind: 'unreachable' }
 
 /**
- * Escolhe a solução a mostrar: primeiro um programa com repetição e lógica
- * que funcione neste nível; se nenhum servir, a sequência linear mais curta
+ * Escolhe a solução a mostrar: o programa com repetição e lógica que chega
+ * ao fim com menos movimentos (sem entrar em becos quando há como evitar;
+ * no empate, o mais simples). Se nenhum servir, a sequência linear mais curta
  */
 export function findSolution(
   level: number[][],
@@ -274,9 +308,15 @@ export function findSolution(
   const linear = solveMaze(level, start, startDir, finish)
   if (!linear || linear.length === 0) return { kind: 'unreachable' }
 
+  let best: { program: BlockState; moves: number } | null = null
   for (const program of candidatePrograms()) {
-    if (simulate(program, maze).ok) return { kind: 'loop', program }
+    const result = simulate(program, maze)
+    // Estritamente menor: no empate, fica o candidato anterior (mais simples)
+    if (result.ok && (!best || result.moves < best.moves)) {
+      best = { program, moves: result.moves }
+    }
   }
+  if (best) return { kind: 'loop', program: best.program }
 
   const program = chain(linear.map((a) => (a === 'move' ? move() : turn(a))))!
   if (!simulate(program, maze).ok) return { kind: 'too-long' }
