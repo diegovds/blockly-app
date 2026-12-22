@@ -9,9 +9,9 @@ export const seedUsers = {
     joinedDaysAgo: 260,
   },
   ana: { name: 'Ana Souza', email: 'ana@email.com', joinedDaysAgo: 245 },
-  marcos: {
-    name: 'Marcos Lima',
-    email: 'marcos@email.com',
+  pedro: {
+    name: 'Pedro Alves',
+    email: 'pedro@email.com',
     joinedDaysAgo: 228,
   },
   beatriz: {
@@ -69,7 +69,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Curvas nas dunas',
     scene: 'desert',
-    author: 'marcos',
+    author: 'pedro',
     createdDaysAgo: 219,
     executions: 188,
     levels: ['escada', 'curvaEsquerda', 'curvaDireita'],
@@ -77,7 +77,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Vila na neve',
     scene: 'snowVillage',
-    author: 'marcos',
+    author: 'pedro',
     createdDaysAgo: 19,
     executions: 6,
     levels: ['reta', 'curvaDireita', 'voltaEmU', 'zigueZague'],
@@ -119,7 +119,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Campos de lavanda',
     scene: 'lavender',
-    author: 'marcos',
+    author: 'pedro',
     createdDaysAgo: 63,
     executions: 58,
     levels: ['zigueZague', 'escada', 'serpentina'],
@@ -145,7 +145,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Bifurcações no bosque',
     scene: 'pineForest',
-    author: 'marcos',
+    author: 'pedro',
     createdDaysAgo: 160,
     executions: 76,
     levels: ['labirinto', 'bifurcacao', 'becosSemSaida'],
@@ -253,7 +253,7 @@ export const seedGames: SeedGame[] = [
   {
     name: 'Coração do vulcão',
     scene: 'volcano',
-    author: 'marcos',
+    author: 'pedro',
     createdDaysAgo: 104,
     executions: 23,
     levels: ['labirintoComCiclos', 'circuito', 'labirintoCompleto'],
