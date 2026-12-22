@@ -3,13 +3,9 @@
 import { Icon } from '@/components/ui/icon'
 import { BrandLogo } from '@/components/ui/logo-mark'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
 const PORTFOLIO_URL = 'https://portfoliodiegoviana.vercel.app'
 const REPO_URL = 'https://github.com/diegovds/blockly-app'
-
-// Jogar e criar ocupam a tela inteira (painéis fixos abaixo da navbar)
-const FULLSCREEN = [/^\/play\//, /^\/mazes\/create/]
 
 // Links que abrem outra aba: setinha ↗ depois do texto
 const EXTERNAL = 'inline-flex items-center gap-0.5'
@@ -22,13 +18,14 @@ const LINK =
  * fica centralizado: marca e autoria, os links numa linha, e embaixo de uma
  * linha fina o ano e o "Voltar ao topo". Do sm para cima, marca à esquerda e
  * links à direita. O "Voltar ao topo" rola suave (scroll-behavior do html).
+ *
+ * Some quando a página tem um painel de tela cheia ([data-fullscreen]: jogar,
+ * criar e os skeletons deles). Pela presença do painel, não pelo endereço:
+ * o 404 de um jogo em /play/... não tem painel e mantém o rodapé.
  */
 export function Footer() {
-  const pathname = usePathname()
-  if (FULLSCREEN.some((re) => re.test(pathname))) return null
-
   return (
-    <footer className="bg-ink text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)]">
+    <footer className="bg-ink text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] [body:has([data-fullscreen])_&]:hidden">
       {/* Faixa na largura da tela; o miolo para em 1600px, como o conteúdo */}
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-9">
         <div className="flex flex-col items-center gap-5 py-8 text-center sm:flex-row sm:justify-between sm:text-left">

@@ -525,6 +525,7 @@ export default function MazeBuilder({
       <form
         onSubmit={handleFormSubmit}
         noValidate
+        data-fullscreen
         className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{ background: 'hsl(219,46%,7%)' }}
       >

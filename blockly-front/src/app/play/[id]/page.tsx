@@ -11,7 +11,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const maze = await getMazesId(id).catch(() => null)
-  if (!maze) return { title: 'Jogar' }
+  if (!maze) return { title: 'Jogo não encontrado' }
   // Quem compartilha a tela de jogar também leva nome e prévia
   return mazeMetadata(maze, {
     title: `Jogar: ${maze.name}`,
