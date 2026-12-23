@@ -67,7 +67,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
         <button
           type="submit"
           disabled={login.isPending}
-          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
+          className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid disabled:opacity-60"
         >
           {login.isPending ? 'Entrando…' : 'Entrar'}
         </button>

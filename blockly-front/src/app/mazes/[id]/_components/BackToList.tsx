@@ -17,7 +17,7 @@ export function BackToList() {
     <Link
       href={back.href}
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded text-sm text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
+      className="inline-flex items-center gap-1.5 rounded text-sm text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 focus-visible:outline-solid"
     >
       <Icon name="arrowLeft" className="h-4 w-4" />
       {back.label}

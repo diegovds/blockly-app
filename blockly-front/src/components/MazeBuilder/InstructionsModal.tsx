@@ -43,7 +43,7 @@ export default function InstructionsModal({
           Como usar o editor
         </AppModalTitle>
 
-        <h3 className="mb-3 mt-6 text-xs font-medium text-white/45">
+        <h3 className="mt-6 mb-3 text-xs font-medium text-white/45">
           No labirinto
         </h3>
         <div className="flex flex-col gap-3">
@@ -78,7 +78,7 @@ export default function InstructionsModal({
           />
         </div>
 
-        <h3 className="mb-3 mt-6 text-xs font-medium text-white/45">Níveis</h3>
+        <h3 className="mt-6 mb-3 text-xs font-medium text-white/45">Níveis</h3>
         <div className="flex flex-col gap-3">
           <Row icon="plus" desc="Novo: adiciona um nível em branco." />
           <Row icon="copy" desc="Duplicar: copia o último nível." />
@@ -116,7 +116,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <kbd className="flex h-8 w-20 shrink-0 select-none items-center justify-center rounded-md border border-white/15 bg-white/5 font-mono text-xs text-white/60 shadow-[0_1px_0_rgba(0,0,0,0.3)]">
+      <kbd className="flex h-8 w-20 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 font-mono text-xs text-white/60 shadow-[0_1px_0_rgba(0,0,0,0.3)] select-none">
         {icon ? <Icon name={icon} /> : kbd}
       </kbd>
       <span className="text-sm text-white/60">{desc}</span>

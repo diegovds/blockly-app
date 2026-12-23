@@ -11,7 +11,7 @@ const REPO_URL = 'https://github.com/diegovds/blockly-app'
 const EXTERNAL = 'inline-flex items-center gap-0.5'
 
 const LINK =
-  'rounded-sm transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion'
+  'rounded-sm transition-colors hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion'
 
 /**
  * Rodapé no tom da navbar, fechando a página como ela abre. No celular tudo
@@ -25,7 +25,7 @@ const LINK =
  */
 export function Footer() {
   return (
-    <footer className="bg-ink text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.08)] [body:has([data-fullscreen])_&]:hidden">
+    <footer className="bg-ink text-sm text-white/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] [body:has([data-fullscreen])_&]:hidden">
       {/* Faixa na largura da tela; o miolo para em 1600px, como o conteúdo */}
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-9">
         <div className="flex flex-col items-center gap-5 py-8 text-center sm:flex-row sm:justify-between sm:text-left">

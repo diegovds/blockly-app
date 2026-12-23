@@ -16,7 +16,7 @@ export default function RemoveLevelModal({ level, onClose, onConfirm }: Props) {
     >
       <AppModalTitle
         id="remove-level-title"
-        className="font-display text-xl font-medium leading-snug text-white/90"
+        className="font-display text-xl leading-snug font-medium text-white/90"
       >
         Remover o nível {level}?
       </AppModalTitle>

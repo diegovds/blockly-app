@@ -64,7 +64,7 @@ export default function LevelsErrorModal({
     >
       <AppModalTitle
         id="levels-error-title"
-        className="font-display text-xl font-medium leading-snug text-white/90"
+        className="font-display text-xl leading-snug font-medium text-white/90"
       >
         {title}
       </AppModalTitle>
@@ -79,11 +79,11 @@ export default function LevelsErrorModal({
             <button
               type="button"
               onClick={() => onGoTo(i)}
-              className="group flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-left transition-colors hover:border-white/20 hover:bg-white/[0.08]"
+              className="group flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-left transition-colors hover:border-white/20 hover:bg-white/8"
             >
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blockly-danger/60 bg-blockly-danger/20 font-mono text-xs font-medium tabular-nums text-blockly-danger"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blockly-danger/60 bg-blockly-danger/20 font-mono text-xs font-medium text-blockly-danger tabular-nums"
               >
                 {i}
               </span>

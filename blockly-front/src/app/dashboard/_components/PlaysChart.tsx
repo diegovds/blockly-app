@@ -13,7 +13,7 @@ const W = 600
 const H = 160
 
 const SLIDE =
-  'transition-[left,top] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
+  'transition-[left,top] duration-120 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none'
 
 /**
  * Topo do eixo: o próximo número redondo acima do máximo, no mínimo 4 e
@@ -124,7 +124,7 @@ function Plot({
         {/* Eixo y: três valores, alinhados às linhas de grade */}
         <div
           aria-hidden
-          className="relative w-6 shrink-0 font-mono text-[11px] tabular-nums text-ink-3"
+          className="relative w-6 shrink-0 font-mono text-[11px] text-ink-3 tabular-nums"
         >
           {ticks.map((tick) => (
             <span
@@ -206,7 +206,7 @@ function Plot({
               />
               <div
                 role="status"
-                className={`pointer-events-none absolute -top-2 whitespace-nowrap ${SLIDE} rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs shadow-sm ${
+                className={`pointer-events-none absolute -top-2 whitespace-nowrap ${SLIDE} rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs shadow-xs ${
                   hover > last * 0.7
                     ? '-translate-x-[calc(100%+8px)]'
                     : 'translate-x-2'
@@ -214,7 +214,7 @@ function Plot({
                 style={{ left: left(hover) }}
               >
                 <span className="text-ink-3">{formatDay(active.date)}</span>{' '}
-                <span className="font-medium tabular-nums text-ink">
+                <span className="font-medium text-ink tabular-nums">
                   {formatInteger(active.completions)}{' '}
                   {active.completions === 1 ? 'jogada' : 'jogadas'}
                 </span>
@@ -227,7 +227,7 @@ function Plot({
       {/* Eixo x: primeiro dia, meio e hoje */}
       <div
         aria-hidden
-        className="ml-9 mt-2 flex justify-between font-mono text-[11px] text-ink-3"
+        className="mt-2 ml-9 flex justify-between font-mono text-[11px] text-ink-3"
       >
         <span>{formatDay(daily[0].date)}</span>
         <span>{formatDay(daily[Math.floor(last / 2)].date)}</span>

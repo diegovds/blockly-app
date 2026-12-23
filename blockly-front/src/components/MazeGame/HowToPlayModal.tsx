@@ -116,7 +116,7 @@ export default function HowToPlayModal({
         <ol className="space-y-2">
           {STEPS.map((step, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15 bg-white/5 font-mono text-xs tabular-nums text-white/60">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-white/15 bg-white/5 font-mono text-xs text-white/60 tabular-nums">
                 {i + 1}
               </span>
               <span className="text-sm leading-5 text-white/60">{step}</span>
@@ -221,10 +221,10 @@ function MiniBlock({
   return (
     <div
       aria-hidden
-      className="relative w-[180px] shrink-0 select-none text-[11px] font-medium text-white"
+      className="relative w-[180px] shrink-0 text-[11px] font-medium text-white select-none"
     >
       <div
-        className={`flex items-center whitespace-nowrap px-2.5 py-1.5 ${
+        className={`flex items-center px-2.5 py-1.5 whitespace-nowrap ${
           hasSlots ? 'rounded-t-[4px]' : 'rounded-[4px]'
         }`}
         style={{ background: color }}
@@ -257,7 +257,7 @@ function MiniBlock({
 
       {hasSlots && (
         <div
-          className="h-2.5 w-20 rounded-b-[4px] rounded-tr-[4px]"
+          className="h-2.5 w-20 rounded-tr-[4px] rounded-b-[4px]"
           style={{ background: color }}
         />
       )}
@@ -265,7 +265,7 @@ function MiniBlock({
       {/* aba inferior: onde o próximo bloco se conecta */}
       {next && (
         <span
-          className="absolute -bottom-[3px] left-3 h-[3px] w-4 rounded-b-[2px]"
+          className="absolute bottom-[-3px] left-3 h-[3px] w-4 rounded-b-[2px]"
           style={{ background: color }}
         />
       )}

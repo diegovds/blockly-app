@@ -38,7 +38,7 @@ export default function LevelPanel({
           Níveis
         </h2>
         {hasImage && (
-          <span className="font-mono text-xs tabular-nums text-white/45">
+          <span className="font-mono text-xs text-white/45 tabular-nums">
             {count} de {MAX_LEVELS}
           </span>
         )}

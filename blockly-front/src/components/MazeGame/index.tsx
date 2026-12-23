@@ -647,7 +647,7 @@ export default function MazeGame({
 
       <div
         data-fullscreen
-        className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+        className="bleed-panel fixed top-[72px] bottom-0 left-1/2 z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{ background: 'hsl(219,46%,7%)' }}
       >
         {/* ── Barra do topo ── */}
@@ -673,7 +673,7 @@ export default function MazeGame({
               {mazeName}
             </h1>
             {/* No desktop os números de nível ao lado já dizem isso */}
-            <span className="shrink-0 font-mono text-xs tabular-nums text-white/45 lg:hidden">
+            <span className="shrink-0 font-mono text-xs text-white/45 tabular-nums lg:hidden">
               {levelIdx + 1}/{levels.length}
             </span>
           </div>
@@ -971,7 +971,7 @@ export default function MazeGame({
               {/* Dica da área vazia: some com o primeiro bloco. Começa depois
                   da caixa de categorias e não recebe toques */}
               {editorReady && workspaceEmpty && (
-                <p className="pointer-events-none absolute inset-y-0 left-28 right-0 flex items-center justify-center px-6 text-center text-sm text-white/45">
+                <p className="pointer-events-none absolute inset-y-0 right-0 left-28 flex items-center justify-center px-6 text-center text-sm text-white/45">
                   Arraste um bloco de Movimento para começar.
                 </p>
               )}

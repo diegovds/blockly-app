@@ -86,10 +86,10 @@ export default function DashboardClient() {
     <div className="flex-1 bg-background px-4 py-6 sm:px-6 sm:py-8 lg:px-9">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-semibold leading-tight text-ink">
+          <h1 className="font-display text-3xl leading-tight font-semibold text-ink">
             Meus jogos
           </h1>
-          <p className="mt-1 text-sm tabular-nums text-ink-3">
+          <p className="mt-1 text-sm text-ink-3 tabular-nums">
             {meta ? (
               <>
                 {totalMazes}{' '}
@@ -103,7 +103,7 @@ export default function DashboardClient() {
 
         <Link
           href="/mazes/create"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid"
         >
           <Icon name="plus" className="h-4 w-4" />
           Novo jogo
@@ -144,7 +144,7 @@ export default function DashboardClient() {
             </p>
             <Link
               href="/mazes/create"
-              className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
+              className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid"
             >
               <Icon name="plus" className="h-4 w-4" />
               Criar jogo

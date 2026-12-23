@@ -54,7 +54,7 @@ export function UserMenu({ name, pending, onLogout }: Props) {
         aria-expanded={open}
         aria-controls="user-menu"
         onClick={() => setOpen((o) => !o)}
-        className="block rounded-full outline-none transition-[box-shadow] hover:ring-2 hover:ring-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
+        className="block rounded-full outline-hidden transition-shadow hover:ring-2 hover:ring-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <Avatar name={name} />
       </button>
@@ -63,13 +63,13 @@ export function UserMenu({ name, pending, onLogout }: Props) {
         id="user-menu"
         role="menu"
         inert={!open}
-        className={`absolute right-0 top-full mt-2 w-56 origin-top-right rounded-xl border border-white/10 bg-ink p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
+        className={`absolute top-full right-0 mt-2 w-56 origin-top-right rounded-xl border border-white/10 bg-ink p-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] transition-[opacity,transform,visibility] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
           open
             ? 'visible translate-y-0 opacity-100'
             : 'invisible -translate-y-1 opacity-0'
         }`}
       >
-        <p className="truncate px-3 pb-2 pt-2.5 text-sm font-medium text-white">
+        <p className="truncate px-3 pt-2.5 pb-2 text-sm font-medium text-white">
           {name ?? 'Sua conta'}
         </p>
         <div className="mx-1 my-1 h-px bg-white/10" />

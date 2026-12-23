@@ -33,7 +33,7 @@ export default function SearchField({ q }: { q: string }) {
     >
       <Icon
         name="search"
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3"
+        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3"
       />
       <input
         {...register('q')}
@@ -43,12 +43,12 @@ export default function SearchField({ q }: { q: string }) {
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"
         enterKeyHint="search"
-        className="h-11 w-full rounded-lg border border-border bg-surface pl-10 pr-12 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-ink/30 focus-visible:ring-4 focus-visible:ring-ink/5"
+        className="h-11 w-full rounded-lg border border-border bg-surface pr-12 pl-10 text-sm text-ink outline-hidden transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-ink/30 focus-visible:ring-4 focus-visible:ring-ink/5"
       />
       <button
         type="submit"
         aria-label="Buscar"
-        className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+        className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
       >
         <Icon name="arrowRight" />
       </button>

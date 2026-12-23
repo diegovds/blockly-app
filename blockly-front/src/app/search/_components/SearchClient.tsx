@@ -148,7 +148,7 @@ function ResultSection({
     <section className="mb-10">
       <div className="mb-3 flex items-baseline gap-2">
         <h2 className="text-sm font-medium text-ink-2">{title}</h2>
-        <span className="font-mono text-xs tabular-nums text-ink-3">
+        <span className="font-mono text-xs text-ink-3 tabular-nums">
           {count}
         </span>
       </div>

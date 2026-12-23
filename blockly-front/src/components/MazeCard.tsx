@@ -66,7 +66,7 @@ export default function MazeCard({
 
   return (
     <article
-      className={`maze-card card-in group relative flex ${
+      className={`card-in group maze-card relative flex ${
         compactOnMobile ? 'flex-row sm:flex-col' : 'flex-col'
       }`}
     >
@@ -79,7 +79,7 @@ export default function MazeCard({
             onDelete()
           }}
           aria-label="Excluir jogo"
-          className={`absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-md transition-[background-color,color,opacity] duration-200 hover:bg-blockly-danger hover:text-white focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${
+          className={`absolute top-2 right-2 z-20 grid h-8 w-8 place-items-center rounded-md transition-[background-color,color,opacity] duration-200 hover:bg-blockly-danger hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger focus-visible:outline-solid md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${
             compactOnMobile
               ? 'text-ink-3 sm:bg-ink/60 sm:text-white/80'
               : 'bg-ink/60 text-white/80'
@@ -174,12 +174,12 @@ export default function MazeCard({
         href={`/mazes/${maze.id}`}
         className={`flex min-w-0 flex-1 flex-col gap-2 p-3.5 transition-colors hover:bg-surface-2/60 ${
           compactOnMobile
-            ? 'justify-center py-4 pl-3 pr-4 sm:justify-start sm:p-3.5'
+            ? 'justify-center py-4 pr-4 pl-3 sm:justify-start sm:p-3.5'
             : ''
         }`}
       >
         <h3
-          className={`font-display text-[15px] font-semibold leading-snug text-ink ${
+          className={`font-display text-[15px] leading-snug font-semibold text-ink ${
             compactOnMobile
               ? // Só o título abre espaço para a lixeira; as linhas de
                 // baixo vão até o respiro da borda
@@ -190,7 +190,7 @@ export default function MazeCard({
           <Marked text={maze.name} term={highlight} />
         </h3>
 
-        <div className="flex items-center gap-3 text-xs tabular-nums text-ink-3">
+        <div className="flex items-center gap-3 text-xs text-ink-3 tabular-nums">
           <span className="truncate">
             {levelCount} {levelCount === 1 ? 'nível' : 'níveis'} ·{' '}
             {maze.executions} {maze.executions === 1 ? 'jogada' : 'jogadas'}

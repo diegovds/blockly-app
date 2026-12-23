@@ -532,7 +532,7 @@ export default function MazeBuilder({
         onSubmit={handleFormSubmit}
         noValidate
         data-fullscreen
-        className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+        className="bleed-panel fixed top-[72px] bottom-0 left-1/2 z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
         style={{ background: 'hsl(219,46%,7%)' }}
       >
         {/* ── Barra do topo ── */}
@@ -627,7 +627,7 @@ export default function MazeBuilder({
                         ? 'border-blockly-loops bg-blockly-loops/10'
                         : fileError
                           ? 'border-blockly-danger'
-                          : 'border-white/15 hover:bg-white/[0.03]',
+                          : 'border-white/15 hover:bg-white/3',
                     )}
                   >
                     <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60">
@@ -648,7 +648,7 @@ export default function MazeBuilder({
           </div>
 
           {/* ── Painel ── */}
-          <div className="flex w-full shrink-0 flex-col gap-8 border-t border-white/10 p-4 pb-8 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-5">
+          <div className="flex w-full shrink-0 flex-col gap-8 border-t border-white/10 p-4 pb-8 lg:w-[320px] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-5">
             <section
               aria-labelledby="game-title"
               className="flex flex-col gap-4"
@@ -671,7 +671,7 @@ export default function MazeBuilder({
                   placeholder="Ex.: Caminho até a lua"
                   aria-invalid={nameError ? true : undefined}
                   aria-describedby={nameError ? 'maze-name-error' : undefined}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-white/90 outline-none transition-[border-color,box-shadow] placeholder:text-white/40 focus-visible:border-white/30 focus-visible:ring-4 focus-visible:ring-white/10 disabled:opacity-40 aria-[invalid=true]:border-blockly-danger"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-white/90 outline-hidden transition-[border-color,box-shadow] placeholder:text-white/40 focus-visible:border-white/30 focus-visible:ring-4 focus-visible:ring-white/10 disabled:opacity-40 aria-invalid:border-blockly-danger"
                   {...register('name')}
                 />
                 {nameError && (
@@ -732,7 +732,7 @@ export default function MazeBuilder({
             </section>
 
             {/* No celular os níveis vêm logo abaixo do canvas */}
-            <div className="order-first lg:order-none">
+            <div className="order-first lg:order-0">
               <LevelPanel
                 count={levels.length}
                 current={currentLevel}

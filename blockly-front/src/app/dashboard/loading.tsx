@@ -15,7 +15,7 @@ export default function Loading() {
     >
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-semibold leading-tight text-ink">
+          <h1 className="font-display text-3xl leading-tight font-semibold text-ink">
             Meus jogos
           </h1>
           <div className="mt-1 flex h-5 items-center">
@@ -25,7 +25,7 @@ export default function Loading() {
 
         <Link
           href="/mazes/create"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blockly-loops px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid"
         >
           <Icon name="plus" className="h-4 w-4" />
           Novo jogo

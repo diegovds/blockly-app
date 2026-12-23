@@ -36,7 +36,7 @@ export default function About() {
             <p className="mb-4 font-mono text-xs text-white/50">
               // sobre o my blockly maze
             </p>
-            <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+            <h1 className="font-display text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl sm:leading-none">
               Programação em blocos, um labirinto de cada vez
             </h1>
             <p className="mt-5 text-base leading-7 text-white/75">
@@ -69,7 +69,7 @@ export default function About() {
       <section className="grid gap-6 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[280px_1fr] lg:gap-12 lg:px-9">
         <div>
           <p className="mb-2 font-mono text-xs text-ink-3">// como funciona</p>
-          <h2 className="font-display text-2xl font-semibold leading-tight text-ink">
+          <h2 className="font-display text-2xl leading-tight font-semibold text-ink">
             Do desenho ao link
           </h2>
         </div>
@@ -79,7 +79,7 @@ export default function About() {
               key={item.step}
               className="grid gap-2 p-5 sm:grid-cols-[40px_1fr] sm:gap-4"
             >
-              <span className="font-mono text-sm tabular-nums text-ink-3">
+              <span className="font-mono text-sm text-ink-3 tabular-nums">
                 {item.step}
               </span>
               <div>

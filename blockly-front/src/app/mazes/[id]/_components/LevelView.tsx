@@ -65,7 +65,7 @@ export function LevelView({
 
   return (
     <div
-      className={cn('relative aspect-[7/6] overflow-hidden bg-ink', className)}
+      className={cn('relative aspect-7/6 overflow-hidden bg-ink', className)}
     >
       {imageSrc && (
         // eslint-disable-next-line @next/next/no-img-element

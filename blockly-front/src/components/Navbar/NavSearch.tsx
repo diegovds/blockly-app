@@ -29,7 +29,7 @@ export default function NavSearch({ onSearch }: { onSearch?: () => void }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative">
       <Icon
         name="search"
-        className="absolute left-3 top-1/2 -translate-y-1/2 text-white/65"
+        className="absolute top-1/2 left-3 -translate-y-1/2 text-white/65"
         size={16}
       />
       <input
@@ -37,11 +37,11 @@ export default function NavSearch({ onSearch }: { onSearch?: () => void }) {
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"
         enterKeyHint="search"
-        className="h-10 w-full rounded-lg border border-white/10 bg-white/10 px-10 text-sm text-white outline-none transition-[border-color,background-color] placeholder:text-white/55 focus:border-white/25 focus:bg-white/15"
+        className="h-10 w-full rounded-lg border border-white/10 bg-white/10 px-10 text-sm text-white outline-hidden transition-[border-color,background-color] placeholder:text-white/55 focus:border-white/25 focus:bg-white/15"
       />
       <button
         type="submit"
-        className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/15 hover:text-white/90"
+        className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/15 hover:text-white/90"
         aria-label="Buscar"
       >
         <Icon name="arrowRight" size={14} />

@@ -301,7 +301,7 @@ export function ExampleLevel() {
   return (
     <figure
       ref={figureRef}
-      className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
+      className="rounded-2xl border border-white/10 bg-white/4 p-5"
     >
       <figcaption className="mb-4 font-mono text-xs text-white/60">
         // um nível e uma solução
@@ -335,7 +335,7 @@ export function ExampleLevel() {
           ref={editorRef}
           aria-label="Blocos da solução: repetir até chegar; se há caminho à frente, mover para frente; senão, se há caminho à direita, virar à direita; senão, virar à esquerda."
           role="img"
-          className="h-[260px] w-full max-w-[400px] shrink-0 overflow-hidden rounded-[6px] lg:h-auto lg:w-[300px] lg:max-w-none [&_.blocklyMainBackground]:[stroke:none]"
+          className="h-[260px] w-full max-w-[400px] shrink-0 overflow-hidden rounded-[6px] lg:h-auto lg:w-[300px] lg:max-w-none [&_.blocklyMainBackground]:stroke-none!"
         />
       </div>
     </figure>

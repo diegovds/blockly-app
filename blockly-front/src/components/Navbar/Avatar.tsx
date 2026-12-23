@@ -25,7 +25,7 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 font-display text-xs font-semibold text-white ring-1 ring-inset ring-white/15',
+        'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 font-display text-xs font-semibold text-white ring-1 ring-white/15 ring-inset',
         className,
       )}
     >

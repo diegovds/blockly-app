@@ -40,7 +40,7 @@ export function DeleteMazeModal({
     >
       <AppModalTitle
         id="delete-maze-title"
-        className="font-display text-xl font-semibold leading-snug text-ink"
+        className="font-display text-xl leading-snug font-semibold text-ink"
       >
         Excluir &quot;{maze?.name}&quot;?
       </AppModalTitle>
@@ -62,7 +62,7 @@ export function DeleteMazeModal({
           type="button"
           autoFocus
           onClick={onClose}
-          className="inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion"
+          className="inline-flex h-10 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid"
         >
           Cancelar
         </button>
@@ -70,7 +70,7 @@ export function DeleteMazeModal({
           type="button"
           onClick={onConfirm}
           disabled={pending}
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-blockly-danger px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center rounded-lg bg-blockly-danger px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger focus-visible:outline-solid disabled:opacity-60"
         >
           {pending ? 'Excluindo…' : error ? 'Tentar de novo' : 'Excluir'}
         </button>

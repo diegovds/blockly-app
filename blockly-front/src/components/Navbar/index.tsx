@@ -35,7 +35,7 @@ const linkClass = (active: boolean) =>
 
 // O único botão da navbar: Criar jogo (logado) ou Cadastrar (deslogado)
 const primaryClass =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink text-sm font-medium text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60'
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-blockly-loops-on-ink text-sm font-medium text-white transition-[filter] hover:brightness-110 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60'
 
 export default function Navbar({ user }: Props) {
   const pathname = usePathname()
@@ -80,7 +80,7 @@ export default function Navbar({ user }: Props) {
     <>
       {/* Fio claro embaixo (inset, sem mudar os 72px): separa a navbar das
           páginas escuras, como jogar e detalhes, que têm a mesma cor */}
-      <header className="sticky top-0 z-40 h-[72px] bg-ink text-white shadow-[inset_0_-1px_0_rgb(255_255_255_/_0.08)]">
+      <header className="sticky top-0 z-40 h-[72px] bg-ink text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]">
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-3 px-4 md:gap-6 md:px-9">
           <BrandLogo dark className="shrink-0 text-[18px] md:text-[20px]" />
 
@@ -180,7 +180,7 @@ export default function Navbar({ user }: Props) {
       <div
         id="mobile-menu"
         inert={!open}
-        className={`fixed inset-x-0 top-[72px] z-40 border-b border-white/10 bg-ink px-4 pb-4 pt-3 transition-[clip-path,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-x-0 top-[72px] z-40 border-b border-white/10 bg-ink px-4 pt-3 pb-4 transition-[clip-path,visibility] duration-220 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden ${
           open
             ? 'visible [clip-path:inset(0_0_0_0)]'
             : 'invisible [clip-path:inset(0_0_100%_0)]'

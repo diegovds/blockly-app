@@ -37,7 +37,7 @@ export default function ResultCard({
       >
         <div className="flex items-center gap-2">
           <Icon name={icon} size={18} className={color} />
-          <h2 className="font-display text-xl font-medium leading-snug text-white/90">
+          <h2 className="font-display text-xl leading-snug font-medium text-white/90">
             {title}
           </h2>
         </div>
@@ -66,20 +66,20 @@ export function GeneratedCode({ code }: { code: string }) {
   const lines = code.trim().split('\n')
 
   return (
-    <figure className="mt-5 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
+    <figure className="mt-5 overflow-hidden rounded-lg border border-white/10 bg-white/4">
       <figcaption className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-xs">
         <span className="font-medium text-white/60">Código gerado</span>
-        <span className="font-mono tabular-nums text-white/45">
+        <span className="font-mono text-white/45 tabular-nums">
           {lines.length} {lines.length === 1 ? 'linha' : 'linhas'}
         </span>
       </figcaption>
       <pre className="max-h-64 overflow-auto px-3 py-2.5 font-mono text-xs leading-relaxed sm:max-h-[400px]">
         {lines.map((line, i) => (
           <div key={i} className="grid grid-cols-[24px_1fr] gap-x-2.5">
-            <span className="select-none text-right text-white/30">
+            <span className="text-right text-white/30 select-none">
               {i + 1}
             </span>
-            <code className="whitespace-pre-wrap break-words text-white/75">
+            <code className="wrap-break-word whitespace-pre-wrap text-white/75">
               {line || ' '}
             </code>
           </div>

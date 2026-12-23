@@ -1,10 +1,13 @@
 {
-  "plugins": ["prettier-plugin-tailwindcss"],
+  "plugins": [
+    "prettier-plugin-tailwindcss"
+  ],
   "printWidth": 80,
   "tabWidth": 2,
   "singleQuote": true,
   "trailingComma": "all",
   "arrowParens": "always",
   "semi": false,
-  "endOfLine": "auto"
+  "endOfLine": "auto",
+  "tailwindStylesheet": "./src/app/globals.css"
 }

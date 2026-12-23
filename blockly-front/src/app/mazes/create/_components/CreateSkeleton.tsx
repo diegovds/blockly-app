@@ -34,7 +34,7 @@ export function CreateSkeleton() {
       role="status"
       aria-label="Carregando o editor…"
       data-fullscreen
-      className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+      className="bleed-panel fixed top-[72px] bottom-0 left-1/2 z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
       style={{ background: 'hsl(219,46%,7%)' }}
     >
       <div aria-hidden className="contents">
@@ -84,7 +84,7 @@ export function CreateSkeleton() {
           </div>
 
           {/* ── Painel ── */}
-          <div className="flex w-full shrink-0 flex-col gap-8 border-t border-white/10 p-4 pb-8 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-5">
+          <div className="flex w-full shrink-0 flex-col gap-8 border-t border-white/10 p-4 pb-8 lg:w-[320px] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-5">
             <div className="flex flex-col gap-4">
               <p className="text-sm font-medium text-white/90">Jogo</p>
               <div className="flex flex-col gap-1.5">
@@ -107,7 +107,7 @@ export function CreateSkeleton() {
             </div>
 
             {/* No celular os níveis vêm logo abaixo do canvas, como no editor */}
-            <div className="order-first flex flex-col gap-3 lg:order-none">
+            <div className="order-first flex flex-col gap-3 lg:order-0">
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-medium text-white/90">Níveis</p>
               </div>

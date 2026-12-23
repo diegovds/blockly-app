@@ -41,7 +41,7 @@ export function LoadError({
         type="button"
         onClick={onRetry}
         disabled={retrying}
-        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion disabled:opacity-60"
+        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid disabled:opacity-60"
       >
         <Icon name="rotateCcw" />
         {retrying ? 'Tentando…' : 'Tentar de novo'}

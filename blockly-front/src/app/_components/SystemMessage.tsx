@@ -28,7 +28,7 @@ export function SystemMessage({
       <div className="w-full max-w-[440px] text-center">
         {visual && <div className="mb-8 flex justify-center">{visual}</div>}
         <p className="mb-3 font-mono text-xs text-ink-3">{label}</p>
-        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
+        <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl sm:leading-10">
           {title}
         </h1>
         <div className="mt-3 text-sm leading-6 text-ink-2">{description}</div>

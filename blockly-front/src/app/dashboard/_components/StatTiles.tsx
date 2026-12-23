@@ -44,16 +44,16 @@ export function StatTiles({ stats }: Props) {
           key={tile.label}
           className="rounded-xl border border-border bg-surface p-3 sm:p-5"
         >
-          <dt className="min-h-8 text-xs leading-4 text-ink-3 sm:min-h-0 sm:text-sm">
+          <dt className="min-h-8 text-xs leading-4 text-ink-3 sm:min-h-0 sm:text-sm sm:leading-5">
             {tile.label}
           </dt>
           <dd className="mt-1">
-            <span className="flex h-7 items-center font-display text-xl font-semibold tabular-nums text-ink sm:h-9 sm:text-3xl">
+            <span className="flex h-7 items-center font-display text-xl font-semibold text-ink tabular-nums sm:h-9 sm:text-3xl">
               {tile.value ?? (
                 <span className="block h-5 w-12 animate-pulse rounded bg-surface-2 sm:h-6 sm:w-20" />
               )}
             </span>
-            <span className="hidden h-5 items-center text-sm tabular-nums text-ink-3 sm:flex">
+            <span className="hidden h-5 items-center text-sm text-ink-3 tabular-nums sm:flex">
               {tile.context ?? (
                 <span className="block h-3 w-36 animate-pulse rounded bg-surface-2" />
               )}

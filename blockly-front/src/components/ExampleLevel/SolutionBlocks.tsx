@@ -47,7 +47,7 @@ function Block({
   return (
     <div
       {...data}
-      className="w-fit whitespace-nowrap rounded-[4px] px-2.5 py-1.5 shadow-[inset_0_-2px_0_rgb(0_0_0_/_0.18)]"
+      className="w-fit rounded-[4px] px-2.5 py-1.5 whitespace-nowrap shadow-[inset_0_-2px_0_rgb(0_0_0/0.18)]"
       style={{ ...style, background: COLORS[color] }}
     >
       {children}
@@ -73,7 +73,7 @@ function CBlock({
       {sections.map((section, i) => (
         <div key={i}>
           <div
-            className={`w-fit min-w-28 whitespace-nowrap px-2.5 py-1.5 ${
+            className={`w-fit min-w-28 px-2.5 py-1.5 whitespace-nowrap ${
               i === 0 ? 'rounded-t-[4px]' : 'rounded-r-[4px]'
             }`}
             style={bg}
@@ -90,7 +90,7 @@ function CBlock({
           </div>
         </div>
       ))}
-      <div className="h-3 w-28 rounded-b-[4px] rounded-tr-[4px]" style={bg} />
+      <div className="h-3 w-28 rounded-tr-[4px] rounded-b-[4px]" style={bg} />
     </div>
   )
 }
@@ -102,7 +102,7 @@ function CBlock({
  */
 export function SolutionBlocks() {
   return (
-    <div className="text-[13px] font-medium leading-5 text-white">
+    <div className="text-[13px] leading-5 font-medium text-white">
       <CBlock
         color="loop"
         step={0}

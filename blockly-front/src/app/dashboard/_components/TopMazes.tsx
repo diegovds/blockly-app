@@ -11,7 +11,7 @@ const SKELETON_ROWS = 5
 // dos cards (112 × 96, canto de 4px); a partir de sm fica em 84 × 72, canto
 // de 6px. Cantos pequenos para não cortar o caminho que encosta na borda
 const THUMB =
-  'relative block aspect-[7/6] w-28 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-[84px] sm:rounded-md'
+  'relative block aspect-7/6 w-28 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-[84px] sm:rounded-md'
 const ROW = '-mx-2 flex items-center gap-3 rounded-lg p-2'
 const TRACK = 'mt-1.5 h-1.5 overflow-hidden rounded-full'
 
@@ -46,7 +46,7 @@ export function TopMazes({ mazes }: Props) {
               <li key={maze.id}>
                 <Link
                   href={`/mazes/${maze.id}`}
-                  className={`${ROW} transition-colors hover:bg-surface-2/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion`}
+                  className={`${ROW} transition-colors hover:bg-surface-2/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-motion focus-visible:outline-solid`}
                 >
                   <span className={THUMB}>
                     <Image
@@ -69,7 +69,7 @@ export function TopMazes({ mazes }: Props) {
                       <span className="min-w-0 truncate font-display text-[15px] font-semibold text-ink sm:font-sans sm:text-sm sm:font-medium">
                         {maze.name}
                       </span>
-                      <span className="shrink-0 text-sm font-medium tabular-nums text-ink">
+                      <span className="shrink-0 text-sm font-medium text-ink tabular-nums">
                         {formatInteger(maze.completions)}{' '}
                         <span className="text-xs font-normal text-ink-3">
                           {maze.completions === 1 ? 'jogada' : 'jogadas'}
@@ -91,7 +91,7 @@ export function TopMazes({ mazes }: Props) {
                         }}
                       />
                     </span>
-                    <span className="mt-1 block truncate text-xs tabular-nums text-ink-3 lg:whitespace-normal xl:truncate">
+                    <span className="mt-1 block truncate text-xs text-ink-3 tabular-nums lg:whitespace-normal xl:truncate">
                       {maze.completionRate === null
                         ? 'Sem tentativas registradas'
                         : `${formatPercent(maze.completionRate)} de ${formatInteger(maze.attempts)} ${maze.attempts === 1 ? 'tentativa conclui' : 'tentativas concluem'}`}

@@ -18,8 +18,8 @@ export function MazeGridSkeleton({ count }: { count: number }) {
           key={i}
           className="maze-card flex animate-pulse flex-row sm:flex-col"
         >
-          <div className="my-4 ml-4 aspect-[7/6] w-28 shrink-0 self-start rounded bg-surface-2 sm:m-0 sm:w-auto sm:self-stretch sm:rounded-none" />
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-4 pl-3 pr-4 sm:justify-start sm:p-3.5">
+          <div className="my-4 ml-4 aspect-7/6 w-28 shrink-0 self-start rounded bg-surface-2 sm:m-0 sm:w-auto sm:self-stretch sm:rounded-none" />
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-4 pr-4 pl-3 sm:justify-start sm:p-3.5">
             <div className="sm:min-h-10">
               <div className="flex h-[20.625px] items-center">
                 <div className={`h-4 w-3/4 ${BAR}`} />

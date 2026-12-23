@@ -11,7 +11,7 @@ export default function Loading() {
       aria-label="Carregando jogo…"
       className="bleed-ink flex-1 bg-ink text-white"
     >
-      <div className="mx-auto max-w-[1140px] px-4 pb-12 pt-6 sm:px-6 lg:px-9">
+      <div className="mx-auto max-w-[1140px] px-4 pt-6 pb-12 sm:px-6 lg:px-9">
         <BackToList />
 
         <div
@@ -32,7 +32,7 @@ export default function Loading() {
           </div>
 
           <div className="self-start rounded-xl bg-white/5 p-1.5 ring-1 ring-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1">
-            <div className="aspect-[7/6] animate-pulse rounded-[6px] bg-white/5" />
+            <div className="aspect-7/6 animate-pulse rounded-[6px] bg-white/5" />
           </div>
 
           <div className="flex flex-col gap-2 lg:col-start-2 lg:row-start-3">
@@ -53,7 +53,7 @@ export default function Loading() {
                   key={i}
                   className="rounded-md bg-white/5 p-1 ring-1 ring-white/10"
                 >
-                  <div className="aspect-[7/6] animate-pulse rounded bg-white/5" />
+                  <div className="aspect-7/6 animate-pulse rounded bg-white/5" />
                   <div className="flex h-5 items-center justify-center pt-1">
                     <div className="h-2.5 w-2 animate-pulse rounded-sm bg-white/10" />
                   </div>

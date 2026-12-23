@@ -23,7 +23,7 @@ export function PlaySkeleton() {
       role="status"
       aria-label="Carregando o jogo…"
       data-fullscreen
-      className="bleed-panel fixed bottom-0 left-1/2 top-[72px] z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
+      className="bleed-panel fixed top-[72px] bottom-0 left-1/2 z-30 flex w-full max-w-[1600px] -translate-x-1/2 flex-col"
       style={{ background: 'hsl(219,46%,7%)' }}
     >
       {/* ── Barra do topo ── */}
@@ -51,7 +51,7 @@ export function PlaySkeleton() {
             <Icon name="rotateCcw" />
             <span className="hidden sm:inline">Recomeçar</span>
           </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 font-mono text-xs font-medium tabular-nums text-white/60 sm:w-10">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 font-mono text-xs font-medium text-white/60 tabular-nums sm:w-10">
             1×
           </span>
           <span className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops-on-ink px-3 text-sm font-medium text-white opacity-40 sm:px-4">
@@ -82,7 +82,7 @@ export function PlaySkeleton() {
         >
           <div className="w-full max-w-[calc(var(--maze-w)+12px)] shrink-0 rounded-xl bg-white/5 p-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.6)] lg:w-[calc(var(--maze-w)+12px)]">
             <div
-              className="relative flex w-full flex-col items-center justify-center gap-3 rounded-[6px] bg-white/[0.03]"
+              className="relative flex w-full flex-col items-center justify-center gap-3 rounded-[6px] bg-white/3"
               style={{ aspectRatio: `${MAZE_W} / ${MAZE_H}` }}
             >
               <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/15 border-t-white/70" />
