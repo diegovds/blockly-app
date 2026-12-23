@@ -59,7 +59,12 @@ export function recordVisit(url: string) {
   }
 
   // Entrada nova: marca no history.state e empilha (ou troca a atual)
-  const entry = { url, id: crypto.randomUUID() }
+  // Só precisa ser único nesta aba. Sem crypto.randomUUID: o navegador só
+  // o oferece em HTTPS ou localhost, e quebraria no celular pelo IP da rede
+  const entry = {
+    url,
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+  }
   window.history.replaceState(
     { ...window.history.state, [STATE_KEY]: entry.id },
     '',
