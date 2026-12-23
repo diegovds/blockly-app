@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { getSession } from '@/lib/auth'
+import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
+import { getSessionState } from '@/lib/auth'
 import { loginHref } from '@/lib/login-redirect'
 import { Metadata } from 'next'
 import CreateClient from './_components/CreateClient'
@@ -12,8 +13,10 @@ export default async function Create({ searchParams }: Props) {
   // Vindo da busca sem resultado, o termo buscado já vira o nome do jogo
   const { name } = await searchParams
 
-  const session = await getSession()
-  if (!session) {
+  const state = await getSessionState()
+  // Back fora do ar não é sessão encerrada: avisa em vez de mandar ao login
+  if (state.status === 'unavailable') return <ServerUnavailable />
+  if (state.status !== 'authenticated') {
     const query = name ? `?name=${encodeURIComponent(name)}` : ''
     redirect(loginHref(`/mazes/create${query}`))
   }

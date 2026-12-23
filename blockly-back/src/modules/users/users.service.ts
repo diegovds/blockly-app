@@ -50,7 +50,10 @@ export async function login(app: FastifyInstance, data: LoginInput) {
   const valid = await app.bcrypt.compare(data.password, user.password)
   if (!valid) throw new AppError(401, 'E-mail ou senha inválidos.')
 
-  const token = app.jwt.sign({ sub: user.id }, { expiresIn: '7d' })
+  const token = app.jwt.sign(
+    { sub: user.id, name: user.name },
+    { expiresIn: '7d' },
+  )
   return { token }
 }
 

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { getSession } from '@/lib/auth'
+import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
+import { getSessionState } from '@/lib/auth'
 import { parsePage } from '@/lib/page-param'
 import { profileQueryOptions } from '@/lib/profile-query'
 import { statsQueryOptions } from '@/lib/stats-query'
@@ -16,8 +17,11 @@ export const metadata: Metadata = { title: 'Dashboard' }
 type Props = { searchParams: Promise<{ page?: string }> }
 
 export default async function Dashboard({ searchParams }: Props) {
-  const session = await getSession()
-  if (!session) redirect('/login')
+  const state = await getSessionState()
+  // Back fora do ar não é sessão encerrada: avisa em vez de mandar ao login
+  if (state.status === 'unavailable') return <ServerUnavailable />
+  if (state.status !== 'authenticated') redirect('/login')
+  const { session } = state
 
   // A sessão já trouxe a página 1 do perfil: vai direto para o cache, sem
   // uma segunda chamada à API. Outra página da URL (?page=2) é buscada aqui;

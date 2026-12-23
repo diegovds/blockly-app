@@ -15,7 +15,10 @@ import { UserMenu } from './UserMenu'
  * Só o que a navbar mostra. Props de componente client vão no HTML da
  * página: a sessão inteira levaria o token e os jogos do usuário junto.
  */
-export type NavUser = { name: string }
+export type NavUser = {
+  /** null quando o back está fora e o token não traz o nome */
+  name: string | null
+}
 
 type Props = { user: NavUser | null }
 
@@ -215,7 +218,7 @@ export default function Navbar({ user }: Props) {
               <div className="flex items-center gap-3 px-1">
                 <Avatar name={user.name} className="h-8 w-8" />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">
-                  {user.name}
+                  {user.name ?? 'Sua conta'}
                 </span>
                 <button
                   type="button"

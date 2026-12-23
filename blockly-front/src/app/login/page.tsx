@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
 import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import { redirect } from 'next/navigation'
 import { getSessionState } from '@/lib/auth'
@@ -15,15 +16,19 @@ export default async function Login({ searchParams }: Props) {
   const nextPath =
     safeNextPath(typeof next === 'string' ? next : null) ?? '/dashboard'
 
-  const { session, hasRejectedAuthToken } = await getSessionState()
-  if (session) redirect(nextPath)
+  const state = await getSessionState()
+  if (state.status === 'authenticated') redirect(nextPath)
+  // Há sessão, mas o back está fora: o formulário não serviria para nada
+  if (state.status === 'unavailable') {
+    return <ServerUnavailable variant="signedIn" />
+  }
 
   // Uma página protegida que achou o token inválido redireciona para cá numa
   // navegação do app, e o layout (com a navbar) não é renderizado de novo.
   // A limpeza apaga o cookie e dá refresh na árvore toda, navbar inclusive
   return (
     <>
-      <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
+      <AuthSessionCleanup hasRejectedAuthToken={state.status === 'rejected'} />
       <LoginForm nextPath={nextPath} />
     </>
   )

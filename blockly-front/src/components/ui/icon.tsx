@@ -23,6 +23,7 @@ import {
   Search,
   Square,
   Trash2,
+  User,
   UserPlus,
   X,
   type LucideIcon,
@@ -54,6 +55,7 @@ const icons = {
   search: Search,
   square: Square,
   trash: Trash2,
+  user: User,
   userPlus: UserPlus,
   x: X,
 } satisfies Record<string, LucideIcon>

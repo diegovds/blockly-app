@@ -72,7 +72,15 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { session, hasRejectedAuthToken } = await getSessionState()
+  const state = await getSessionState()
+  // Com o back fora, quem tem token continua logado na navbar, com o nome
+  // gravado no token (null em tokens antigos)
+  const navUser =
+    state.status === 'authenticated'
+      ? { name: state.session.user.name }
+      : state.status === 'unavailable'
+        ? { name: state.name }
+        : null
 
   return (
     <html
@@ -84,13 +92,15 @@ export default async function RootLayout({
           fica no fim da tela; o dvh acompanha a barra do navegador no celular */}
       <body className="flex min-h-dvh flex-col font-sans">
         <QueryClientContext>
-          <AuthSessionCleanup hasRejectedAuthToken={hasRejectedAuthToken} />
+          <AuthSessionCleanup
+            hasRejectedAuthToken={state.status === 'rejected'}
+          />
           {/* Suspense: o useSearchParams dele não tira o resto do HTML estático */}
           <Suspense fallback={null}>
             <NavHistoryTracker />
           </Suspense>
           <ScrollToTop />
-          <Navbar user={session ? { name: session.user.name } : null} />
+          <Navbar user={navUser} />
           {/* As páginas usam flex-1 para preencher o main. O conteúdo para em
               1600px; navbar e rodapé ocupam a tela toda, com o miolo nessa
               mesma largura */}

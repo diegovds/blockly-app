@@ -15,31 +15,54 @@ export async function getToken(): Promise<string | null> {
   return store.get(COOKIE_NAME)?.value ?? null
 }
 
-export async function getSession(): Promise<Session | null> {
-  const { session } = await getSessionState()
-  return session
-}
+/**
+ * Quem está usando o app, perguntado ao back a cada página:
+ * - authenticated: o token vale e o usuário existe
+ * - anonymous: sem cookie
+ * - rejected: o back recusou o token (401/403) ou o usuário sumiu (404);
+ *   o cookie tem de sair
+ * - unavailable: há token, mas o back não respondeu ou deu 5xx. Não dá
+ *   para saber se a sessão vale, então ela não é tratada como encerrada:
+ *   nada de mandar para o login, que também não funcionaria
+ */
+export type SessionState =
+  | { status: 'authenticated'; session: Session }
+  | { status: 'anonymous' }
+  | { status: 'rejected' }
+  | { status: 'unavailable'; name: string | null }
 
-export async function getSessionState(): Promise<{
-  session: Session | null
-  hasRejectedAuthToken: boolean
-}> {
+export async function getSessionState(): Promise<SessionState> {
   const token = await getToken()
-  if (!token) return { session: null, hasRejectedAuthToken: false }
+  if (!token) return { status: 'anonymous' }
 
   try {
     const user = await getUsers(
       { page: 1, limit: PROFILE_PAGE_LIMIT },
       { headers: { Authorization: `Bearer ${token}` } },
     )
-    return { session: { user, token }, hasRejectedAuthToken: false }
+    return { status: 'authenticated', session: { user, token } }
   } catch (error) {
     // 404: o token é válido, mas o usuário não existe mais (conta excluída
     // ou banco recriado pelo seed). O cookie também tem de sair
-    return {
-      session: null,
-      hasRejectedAuthToken: isSessionRejectionError(error),
-    }
+    if (isSessionRejectionError(error)) return { status: 'rejected' }
+    return { status: 'unavailable', name: readTokenName(token) }
+  }
+}
+
+/**
+ * Nome gravado no token, só para exibir enquanto o back está fora. Lido sem
+ * verificar a assinatura: não decide acesso a nada, e quem decide é o back
+ */
+function readTokenName(token: string): string | null {
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'),
+    )
+    return typeof payload?.name === 'string' && payload.name.trim()
+      ? payload.name
+      : null
+  } catch {
+    return null
   }
 }
 

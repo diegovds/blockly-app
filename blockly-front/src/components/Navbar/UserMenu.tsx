@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Avatar } from './Avatar'
 
 type Props = {
-  name: string
+  name: string | null
   pending: boolean
   onLogout: () => void
 }
@@ -49,7 +49,7 @@ export function UserMenu({ name, pending, onLogout }: Props) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={`Conta de ${name}`}
+        aria-label={name ? `Conta de ${name}` : 'Sua conta'}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="user-menu"
@@ -70,7 +70,7 @@ export function UserMenu({ name, pending, onLogout }: Props) {
         }`}
       >
         <p className="truncate px-3 pb-2 pt-2.5 text-sm font-medium text-white">
-          {name}
+          {name ?? 'Sua conta'}
         </p>
         <div className="mx-1 my-1 h-px bg-white/10" />
         <button

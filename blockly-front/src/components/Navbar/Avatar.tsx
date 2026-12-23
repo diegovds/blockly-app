@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 
 /** Iniciais do primeiro e do último nome: "Lucas Martins" vira "LM" */
@@ -16,7 +17,8 @@ export function Avatar({
   name,
   className,
 }: {
-  name: string
+  /** null: nome desconhecido (back fora do ar com um token antigo) */
+  name: string | null
   className?: string
 }) {
   return (
@@ -27,7 +29,7 @@ export function Avatar({
         className,
       )}
     >
-      {initials(name)}
+      {name ? initials(name) : <Icon name="user" />}
     </span>
   )
 }
