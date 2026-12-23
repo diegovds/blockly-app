@@ -95,7 +95,11 @@ export default async function RootLayout({
         : null
 
   return (
+    // suppressHydrationWarning: navegadores e extensões põem atributos no
+    // <html> antes de o React hidratar (o Chrome do iPhone põe
+    // __gcrremoteframetoken). Vale só para os atributos desta tag
     <html
+      suppressHydrationWarning
       lang="pt-BR"
       data-scroll-behavior="smooth"
       className={`${outfit.variable} ${inter.variable} ${jetBrainsMono.variable}`}
