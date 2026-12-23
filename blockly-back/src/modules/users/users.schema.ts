@@ -24,7 +24,7 @@ export const updateUserSchema = z
       if (data.currentPassword && !data.newPassword) return false
       return true
     },
-    { message: 'currentPassword e newPassword devem ser informados juntos' },
+    { message: 'Para trocar a senha, informe a atual e a nova.' },
   )
 
 export const paginationQuerySchema = z.object({

@@ -26,14 +26,32 @@ const app = fastify().withTypeProvider<ZodTypeProvider>()
 app.setSerializerCompiler(serializerCompiler)
 app.setValidatorCompiler(validatorCompiler)
 
+// Toda resposta de erro traz { message } em português, pronta para a tela.
+// O texto técnico (Zod, Fastify, banco) fica só no log
 app.setErrorHandler((error, _request, reply) => {
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({ message: error.message })
   }
   if (error instanceof Error && 'validation' in error) {
-    return reply.status(400).send({ message: error.message })
+    return reply
+      .status(400)
+      .send({ message: 'Dados inválidos. Confira os campos e tente de novo.' })
   }
-  reply.status(500).send({ message: 'Internal Server Error' })
+  // Erros do próprio Fastify com status 4xx (arquivo grande, JSON malformado)
+  const statusCode =
+    error instanceof Error && 'statusCode' in error
+      ? Number(error.statusCode)
+      : 500
+  if (statusCode === 413) {
+    return reply
+      .status(413)
+      .send({ message: 'O arquivo enviado é grande demais.' })
+  }
+  if (statusCode >= 400 && statusCode < 500) {
+    return reply.status(statusCode).send({ message: 'Requisição inválida.' })
+  }
+  console.error(error)
+  reply.status(500).send({ message: 'Erro interno do servidor.' })
 })
 
 app.register(fastifyCors, {

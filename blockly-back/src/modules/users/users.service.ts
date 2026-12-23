@@ -45,10 +45,10 @@ function withImageUrl<T extends { image: string; preview: string }>(maze: T) {
 
 export async function login(app: FastifyInstance, data: LoginInput) {
   const user = await repository.findUserByEmail(data.email)
-  if (!user) throw new AppError(401, 'Email ou senha inválidos')
+  if (!user) throw new AppError(401, 'E-mail ou senha inválidos.')
 
   const valid = await app.bcrypt.compare(data.password, user.password)
-  if (!valid) throw new AppError(401, 'Email ou senha inválidos')
+  if (!valid) throw new AppError(401, 'E-mail ou senha inválidos.')
 
   const token = app.jwt.sign({ sub: user.id }, { expiresIn: '7d' })
   return { token }
@@ -59,7 +59,7 @@ export async function getProfile(id: string, input = defaultPagination) {
     repository.findUserByIdWithMazes(id, pagination(input)),
     repository.countMazesByUserId(id),
   ])
-  if (!user) throw new AppError(404, 'Usuário não encontrado')
+  if (!user) throw new AppError(404, 'Usuário não encontrado.')
   return {
     ...user,
     mazes: user.mazes.map(withImageUrl),
@@ -118,7 +118,8 @@ export async function getStats(userId: string): Promise<StatsResponse> {
 
 export async function createUser(app: FastifyInstance, data: CreateUserInput) {
   const existing = await repository.findUserByEmail(data.email)
-  if (existing) throw new AppError(409, 'Email já cadastrado')
+  if (existing)
+    throw new AppError(409, 'Este e-mail já tem uma conta. Entre com ele.')
 
   const hashedPassword = await app.bcrypt.hash(data.password)
   const user = await repository.createUser({
@@ -137,7 +138,7 @@ export async function updateUser(
   if (data.email) {
     const existing = await repository.findUserByEmail(data.email)
     if (existing && existing.id !== id)
-      throw new AppError(409, 'Email já cadastrado')
+      throw new AppError(409, 'Este e-mail já tem uma conta. Entre com ele.')
   }
 
   const updateData: Record<string, unknown> = {}
@@ -146,19 +147,19 @@ export async function updateUser(
 
   if (data.currentPassword && data.newPassword) {
     const current = await repository.findUserById(id)
-    if (!current) throw new AppError(404, 'Usuário não encontrado')
+    if (!current) throw new AppError(404, 'Usuário não encontrado.')
 
     const valid = await app.bcrypt.compare(
       data.currentPassword,
       current.password,
     )
-    if (!valid) throw new AppError(401, 'Senha atual incorreta')
+    if (!valid) throw new AppError(401, 'A senha atual está incorreta.')
 
     updateData.password = await app.bcrypt.hash(data.newPassword)
   }
 
   const user = await repository.updateUser(id, updateData)
-  if (!user) throw new AppError(404, 'Usuário não encontrado')
+  if (!user) throw new AppError(404, 'Usuário não encontrado.')
 
   const result = await repository.findUserByIdWithMazes(id)
   return {
@@ -170,5 +171,5 @@ export async function updateUser(
 
 export async function deleteUser(id: string) {
   const user = await repository.deleteUser(id)
-  if (!user) throw new AppError(404, 'Usuário não encontrado')
+  if (!user) throw new AppError(404, 'Usuário não encontrado.')
 }

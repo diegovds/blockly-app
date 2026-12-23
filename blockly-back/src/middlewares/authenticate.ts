@@ -1,7 +1,9 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { userExists } from '../modules/users/users.repository.js'
 
-const UNAUTHORIZED = { message: 'Token inválido ou ausente' }
+const UNAUTHORIZED = {
+  message: 'Sua sessão expirou. Entre de novo para continuar.',
+}
 
 export async function authenticate(
   request: FastifyRequest,

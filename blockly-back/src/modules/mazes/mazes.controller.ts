@@ -81,8 +81,9 @@ export async function createPlaySession(
 export async function create(request: FastifyRequest, reply: FastifyReply) {
   const { data, files } = await readMultipart(request)
 
-  if (!files.image) throw new AppError(400, 'Imagem obrigatória')
-  if (!files.preview) throw new AppError(400, 'Preview obrigatório')
+  if (!files.image) throw new AppError(400, 'Escolha uma imagem de fundo.')
+  if (!files.preview)
+    throw new AppError(400, 'A prévia do jogo não foi enviada. Salve de novo.')
   if (!data.name) throw new AppError(400, 'Informe um nome.')
   if (!data.levels) throw new AppError(400, 'Adicione pelo menos um nível.')
 
@@ -135,7 +136,11 @@ export async function incrementExecutions(
   reply: FastifyReply,
 ) {
   const parsed = incrementExecutionsBodySchema.safeParse(request.body)
-  if (!parsed.success) throw new AppError(400, 'Token de tentativa obrigatório')
+  if (!parsed.success)
+    throw new AppError(
+      400,
+      'Partida inválida. Recarregue a página e jogue de novo.',
+    )
 
   await service.incrementExecutions(request.params.id, parsed.data.playToken)
   return reply.status(204).send()
@@ -177,7 +182,7 @@ function mazeValidationMessage(error: z.ZodError) {
     return `Nível ${levelIndex + 1}: ${issue.message}`
   }
 
-  return 'Dados do labirinto inválidos.'
+  return 'Dados do jogo inválidos.'
 }
 
 function parseJson(value: string) {

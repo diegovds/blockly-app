@@ -94,7 +94,7 @@ export async function searchMazes(query: string, input: SearchPaginationInput) {
 
 export async function getById(id: string) {
   const maze = await repository.findById(id)
-  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+  if (!maze) throw new AppError(404, 'Jogo não encontrado.')
   return withUrl(maze)
 }
 
@@ -114,7 +114,7 @@ export async function create(
 
 export async function createPlaySession(mazeId: string) {
   const maze = await repository.findById(mazeId)
-  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+  if (!maze) throw new AppError(404, 'Jogo não encontrado.')
 
   const playToken = randomBytes(32).toString('base64url')
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
@@ -140,8 +140,9 @@ export async function update(
   },
 ) {
   const existing = await repository.findById(id)
-  if (!existing) throw new AppError(404, 'Labirinto não encontrado')
-  if (existing.userId !== userId) throw new AppError(403, 'Sem permissão')
+  if (!existing) throw new AppError(404, 'Jogo não encontrado.')
+  if (existing.userId !== userId)
+    throw new AppError(403, 'Só o autor pode alterar este jogo.')
 
   const updateData: Parameters<typeof repository.update>[2] = {}
   if (data.name) updateData.name = data.name
@@ -157,7 +158,7 @@ export async function update(
   }
 
   const maze = await repository.update(id, userId, updateData)
-  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+  if (!maze) throw new AppError(404, 'Jogo não encontrado.')
   return withUrl(maze)
 }
 
@@ -169,17 +170,21 @@ export async function incrementExecutions(id: string, playToken: string) {
   })
 
   if (!maze) {
-    throw new AppError(400, 'Tentativa de jogo inválida ou expirada')
+    throw new AppError(
+      400,
+      'Esta partida expirou. Recarregue a página e jogue de novo.',
+    )
   }
 }
 
 export async function remove(id: string, userId: string) {
   const existing = await repository.findById(id)
-  if (!existing) throw new AppError(404, 'Labirinto não encontrado')
-  if (existing.userId !== userId) throw new AppError(403, 'Sem permissão')
+  if (!existing) throw new AppError(404, 'Jogo não encontrado.')
+  if (existing.userId !== userId)
+    throw new AppError(403, 'Só o autor pode alterar este jogo.')
 
   const maze = await repository.remove(id, userId)
-  if (!maze) throw new AppError(404, 'Labirinto não encontrado')
+  if (!maze) throw new AppError(404, 'Jogo não encontrado.')
   await Promise.all([
     deleteFile(maze.image),
     maze.preview ? deleteFile(maze.preview) : Promise.resolve(),
