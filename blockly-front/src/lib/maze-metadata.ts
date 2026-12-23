@@ -54,6 +54,9 @@ export function mazeMetadata(
   { title, path }: { title: string; path: string },
 ): Metadata {
   const description = mazeDescription(maze)
+  // O template do layout só completa o <title> da aba; o card do link
+  // (openGraph, twitter) leva o título pronto, no mesmo formato
+  const shareTitle = `${SITE_NAME} | ${title}`
   const author = maze.user?.name
   const source = previewSource(maze)
   const images = source
@@ -71,7 +74,7 @@ export function mazeMetadata(
       siteName: SITE_NAME,
       locale: 'pt_BR',
       url: path,
-      title: maze.name,
+      title: shareTitle,
       description,
       publishedTime: maze.createdAt,
       modifiedTime: maze.updatedAt,
@@ -81,7 +84,7 @@ export function mazeMetadata(
     },
     twitter: {
       card: 'summary_large_image',
-      title: maze.name,
+      title: shareTitle,
       description,
       images: images ?? ['/opengraph-image.png'],
     },
