@@ -1,12 +1,13 @@
 import type { GetMazesId200 } from '@/http/api'
 import { env } from '@/lib/env'
+import {
+  DEFAULT_OG_IMAGE,
+  OG_CARD,
+  SITE_NAME,
+  shareTitle,
+} from '@/lib/page-metadata'
 import { parseLevels } from '@/utils/level-preview'
 import type { Metadata } from 'next'
-
-const SITE_NAME = 'My BLOCKLY Maze'
-
-// Tamanho dos cards de link (WhatsApp, LinkedIn, X...)
-const CARD = { width: 1200, height: 630 }
 
 // Fundo das laterais do card: o tom --ink da navbar (219 46% 10%)
 const CARD_BACKGROUND = '0e1625'
@@ -24,8 +25,8 @@ function cardImage(url: string, alt: string) {
   if (!url.includes('res.cloudinary.com') || !url.includes(marker)) {
     return { url, alt }
   }
-  const transform = `c_pad,w_${CARD.width},h_${CARD.height},b_rgb:${CARD_BACKGROUND},f_jpg,q_auto/`
-  return { url: url.replace(marker, marker + transform), alt, ...CARD }
+  const transform = `c_pad,w_${OG_CARD.width},h_${OG_CARD.height},b_rgb:${CARD_BACKGROUND},f_jpg,q_auto/`
+  return { url: url.replace(marker, marker + transform), alt, ...OG_CARD }
 }
 
 // Prévia com o 1º nível desenhado; sem ela, o fundo enviado pelo autor
@@ -54,9 +55,7 @@ export function mazeMetadata(
   { title, path }: { title: string; path: string },
 ): Metadata {
   const description = mazeDescription(maze)
-  // O template do layout só completa o <title> da aba; o card do link
-  // (openGraph, twitter) leva o título pronto, no mesmo formato
-  const shareTitle = `${SITE_NAME} | ${title}`
+  const fullTitle = shareTitle(title)
   const author = maze.user?.name
   const source = previewSource(maze)
   const images = source
@@ -74,19 +73,19 @@ export function mazeMetadata(
       siteName: SITE_NAME,
       locale: 'pt_BR',
       url: path,
-      title: shareTitle,
+      title: fullTitle,
       description,
       publishedTime: maze.createdAt,
       modifiedTime: maze.updatedAt,
       authors: author ? [author] : undefined,
       // Sem imagem própria, fica a do site
-      images: images ?? [{ url: '/opengraph-image.png', ...CARD }],
+      images: images ?? [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      title: shareTitle,
+      title: fullTitle,
       description,
-      images: images ?? ['/opengraph-image.png'],
+      images: images ?? [DEFAULT_OG_IMAGE.url],
     },
   }
 }

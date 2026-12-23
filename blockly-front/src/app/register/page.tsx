@@ -1,11 +1,18 @@
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
 import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import { redirect } from 'next/navigation'
 import { getSessionState } from '@/lib/auth'
 import RegisterForm from './_components/RegisterForm'
 
-export const metadata: Metadata = { title: 'Cadastro' }
+export const metadata: Metadata = pageMetadata({
+  title: 'Criar conta',
+  description:
+    'Crie uma conta para publicar labirintos e compartilhar com um link.',
+  path: '/register',
+  index: false,
+})
 
 export default async function Register() {
   const state = await getSessionState()

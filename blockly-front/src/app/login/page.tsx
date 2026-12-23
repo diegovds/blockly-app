@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
 import { AuthSessionCleanup } from '@/components/AuthSessionCleanup'
 import { redirect } from 'next/navigation'
@@ -6,7 +7,13 @@ import { getSessionState } from '@/lib/auth'
 import { safeNextPath } from '@/lib/login-redirect'
 import LoginForm from './_components/LoginForm'
 
-export const metadata: Metadata = { title: 'Login' }
+export const metadata: Metadata = pageMetadata({
+  title: 'Entrar',
+  description:
+    'Entre para criar labirintos e ver as estatísticas dos seus jogos.',
+  path: '/login',
+  index: false,
+})
 
 type Props = { searchParams: Promise<{ next?: string | string[] }> }
 

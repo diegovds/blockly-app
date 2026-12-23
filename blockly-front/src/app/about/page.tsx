@@ -1,13 +1,15 @@
 import { Icon } from '@/components/ui/icon'
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import Link from 'next/link'
 import { ExampleLevel } from '@/components/ExampleLevel'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Sobre',
   description:
     'Desenhe um labirinto, publique com um link e deixe quem jogar resolver com blocos de programação.',
-}
+  path: '/about',
+})
 
 const steps = [
   {

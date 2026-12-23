@@ -10,9 +10,16 @@ import {
   QueryClient,
 } from '@tanstack/react-query'
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import DashboardClient from './_components/DashboardClient'
 
-export const metadata: Metadata = { title: 'Dashboard' }
+// Mesmo nome da navbar e do título da página
+export const metadata: Metadata = pageMetadata({
+  title: 'Meus jogos',
+  description: 'Seus labirintos publicados e as estatísticas de quem jogou.',
+  path: '/dashboard',
+  index: false,
+})
 
 type Props = { searchParams: Promise<{ page?: string }> }
 

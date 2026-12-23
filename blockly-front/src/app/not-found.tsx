@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon } from '@/components/ui/icon'
 import { DeadEndMaze } from './_components/DeadEndMaze'
@@ -6,6 +7,9 @@ import {
   primaryActionClass,
   secondaryActionClass,
 } from './_components/SystemMessage'
+
+// O Next já põe noindex na resposta 404
+export const metadata: Metadata = { title: 'Página não encontrada' }
 
 // Endereço que não existe no site. Jogo inexistente (/mazes/:id e
 // /play/:id) tem a própria tela: _components/MazeNotFound.tsx

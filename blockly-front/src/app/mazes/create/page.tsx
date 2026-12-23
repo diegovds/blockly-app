@@ -3,9 +3,16 @@ import { ServerUnavailable } from '@/app/_components/ServerUnavailable'
 import { getSessionState } from '@/lib/auth'
 import { loginHref } from '@/lib/login-redirect'
 import { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import CreateClient from './_components/CreateClient'
 
-export const metadata: Metadata = { title: 'Criar jogo' }
+export const metadata: Metadata = pageMetadata({
+  title: 'Criar jogo',
+  description:
+    'Envie uma imagem de fundo, desenhe o caminho e publique o labirinto.',
+  path: '/mazes/create',
+  index: false,
+})
 
 type Props = { searchParams: Promise<{ name?: string }> }
 

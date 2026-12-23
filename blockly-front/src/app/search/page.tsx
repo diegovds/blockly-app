@@ -5,13 +5,28 @@ import {
   HydrationBoundary,
   QueryClient,
 } from '@tanstack/react-query'
+import { pageMetadata } from '@/lib/page-metadata'
 import { Metadata } from 'next'
 import SearchClient from './_components/SearchClient'
 
-export const metadata: Metadata = { title: 'Busca' }
-
 type Props = {
   searchParams: Promise<{ q?: string; codePage?: string; namePage?: string }>
+}
+
+// O termo vai no título, como no topo da página. Resultado de busca fica
+// fora dos buscadores: muda a cada jogo novo e repete os cards da home
+export async function generateMetadata({
+  searchParams,
+}: Props): Promise<Metadata> {
+  const q = (await searchParams).q?.trim() ?? ''
+  return pageMetadata({
+    title: q ? `Busca: ${q}` : 'Buscar jogos',
+    description: q
+      ? `Labirintos encontrados para "${q}" pelo nome ou pelo código.`
+      : 'Encontre labirintos pelo nome ou pelo código de 6 caracteres.',
+    path: q ? `/search?q=${encodeURIComponent(q)}` : '/search',
+    index: false,
+  })
 }
 
 export default async function Search({ searchParams }: Props) {

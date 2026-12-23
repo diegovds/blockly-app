@@ -5,6 +5,11 @@ import { NavHistoryTracker } from '@/components/NavHistoryTracker'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { getSessionState } from '@/lib/auth'
 import { env } from '@/lib/env'
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from '@/lib/page-metadata'
 import { QueryClientContext } from '@/providers/query-client'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Outfit } from 'next/font/google'
@@ -37,26 +42,32 @@ export const metadata: Metadata = {
   // As páginas passam só o próprio nome (title: 'Sobre'); o template
   // completa. Sem title, como na home, fica o default
   title: {
-    default: 'My BLOCKLY Maze',
-    template: 'My BLOCKLY Maze | %s',
+    default: SITE_NAME,
+    template: `${SITE_NAME} | %s`,
   },
-  description:
-    'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.ico', sizes: '32x32' },
     ],
   },
+  // Reserva para páginas sem metadados próprios (404, erro). As demais
+  // trocam o card inteiro por pageMetadata ou mazeMetadata
   openGraph: {
-    title: 'My BLOCKLY Maze',
-    description:
-      'Crie e compartilhe jogos de labirinto com programação visual em blocos.',
-    images: [{ url: '/opengraph-image.png', width: 1200, height: 630 }],
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'pt_BR',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/opengraph-image.png'],
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
   },
 }
 
