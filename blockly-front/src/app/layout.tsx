@@ -71,11 +71,12 @@ export const metadata: Metadata = {
   },
 }
 
+// Zoom liberado (quem precisa ampliar o texto consegue). O iPhone só dá zoom
+// sozinho ao focar um campo com texto abaixo de 16 px: por isso os campos
+// usam text-base no celular e text-sm a partir do sm
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export default async function RootLayout({

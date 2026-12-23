@@ -671,7 +671,7 @@ export default function MazeBuilder({
                   placeholder="Ex.: Caminho até a lua"
                   aria-invalid={nameError ? true : undefined}
                   aria-describedby={nameError ? 'maze-name-error' : undefined}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-white/90 outline-hidden transition-[border-color,box-shadow] placeholder:text-white/40 focus-visible:border-white/30 focus-visible:ring-4 focus-visible:ring-white/10 disabled:opacity-40 aria-invalid:border-blockly-danger"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-base text-white/90 outline-hidden transition-[border-color,box-shadow] placeholder:text-white/40 focus-visible:border-white/30 focus-visible:ring-4 focus-visible:ring-white/10 disabled:opacity-40 aria-invalid:border-blockly-danger sm:text-sm"
                   {...register('name')}
                 />
                 {nameError && (

@@ -43,7 +43,7 @@ export default function SearchField({ q }: { q: string }) {
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"
         enterKeyHint="search"
-        className="h-11 w-full rounded-lg border border-border bg-surface pr-12 pl-10 text-sm text-ink outline-hidden transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-ink/30 focus-visible:ring-4 focus-visible:ring-ink/5"
+        className="h-11 w-full rounded-lg border border-border bg-surface pr-12 pl-10 text-base text-ink outline-hidden transition-[border-color,box-shadow] placeholder:text-ink-3 focus-visible:border-ink/30 focus-visible:ring-4 focus-visible:ring-ink/5 sm:text-sm"
       />
       <button
         type="submit"

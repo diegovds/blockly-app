@@ -37,7 +37,7 @@ export default function NavSearch({ onSearch }: { onSearch?: () => void }) {
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"
         enterKeyHint="search"
-        className="h-10 w-full rounded-lg border border-white/10 bg-white/10 px-10 text-sm text-white outline-hidden transition-[border-color,background-color] placeholder:text-white/55 focus:border-white/25 focus:bg-white/15"
+        className="h-10 w-full rounded-lg border border-white/10 bg-white/10 px-10 text-base text-white outline-hidden transition-[border-color,background-color] placeholder:text-white/55 focus:border-white/25 focus:bg-white/15 sm:text-sm"
       />
       <button
         type="submit"
