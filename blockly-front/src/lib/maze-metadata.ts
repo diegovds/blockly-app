@@ -1,4 +1,5 @@
 import type { GetMazesId200 } from '@/http/api'
+import { env } from '@/lib/env'
 import { parseLevels } from '@/utils/level-preview'
 import type { Metadata } from 'next'
 
@@ -27,24 +28,34 @@ function cardImage(url: string, alt: string) {
   return { url: url.replace(marker, marker + transform), alt, ...CARD }
 }
 
+// Prévia com o 1º nível desenhado; sem ela, o fundo enviado pelo autor
+function previewSource(maze: GetMazesId200) {
+  return maze.previewUrl || maze.imageUrl || null
+}
+
+/** "Labirinto de 3 níveis criado por Ana. Monte os blocos e..." */
+function mazeDescription(maze: GetMazesId200) {
+  const levelCount = Math.max(parseLevels(maze.levels).length, 1)
+  const levels = `${levelCount} ${levelCount === 1 ? 'nível' : 'níveis'}`
+  const author = maze.user?.name
+  return `Labirinto de ${levels}${
+    author ? ` criado por ${author}` : ''
+  }. Monte os blocos e leve o personagem até o fim.`
+}
+
 /**
  * Metadados de um jogo para o link compartilhado: nome no título, autor e
- * níveis na descrição, prévia (com o 1º nível desenhado) como imagem. O
- * openGraph e o twitter vão completos: o Next troca esses objetos inteiros,
- * não mescla com os do layout.
+ * níveis na descrição, prévia como imagem. O openGraph e o twitter vão
+ * completos: o Next troca esses objetos inteiros, não mescla com os do
+ * layout.
  */
 export function mazeMetadata(
   maze: GetMazesId200,
   { title, path }: { title: string; path: string },
 ): Metadata {
-  const levelCount = parseLevels(maze.levels).length
-  const levels = `${levelCount} ${levelCount === 1 ? 'nível' : 'níveis'}`
+  const description = mazeDescription(maze)
   const author = maze.user?.name
-  const description = `Labirinto de ${levels}${
-    author ? ` criado por ${author}` : ''
-  }. Monte os blocos e leve o personagem até o fim.`
-
-  const source = maze.previewUrl || maze.imageUrl
+  const source = previewSource(maze)
   const images = source
     ? [cardImage(source, `Prévia do labirinto ${maze.name}`)]
     : undefined
@@ -52,14 +63,19 @@ export function mazeMetadata(
   return {
     title,
     description,
+    authors: author ? [{ name: author }] : undefined,
     alternates: { canonical: path },
     openGraph: {
-      type: 'website',
+      // article: o jogo tem autor e data, como um post
+      type: 'article',
       siteName: SITE_NAME,
       locale: 'pt_BR',
       url: path,
       title: maze.name,
       description,
+      publishedTime: maze.createdAt,
+      modifiedTime: maze.updatedAt,
+      authors: author ? [author] : undefined,
       // Sem imagem própria, fica a do site
       images: images ?? [{ url: '/opengraph-image.png', ...CARD }],
     },
@@ -70,4 +86,45 @@ export function mazeMetadata(
       images: images ?? ['/opengraph-image.png'],
     },
   }
+}
+
+/** Jogo que não existe ou que não carregou: fora dos buscadores */
+export function mazeUnavailableMetadata(
+  status: 'missing' | 'unavailable',
+): Metadata {
+  return {
+    title:
+      status === 'missing' ? 'Jogo não encontrado' : 'Servidor indisponível',
+    robots: { index: false },
+  }
+}
+
+/**
+ * Dados estruturados (schema.org) da página de detalhes: dizem aos buscadores
+ * que a página é um jogo, de quem e de quando. O '<' vira \u003c para um nome
+ * de jogo não conseguir fechar a tag <script>.
+ */
+export function mazeJsonLd(maze: GetMazesId200) {
+  const author = maze.user?.name
+  const image = previewSource(maze)
+
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Game',
+    name: maze.name,
+    description: mazeDescription(maze),
+    url: new URL(`/mazes/${maze.id}`, env.NEXT_PUBLIC_SITE_URL).href,
+    inLanguage: 'pt-BR',
+    dateCreated: maze.createdAt,
+    dateModified: maze.updatedAt,
+    ...(image && { image }),
+    ...(author && { author: { '@type': 'Person', name: author } }),
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: env.NEXT_PUBLIC_SITE_URL,
+    },
+  }
+
+  return JSON.stringify(data).replace(/</g, '\\u003c')
 }

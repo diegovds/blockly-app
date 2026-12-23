@@ -17,6 +17,13 @@ const COPY = {
     description:
       'O servidor não respondeu agora. Você continua conectado e seus jogos estão salvos. Tente de novo em instantes.',
   },
+  // Páginas abertas a qualquer visitante (detalhes do jogo, jogar): sem
+  // falar de sessão, que o visitante pode nem ter
+  public: {
+    title: 'Servidor indisponível',
+    description:
+      'O servidor não respondeu agora, então o jogo não pôde ser carregado. Tente de novo em instantes.',
+  },
   // Login e cadastro com um cookie de sessão: entrar de novo não resolveria
   signedIn: {
     title: 'Você já está conectado',
