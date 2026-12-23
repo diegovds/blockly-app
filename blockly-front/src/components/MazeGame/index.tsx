@@ -17,8 +17,26 @@ import { getErrorMessage } from '@/lib/fetch-client'
 import TileLegend from '@/components/TileLegend'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
-import { NO_IMAGE_BACKGROUND } from '@/utils/level-preview'
 import HowToPlayModal from './HowToPlayModal'
+import {
+  defineMazeTheme,
+  injectBlocklyDarkCss,
+  MAZE_TOOLBOX,
+  registerMazeBlocks,
+  removeBlocklyDarkCss,
+} from './maze-blocks'
+import {
+  drawBoard,
+  drawPieces,
+  FG_PAD,
+  type Level,
+  loadImg,
+  PEGMAN_IMPACT_FRAMES,
+  PEGMAN_NORMAL_FRAMES,
+  SQ,
+  tileShape,
+} from './maze-canvas'
+import { type LogEntry, runMazeBlocks } from './maze-run'
 import ResultCard, { GeneratedCode, resultActionClass } from './ResultCard'
 import {
   MAX_ANIMATION_LOG,
@@ -28,72 +46,8 @@ import {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const SQ = 50
-const PEGMAN_FRAME_W = 49
-const PEGMAN_FRAME_H = 51
-const PEGMAN_SCALE = 1.18
-const PEGMAN_OFFSET_X = 0
-const PEGMAN_OFFSET_Y = -9
-// Folga acima do labirinto na camada do personagem: na 1ª linha o pegman
-// passa ~14px da borda de cima e o marcador 8px. Sem ela, ou o sprite era
-// cortado, ou precisava ser empurrado para baixo, para fora da casa.
-const FG_PAD = 16
-const PEGMAN_NORMAL_FRAMES = [0, 4, 8, 12]
-const PEGMAN_IMPACT_FRAMES = [16, 17, 18, 19, 20]
-
-const SHAPES: Record<string, [number, number]> = {
-  10010: [4, 0],
-  10100: [3, 3],
-  11000: [0, 1],
-  10001: [0, 2],
-  11010: [4, 1],
-  10101: [3, 2],
-  10011: [0, 0],
-  10110: [2, 0],
-  11100: [4, 2],
-  11001: [2, 3],
-  11011: [1, 1],
-  10111: [1, 0],
-  11110: [2, 1],
-  11101: [1, 2],
-  11111: [2, 2],
-  null0: [4, 3],
-  null1: [3, 0],
-  null2: [3, 1],
-  null3: [0, 3],
-  null4: [1, 3],
-}
-
-// N, E, S, W
-const DIRS = [
-  { dx: 0, dy: -1 },
-  { dx: 1, dy: 0 },
-  { dx: 0, dy: 1 },
-  { dx: -1, dy: 0 },
-]
-
-type Level = number[][]
-// `id` é o bloco que gerou o passo, destacado no espaço de trabalho
-// durante a animação. `check` é um bloco de lógica testando o caminho ou o
-// de repetição começando uma volta: só destaca, não move o personagem.
-type LogEntry =
-  | { t: 'move'; x: number; y: number; d: number; id: string }
-  | { t: 'turn'; d: number; id: string }
-  | { t: 'check'; id: string }
-  | { t: 'fail'; id?: string }
-  | { t: 'done' }
-
 type Speed = 1 | 2
 const SPEED_KEY = 'maze-speed'
-
-type RunState = { x: number; y: number; d: number }
-type RunContext = {
-  state: RunState
-  log: LogEntry[]
-  ticks: number
-  finish: { x: number; y: number }
-  pathAt: (x: number, y: number) => boolean
-}
 
 type PlaySession = {
   playToken: string
@@ -198,146 +152,6 @@ function hasMazeBlocks(workspace: any) {
     check(workspace.getTopBlocks?.(false) ?? []) ||
     check(workspace.getAllBlocks?.(false) ?? [])
   )
-}
-
-function runMazeBlocks(workspace: any, context: RunContext) {
-  const topBlocks = workspace
-    .getTopBlocks(true)
-    .filter((block: any) => block.type?.startsWith('maze_'))
-
-  for (const block of topBlocks) {
-    if (!runMazeSequence(block, context)) return false
-    if (isAtFinish(context)) return true
-  }
-
-  return isAtFinish(context)
-}
-
-function runMazeSequence(block: any, context: RunContext): boolean {
-  let current = block
-
-  while (current) {
-    if (!runMazeBlock(current, context)) return false
-    current = current.getNextBlock?.()
-  }
-
-  return true
-}
-
-function runMazeBlock(block: any, context: RunContext): boolean {
-  if (context.ticks-- <= 0) return false
-
-  const { state, log } = context
-  switch (block.type) {
-    case 'maze_move': {
-      const { dx, dy } = DIRS[state.d]
-      const nx = state.x + dx
-      const ny = state.y + dy
-      if (!context.pathAt(nx, ny)) {
-        log.push({ t: 'fail', id: block.id })
-        return false
-      }
-      state.x = nx
-      state.y = ny
-      log.push({ t: 'move', x: state.x, y: state.y, d: state.d, id: block.id })
-      return true
-    }
-    case 'maze_turn':
-      state.d =
-        block.getFieldValue('DIR') === 'L'
-          ? (state.d + 3) % 4
-          : (state.d + 1) % 4
-      log.push({ t: 'turn', d: state.d, id: block.id })
-      return true
-    case 'maze_if': {
-      log.push({ t: 'check', id: block.id })
-      if (isPathForBlockDirection(block, context)) {
-        return runMazeSequence(block.getInputTargetBlock?.('DO'), context)
-      }
-      return true
-    }
-    case 'maze_ifelse': {
-      log.push({ t: 'check', id: block.id })
-      const inputName = isPathForBlockDirection(block, context) ? 'DO' : 'ELSE'
-      return runMazeSequence(block.getInputTargetBlock?.(inputName), context)
-    }
-    case 'maze_forever': {
-      const body = block.getInputTargetBlock?.('DO')
-      if (!body) return false
-      while (!isAtFinish(context)) {
-        log.push({ t: 'check', id: block.id })
-        if (!runMazeSequence(body, context)) return false
-        if (context.ticks <= 0) return false
-      }
-      return true
-    }
-    default:
-      return true
-  }
-}
-
-function isAtFinish({ state, finish }: RunContext) {
-  return state.x === finish.x && state.y === finish.y
-}
-
-function isPathForBlockDirection(block: any, context: RunContext) {
-  const offset =
-    block.getFieldValue('DIR') === 'L'
-      ? -1
-      : block.getFieldValue('DIR') === 'R'
-        ? 1
-        : 0
-  const dir = DIRS[(context.state.d + offset + 4) % 4]
-  return context.pathAt(context.state.x + dir.dx, context.state.y + dir.dy)
-}
-
-function tileShape(level: Level, x: number, y: number, seed: number): string {
-  const R = level.length,
-    C = level[0].length
-  const g = (tx: number, ty: number) =>
-    tx < 0 || ty < 0 || tx >= C || ty >= R
-      ? '0'
-      : level[ty][tx] === 0
-        ? '0'
-        : '1'
-  if (g(x, y) === '0') return seed % 5 === 0 ? 'null0' : `null${(seed % 4) + 1}`
-  const code = `${g(x, y)}${g(x, y - 1)}${g(x - 1, y)}${g(x, y + 1)}${g(x + 1, y)}`
-  return code === '10000' ? '11111' : code
-}
-
-function loadImg(src: string): Promise<HTMLImageElement> {
-  return new Promise((res, rej) => {
-    const img = new Image()
-    img.onload = () => res(img)
-    img.onerror = rej
-    img.src = src
-  })
-}
-
-function drawGrid(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-) {
-  ctx.save()
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
-  ctx.lineWidth = 1
-
-  for (let x = 0.5; x <= width; x += SQ) {
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, height)
-    ctx.stroke()
-  }
-
-  for (let y = 0.5; y <= height; y += SQ) {
-    ctx.beginPath()
-    ctx.moveTo(0, y)
-    ctx.lineTo(width, y)
-    ctx.stroke()
-  }
-
-  ctx.restore()
 }
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -507,41 +321,8 @@ export default function MazeGame({
     const { tiles, bg } = imgs.current
     if (!ctx || !tiles) return
 
-    if (bg) {
-      // Background image loaded — draw normally
-      ctx.drawImage(bg, 0, 0, W, H)
-    } else {
-      // Sem imagem: fundo liso, o mesmo do preview dos cards. A grade vem abaixo
-      ctx.fillStyle = NO_IMAGE_BACKGROUND
-      ctx.fillRect(0, 0, W, H)
-    }
-
-    // Draw only non-empty tiles (0 = wall/empty → let background image show through)
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        if (level[y][x] === 0) continue // skip — background shows
-        const s = shapes.current[y]?.[x] ?? 'null0'
-        const [sc, sr] = SHAPES[s] ?? [4, 3]
-        ctx.drawImage(tiles, sc * SQ, sr * SQ, SQ, SQ, x * SQ, y * SQ, SQ, SQ)
-      }
-    }
-
-    // Grid drawn on canvas (not burned into the saved image)
-    ctx.translate(0.5, 0.5)
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    for (let i = SQ; i <= W; i += SQ) {
-      ctx.moveTo(i, 0)
-      ctx.lineTo(i, H)
-    }
-    for (let i = SQ; i <= H; i += SQ) {
-      ctx.moveTo(0, i)
-      ctx.lineTo(W, i)
-    }
-    ctx.stroke()
-    ctx.translate(-0.5, -0.5)
-  }, [W, H, rows, cols, level])
+    drawBoard(ctx, { level, shapes: shapes.current, tiles, bg })
+  }, [level])
 
   const drawFg = useCallback(
     (
@@ -554,81 +335,18 @@ export default function MazeGame({
       const ctx = fgRef.current?.getContext('2d')
       const { pegman: pImg, marker } = imgs.current
       if (!ctx) return
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.clearRect(0, 0, W, H + FG_PAD)
-      ctx.translate(0, FG_PAD)
-      drawGrid(ctx, W, H)
-      if (marker) {
-        ctx.drawImage(
-          marker,
-          0,
-          0,
-          20,
-          34,
-          finishPos.x * SQ + 15,
-          finishPos.y * SQ - 8,
-          20,
-          34,
-        )
-      }
-      // Draw pegman from the original Blockly Maze sprite sheet.
-      if (pImg) {
-        const pegmanW = PEGMAN_FRAME_W * PEGMAN_SCALE
-        const pegmanH = PEGMAN_FRAME_H * PEGMAN_SCALE
-        ctx.drawImage(
-          pImg,
-          pegmanFrame * PEGMAN_FRAME_W,
-          0,
-          PEGMAN_FRAME_W,
-          PEGMAN_FRAME_H,
-          px * SQ + SQ / 2 - pegmanW / 2 + PEGMAN_OFFSET_X,
-          py * SQ + SQ / 2 - pegmanH / 2 + PEGMAN_OFFSET_Y,
-          pegmanW,
-          pegmanH,
-        )
-      }
-
-      const cx = px * SQ + SQ / 2
-      const cy = py * SQ + SQ / 2
-
-      if (showScan) {
-        const angle = ((pd - 1) * Math.PI) / 2
-
-        ctx.save()
-        ctx.translate(cx, cy)
-        ctx.rotate(angle)
-        ctx.lineCap = 'round'
-        ctx.lineJoin = 'round'
-
-        const beam = ctx.createLinearGradient(8, 0, SQ + 18, 0)
-        beam.addColorStop(0, 'rgba(153, 239, 86, 0.58)')
-        beam.addColorStop(0.48, 'rgba(112, 210, 73, 0.28)')
-        beam.addColorStop(1, 'rgba(112, 210, 73, 0)')
-
-        ctx.beginPath()
-        ctx.moveTo(8, -12)
-        ctx.lineTo(SQ + 18, -24)
-        ctx.lineTo(SQ + 18, 24)
-        ctx.lineTo(8, 12)
-        ctx.closePath()
-        ctx.fillStyle = beam
-        ctx.fill()
-
-        ctx.strokeStyle = 'rgba(190, 255, 107, 0.64)'
-        ctx.lineWidth = 1.5
-        ctx.stroke()
-
-        ctx.shadowColor = 'rgba(153, 239, 86, 0.95)'
-        ctx.shadowBlur = 12
-        ;[18, 32, 46].forEach((x, index) => {
-          ctx.beginPath()
-          ctx.arc(x, 0, 9 + index * 3.5, -0.78, 0.78)
-          ctx.strokeStyle = `rgba(211, 255, 126, ${1 - index * 0.2})`
-          ctx.lineWidth = 3.5 - index * 0.45
-          ctx.stroke()
-        })
-        ctx.restore()
-      }
+      drawPieces(ctx, {
+        W,
+        H,
+        finish: finishPos,
+        pegman: pImg,
+        marker,
+        x: px,
+        y: py,
+        dir: pd,
+        showScan,
+        frame: pegmanFrame,
+      })
     },
     [W, H, finishPos],
   )
@@ -659,183 +377,11 @@ export default function MazeGame({
       const B: any = BlocklyMod.default ?? BlocklyMod
       blocklyRef.current = B
       generatorRef.current = javascriptGenerator
-      const darkTheme = B.Theme.defineTheme('mazeDark', {
-        base: B.Themes.Classic,
-        componentStyles: {
-          workspaceBackgroundColour: 'hsl(219,46%,10%)',
-          toolboxBackgroundColour: 'hsl(219,24%,14%)',
-          toolboxForegroundColour: 'hsl(42,28%,91%)',
-          flyoutBackgroundColour: 'hsl(219,24%,14%)',
-          flyoutForegroundColour: 'hsl(42,28%,91%)',
-          flyoutOpacity: 1,
-          scrollbarColour: 'hsl(219,18%,28%)',
-          scrollbarOpacity: 0.8,
-        },
-      })
-
-      // ── Block definitions ──
-      const defs: Array<{
-        type: string
-        json: object
-        gen: (b: any, g: any) => string
-      }> = [
-        {
-          type: 'maze_move',
-          json: {
-            type: 'maze_move',
-            message0: 'mover para frente',
-            previousStatement: null,
-            nextStatement: null,
-            colour: 290,
-          },
-          gen: () => `moveForward();\n`,
-        },
-        {
-          type: 'maze_turn',
-          json: {
-            type: 'maze_turn',
-            message0: 'virar %1',
-            args0: [
-              {
-                type: 'field_dropdown',
-                name: 'DIR',
-                options: [
-                  ['⬅ esquerda', 'L'],
-                  ['direita ➡', 'R'],
-                ],
-              },
-            ],
-            previousStatement: null,
-            nextStatement: null,
-            colour: 290,
-          },
-          gen: (b) =>
-            b.getFieldValue('DIR') === 'L' ? `turnLeft();\n` : `turnRight();\n`,
-        },
-        {
-          type: 'maze_if',
-          json: {
-            type: 'maze_if',
-            message0: 'se caminho %1',
-            message1: 'fazer %1',
-            args0: [
-              {
-                type: 'field_dropdown',
-                name: 'DIR',
-                options: [
-                  ['à frente', 'F'],
-                  ['à esquerda', 'L'],
-                  ['à direita', 'R'],
-                ],
-              },
-            ],
-            args1: [{ type: 'input_statement', name: 'DO' }],
-            previousStatement: null,
-            nextStatement: null,
-            colour: 150,
-          },
-          gen: (b, g) => {
-            const fn =
-              b.getFieldValue('DIR') === 'F'
-                ? 'isPathForward'
-                : b.getFieldValue('DIR') === 'L'
-                  ? 'isPathLeft'
-                  : 'isPathRight'
-            return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}}\n`
-          },
-        },
-        {
-          type: 'maze_ifelse',
-          json: {
-            type: 'maze_ifelse',
-            message0: 'se caminho %1',
-            message1: 'fazer %1',
-            message2: 'senão %1',
-            args0: [
-              {
-                type: 'field_dropdown',
-                name: 'DIR',
-                options: [
-                  ['à frente', 'F'],
-                  ['à esquerda', 'L'],
-                  ['à direita', 'R'],
-                ],
-              },
-            ],
-            args1: [{ type: 'input_statement', name: 'DO' }],
-            args2: [{ type: 'input_statement', name: 'ELSE' }],
-            previousStatement: null,
-            nextStatement: null,
-            colour: 150,
-          },
-          gen: (b, g) => {
-            const fn =
-              b.getFieldValue('DIR') === 'F'
-                ? 'isPathForward'
-                : b.getFieldValue('DIR') === 'L'
-                  ? 'isPathLeft'
-                  : 'isPathRight'
-            return `if (${fn}()) {\n${g.statementToCode(b, 'DO')}} else {\n${g.statementToCode(b, 'ELSE')}}\n`
-          },
-        },
-        {
-          type: 'maze_forever',
-          json: {
-            type: 'maze_forever',
-            message0: 'repetir até chegar',
-            message1: 'fazer %1',
-            args1: [{ type: 'input_statement', name: 'DO' }],
-            previousStatement: null,
-            colour: 120,
-          },
-          gen: (b, g) =>
-            `while (notDone()) {\n${g.statementToCode(b, 'DO')}}\n`,
-        },
-      ]
-
-      defs.forEach(({ type, json, gen }) => {
-        B.Blocks[type] = {
-          init() {
-            ;(this as any).jsonInit(json)
-          },
-        }
-        ;(javascriptGenerator as any).forBlock[type] = gen
-      })
-
-      // ── Toolbox ──
-      const toolbox = {
-        kind: 'categoryToolbox',
-        contents: [
-          {
-            kind: 'category',
-            name: 'Movimento',
-            colour: '290',
-            contents: [
-              { kind: 'block', type: 'maze_move' },
-              { kind: 'block', type: 'maze_turn', fields: { DIR: 'L' } },
-              { kind: 'block', type: 'maze_turn', fields: { DIR: 'R' } },
-            ],
-          },
-          {
-            kind: 'category',
-            name: 'Lógica',
-            colour: '150',
-            contents: [
-              { kind: 'block', type: 'maze_if' },
-              { kind: 'block', type: 'maze_ifelse' },
-            ],
-          },
-          {
-            kind: 'category',
-            name: 'Repetição',
-            colour: '120',
-            contents: [{ kind: 'block', type: 'maze_forever' }],
-          },
-        ],
-      }
+      const darkTheme = defineMazeTheme(B)
+      registerMazeBlocks(B, javascriptGenerator)
 
       workspaceRef.current = B.inject(editorRef.current, {
-        toolbox,
+        toolbox: MAZE_TOOLBOX,
         theme: darkTheme,
         // Servido localmente: o padrão (blockly-demo.appspot.com) retorna 404 e quebra o sprite da lixeira
         media: '/blockly-media/',
@@ -848,66 +394,8 @@ export default function MazeGame({
         },
       })
 
-      // Inject dark theme CSS — most reliable approach across Blockly versions
-      const style = document.createElement('style')
-      style.id = 'blockly-dark'
-      style.textContent = `
-        .blocklyMainBackground { fill: hsl(219,46%,10%) !important; }
-        .blocklyToolbox,
-        .blocklyToolboxDiv {
-          background: hsl(219,24%,14%) !important;
-          background-color: hsl(219,24%,14%) !important;
-          border-right: 1px solid hsl(219,18%,24%) !important;
-          color: hsl(42,28%,91%) !important;
-        }
-        .blocklyToolboxContents,
-        .blocklyToolboxCategory,
-        .blocklyTreeRoot,
-        .blocklyTreeRow,
-        .blocklyFlyout,
-        .blocklyFlyout .blocklyWorkspace,
-        .blocklyFlyout .blocklyBlockCanvas {
-          background: hsl(219,24%,14%) !important;
-          background-color: hsl(219,24%,14%) !important;
-        }
-        .blocklyTreeRow {
-          transition: background 0.15s;
-          color: hsl(120,12%,84%) !important;
-        }
-        .blocklyTreeRow:hover { background: rgba(214,163,12,0.12) !important; }
-        .blocklySelected > .blocklyTreeRow { background: rgba(214,163,12,0.18) !important; }
-        /* Bloco que está rodando: contorno amarelo. Sem o filtro de relevo
-           padrão, que clareia o bloco e o faz parecer desativado. */
-        .blocklyHighlighted > .blocklyPath {
-          stroke: hsl(var(--cat-events)) !important;
-          stroke-width: 3px !important;
-          filter: none !important;
-        }
-        .blocklyTreeLabel {
-          color: hsl(42,28%,91%) !important;
-          font-family: var(--font-display), sans-serif !important;
-          font-size: 12px !important;
-          letter-spacing: 0.03em;
-        }
-        .blocklyFlyoutBackground,
-        .blocklyToolboxBackground {
-          fill: hsl(219,24%,14%) !important;
-          fill-opacity: 1 !important;
-          stroke: none !important;
-          stroke-width: 0 !important;
-          filter: none !important;
-        }
-        .blocklyFlyout { filter: none !important; box-shadow: none !important; }
-        .blocklyFlyout > svg { overflow: hidden !important; }
-        .blocklyScrollbarBackground { fill: transparent !important; stroke: none !important; }
-        .blocklyScrollbarHandle { fill: rgba(255,255,255,0.12) !important; }
-        .blocklyScrollbarHandle:hover { fill: rgba(255,255,255,0.25) !important; }
-        .blocklyScrollbarVertical,
-        .blocklyScrollbarHorizontal { display: none !important; }
-        .blocklyTreeIcon { display: none !important; }
-        .blocklyToolboxDiv .blocklyTreeLabel { padding: 4px 8px !important; }
-      `
-      document.head.appendChild(style)
+      // Tema escuro: CSS compartilhado com a demo da página Sobre
+      injectBlocklyDarkCss()
 
       // Dica da área vazia acompanha o número de blocos
       const ws = workspaceRef.current
@@ -924,7 +412,7 @@ export default function MazeGame({
     () => () => {
       workspaceRef.current?.dispose()
       workspaceRef.current = null
-      document.getElementById('blockly-dark')?.remove()
+      removeBlocklyDarkCss()
     },
     [],
   )
