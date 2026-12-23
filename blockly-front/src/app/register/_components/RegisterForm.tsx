@@ -67,6 +67,7 @@ export default function RegisterForm() {
       <AuthIntro {...REGISTER_INTRO} />
 
       <form
+        suppressHydrationWarning
         onSubmit={handleSubmit(onSubmit)}
         noValidate
         className="mt-8 flex flex-col gap-4"

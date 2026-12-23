@@ -20,6 +20,7 @@ export function FormField({ label, error, hint, className, ...input }: Props) {
         {label}
       </label>
       <input
+        suppressHydrationWarning
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}

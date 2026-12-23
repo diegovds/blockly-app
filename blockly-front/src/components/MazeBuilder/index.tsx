@@ -529,6 +529,7 @@ export default function MazeBuilder({
     <>
       {/* Tela cheia escura, mesma estrutura do MazeGame */}
       <form
+        suppressHydrationWarning
         onSubmit={handleFormSubmit}
         noValidate
         data-fullscreen
@@ -665,6 +666,7 @@ export default function MazeBuilder({
                   Nome do jogo
                 </label>
                 <input
+                  suppressHydrationWarning
                   id="maze-name"
                   disabled={saving}
                   type="text"

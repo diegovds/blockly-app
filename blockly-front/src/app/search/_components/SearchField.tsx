@@ -26,6 +26,7 @@ export default function SearchField({ q }: { q: string }) {
 
   return (
     <form
+      suppressHydrationWarning
       role="search"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
@@ -36,6 +37,7 @@ export default function SearchField({ q }: { q: string }) {
         className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3"
       />
       <input
+        suppressHydrationWarning
         {...register('q')}
         type="search"
         // Sem termo, quem chegou aqui (pela lupa da navbar) quer digitar

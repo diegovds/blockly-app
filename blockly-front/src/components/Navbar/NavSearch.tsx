@@ -25,14 +25,24 @@ export default function NavSearch({ onSearch }: { onSearch?: () => void }) {
     onSearch?.()
   }
 
+  // suppressHydrationWarning (aqui e nos outros formulários): o Chrome do
+  // iPhone põe atributos de preenchimento automático (__gcruniqueid) nos
+  // formulários e campos antes de o React hidratar. Vale só para atributos
+  // deste elemento; erros nos filhos continuam aparecendo
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative">
+    <form
+      suppressHydrationWarning
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="relative"
+    >
       <Icon
         name="search"
         className="absolute top-1/2 left-3 -translate-y-1/2 text-white/65"
         size={16}
       />
       <input
+        suppressHydrationWarning
         {...register('q')}
         aria-label="Buscar jogos"
         placeholder="Nome ou código do jogo"

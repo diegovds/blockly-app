@@ -45,6 +45,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
       <AuthIntro {...LOGIN_INTRO} />
 
       <form
+        suppressHydrationWarning
         onSubmit={handleSubmit(onSubmit)}
         noValidate
         className="mt-8 flex flex-col gap-4"
