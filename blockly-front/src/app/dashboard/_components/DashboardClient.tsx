@@ -3,6 +3,7 @@
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
+import { LoadError } from '@/components/LoadError'
 import { Icon } from '@/components/ui/icon'
 import { useDeleteMaze } from '@/hooks/use-delete-maze'
 import { useRememberList } from '@/hooks/use-last-list'
@@ -10,6 +11,10 @@ import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { useProfile } from '@/hooks/use-profile'
 import { useStats } from '@/hooks/use-stats'
 import type { GetUsers200MazesItem } from '@/http/api'
+import {
+  getErrorMessage,
+  isAuthenticatedSessionRejectionError,
+} from '@/lib/fetch-client'
 import { PROFILE_PAGE_LIMIT } from '@/lib/profile-query'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -22,11 +27,28 @@ const NO_MAZES: GetUsers200MazesItem[] = []
 export default function DashboardClient() {
   const [page, setPage] = usePageParam()
   const [toDelete, setToDelete] = useState<GetUsers200MazesItem | null>(null)
+  const [deleteError, setDeleteError] = useState<string>()
   // A página 1 vem do servidor (HydrationBoundary); nas outras, enquanto
   // carrega, os dados da anterior ficam como placeholder
-  const { data: profile, isPending, isPlaceholderData } = useProfile(page)
+  const {
+    data: profile,
+    isPending,
+    isPlaceholderData,
+    isError: profileErrored,
+    error: profileError,
+    refetch: refetchProfile,
+    isFetching: profileFetching,
+  } = useProfile(page)
   const isLoading = isPending || isPlaceholderData
-  const { data: stats } = useStats()
+  const {
+    data: stats,
+    isError: statsErrored,
+    refetch: refetchStats,
+    isFetching: statsFetching,
+  } = useStats()
+  // Uma revalidação que falha mantém os dados antigos: aí eles continuam na tela
+  const profileFailed = profileErrored && !profile
+  const statsFailed = statsErrored && !stats
   const deleteMaze = useDeleteMaze()
   const mazes = profile?.mazes ?? NO_MAZES
   const meta = profile?.meta
@@ -34,18 +56,28 @@ export default function DashboardClient() {
   useRememberList('Meus jogos')
   const totalMazes = meta?.totalCategories ?? 0
   // Sem jogos, o estado vazio fala sozinho: nada de painel zerado
-  const hasNoMazes = !isPending && totalMazes === 0
+  // Um erro não é "zero jogos": o painel mostra a falha, não o estado vazio
+  const hasNoMazes = !isPending && !profileFailed && totalMazes === 0
+
+  const closeDelete = () => {
+    setToDelete(null)
+    setDeleteError(undefined)
+  }
 
   const confirmDelete = () => {
     if (!toDelete) return
     deleteMaze.mutate(toDelete.id, {
       onSuccess: () => {
         toast.success('Jogo excluído.')
-        setToDelete(null)
+        closeDelete()
       },
-      onError: () => {
-        toast.error('Não foi possível excluir o jogo.')
-        setToDelete(null)
+      onError: (error) => {
+        // Sessão expirada: o QueryClient avisa e leva ao login
+        if (isAuthenticatedSessionRejectionError(error)) return closeDelete()
+        // O modal continua aberto, com o motivo, para tentar de novo
+        setDeleteError(
+          getErrorMessage(error, 'Não foi possível excluir o jogo.'),
+        )
       },
     })
   }
@@ -58,8 +90,14 @@ export default function DashboardClient() {
             Meus jogos
           </h1>
           <p className="mt-1 text-sm tabular-nums text-ink-3">
-            {totalMazes}{' '}
-            {totalMazes === 1 ? 'jogo publicado' : 'jogos publicados'}
+            {meta ? (
+              <>
+                {totalMazes}{' '}
+                {totalMazes === 1 ? 'jogo publicado' : 'jogos publicados'}
+              </>
+            ) : (
+              '\u00a0'
+            )}
           </p>
         </div>
 
@@ -72,7 +110,14 @@ export default function DashboardClient() {
         </Link>
       </header>
 
-      {!hasNoMazes && <DashboardStats stats={stats} />}
+      {!hasNoMazes && (
+        <DashboardStats
+          stats={stats}
+          failed={statsFailed}
+          onRetry={() => void refetchStats()}
+          retrying={statsFetching}
+        />
+      )}
 
       <section aria-label="Seus jogos">
         {!hasNoMazes && (
@@ -82,6 +127,13 @@ export default function DashboardClient() {
         )}
         {isLoading ? (
           <MazeGridSkeleton count={PROFILE_PAGE_LIMIT} />
+        ) : profileFailed ? (
+          <LoadError
+            title="Não foi possível carregar seus jogos."
+            description={getErrorMessage(profileError)}
+            onRetry={() => void refetchProfile()}
+            retrying={profileFetching}
+          />
         ) : mazes.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
             <h2 className="font-display text-lg font-semibold text-ink">
@@ -124,8 +176,9 @@ export default function DashboardClient() {
       <DeleteMazeModal
         maze={toDelete}
         pending={deleteMaze.isPending}
+        error={deleteError}
         onConfirm={confirmDelete}
-        onClose={() => setToDelete(null)}
+        onClose={closeDelete}
       />
     </div>
   )

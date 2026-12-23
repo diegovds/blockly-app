@@ -16,6 +16,7 @@ import {
   tilesSrc,
   type LevelIssue,
 } from '@/utils/mazeBuilderUtilities'
+import type { MazeDraft } from '@/lib/maze-draft'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -45,6 +46,8 @@ type Props = {
   error: boolean
   /** Nome já preenchido, como o termo vindo da busca */
   defaultName?: string
+  /** Jogo de uma tentativa de salvar que falhou, para continuar dele */
+  initialDraft?: MazeDraft
 }
 
 type FileError = 'notFound' | 'format' | undefined
@@ -76,10 +79,13 @@ export default function MazeBuilder({
   saving,
   error,
   defaultName = '',
+  initialDraft,
 }: Props) {
-  const [levels, setLevels] = useState<number[][][]>([])
+  const [levels, setLevels] = useState<number[][][]>(initialDraft?.levels ?? [])
   const [currentLevel, setCurrentLevel] = useState(0)
-  const [bgImage, setBgImage] = useState({ name: '', url: '' })
+  const [bgImage, setBgImage] = useState(
+    initialDraft?.image ?? { name: '', url: '' },
+  )
   const [fileError, setFileError] = useState<FileError>()
   const [dragOver, setDragOver] = useState(false)
   const [showInstructions, setShowInstructions] = useState(false)
@@ -96,7 +102,7 @@ export default function MazeBuilder({
     formState: { errors },
   } = useForm<MazeBuilderForm>({
     resolver: zodResolver(mazeBuilderSchema),
-    defaultValues: { name: defaultName },
+    defaultValues: { name: initialDraft?.name ?? defaultName },
   })
 
   useEffect(() => {

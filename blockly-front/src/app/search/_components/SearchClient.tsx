@@ -5,10 +5,12 @@ import type { ReactNode } from 'react'
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID } from '@/components/MazeGridSkeleton'
+import { LoadError } from '@/components/LoadError'
 import { Icon } from '@/components/ui/icon'
 import { useRememberList } from '@/hooks/use-last-list'
 import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { useSearchMazes } from '@/hooks/use-search-mazes'
+import { getErrorMessage } from '@/lib/fetch-client'
 import type {
   GetMazesSearch200CodeMeta,
   GetMazesSearch200NameMeta,
@@ -25,7 +27,8 @@ export default function SearchClient({ q }: Props) {
   // as páginas, e as duas seções voltam para a 1
   const [codePage, setCodePage] = usePageParam('codePage')
   const [namePage, setNamePage] = usePageParam('namePage')
-  const { data, isLoading } = useSearchMazes(q, { codePage, namePage })
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useSearchMazes(q, { codePage, namePage })
   const codeResults = data?.code.data ?? []
   const nameResults = data?.name.data ?? []
   const codeMeta = data?.code.meta
@@ -48,15 +51,26 @@ export default function SearchClient({ q }: Props) {
             ? undefined
             : isLoading
               ? 'Buscando…'
-              : total === 0
-                ? 'Nenhum jogo encontrado.'
-                : `${total} ${total === 1 ? 'jogo encontrado' : 'jogos encontrados'}`
+              : isError && !data
+                ? 'A busca falhou.'
+                : total === 0
+                  ? 'Nenhum jogo encontrado.'
+                  : `${total} ${total === 1 ? 'jogo encontrado' : 'jogos encontrados'}`
         }
       />
 
       {isLoading && <SearchResultsSkeleton />}
 
-      {!isLoading && q && total === 0 && (
+      {!isLoading && q && isError && !data && (
+        <LoadError
+          title="Não foi possível buscar os jogos."
+          description={getErrorMessage(error)}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      )}
+
+      {!isLoading && q && data && total === 0 && (
         <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-6 text-ink-3">
             Confira se o nome está escrito certo. Se for um código, ele tem 6

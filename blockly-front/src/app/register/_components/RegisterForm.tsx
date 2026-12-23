@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { getErrorMessage } from '@/lib/fetch-client'
 import { z } from 'zod'
 import { PasswordStrength } from './PasswordStrength'
 
@@ -55,7 +56,7 @@ export default function RegisterForm() {
           }
         },
         onError: (err) => {
-          toast.error(err.message || 'Não foi possível criar a conta.')
+          toast.error(getErrorMessage(err, 'Não foi possível criar a conta.'))
         },
       },
     )

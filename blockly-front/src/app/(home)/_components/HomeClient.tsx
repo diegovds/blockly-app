@@ -3,7 +3,9 @@
 import MazeCard from '@/components/MazeCard'
 import { PaginationControls } from '@/components/PaginationControls'
 import { MAZE_GRID, MazeGridSkeleton } from '@/components/MazeGridSkeleton'
+import { LoadError } from '@/components/LoadError'
 import { useMazes } from '@/hooks/use-mazes'
+import { getErrorMessage } from '@/lib/fetch-client'
 import { useRememberList } from '@/hooks/use-last-list'
 import { useClampPage, usePageParam } from '@/hooks/use-page-param'
 import { HOME_PAGE_LIMIT } from '@/lib/mazes-query'
@@ -12,7 +14,10 @@ import { HomeHero } from './HomeHero'
 
 export function HomeClient() {
   const [page, setPage] = usePageParam()
-  const { data, isLoading } = useMazes(page, HOME_PAGE_LIMIT)
+  const { data, isLoading, isError, error, refetch, isFetching } = useMazes(
+    page,
+    HOME_PAGE_LIMIT,
+  )
   const mazes = data?.data ?? []
   const meta = data?.meta
   useClampPage('page', page, meta?.totalPages)
@@ -29,6 +34,13 @@ export function HomeClient() {
 
         {isLoading ? (
           <MazeGridSkeleton count={HOME_PAGE_LIMIT} />
+        ) : isError && !data ? (
+          <LoadError
+            title="Não foi possível carregar os jogos."
+            description={getErrorMessage(error)}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
         ) : mazes.length > 0 ? (
           <>
             <div className={MAZE_GRID}>

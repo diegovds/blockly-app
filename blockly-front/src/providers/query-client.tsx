@@ -1,7 +1,11 @@
 'use client'
 
 import { clearAuthCookie } from '@/actions/clear-auth-cookie'
-import { isAuthenticatedSessionRejectionError } from '@/lib/fetch-client'
+import {
+  ERROR_MESSAGES,
+  isAuthenticatedSessionRejectionError,
+} from '@/lib/fetch-client'
+import { loginHref } from '@/lib/login-redirect'
 import {
   MutationCache,
   QueryCache,
@@ -10,6 +14,7 @@ import {
 } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { ReactNode, useState } from 'react'
+import toast from 'react-hot-toast'
 
 export function QueryClientContext({ children }: { children: ReactNode }) {
   const router = useRouter()
@@ -21,11 +26,16 @@ export function QueryClientContext({ children }: { children: ReactNode }) {
       if (isHandlingRejectedSession) return
 
       isHandlingRejectedSession = true
+      // Sem o aviso, cair no login no meio de uma ação parece um bug
+      toast.error(ERROR_MESSAGES.session, { id: 'session-expired' })
+      // Depois de entrar, a pessoa volta para onde estava
+      const from = window.location.pathname + window.location.search
       await queryClient.cancelQueries()
       queryClient.clear()
       await clearAuthCookie()
-      router.replace('/login')
+      router.replace(loginHref(from))
       router.refresh()
+      isHandlingRejectedSession = false
     }
 
     const queryClient = new QueryClient({

@@ -7,12 +7,20 @@ import { parseLevels } from '@/utils/level-preview'
 type Props = {
   maze: GetUsers200MazesItem | null
   pending: boolean
+  /** Motivo da última falha; o modal fica aberto para tentar de novo */
+  error?: string
   onConfirm: () => void
   onClose: () => void
 }
 
 /** Confirmação de exclusão: diz o que se perde, sem enfeite */
-export function DeleteMazeModal({ maze, pending, onConfirm, onClose }: Props) {
+export function DeleteMazeModal({
+  maze,
+  pending,
+  error,
+  onConfirm,
+  onClose,
+}: Props) {
   const levelCount = maze
     ? parseLevels('levels' in maze ? maze.levels : undefined).length
     : 0
@@ -40,6 +48,14 @@ export function DeleteMazeModal({ maze, pending, onConfirm, onClose }: Props) {
         {levelsText ? `O jogo e ${levelsText} saem` : 'O jogo sai'} do site e o
         link para de funcionar. Não dá para desfazer.
       </p>
+      {error && (
+        <p
+          role="alert"
+          className="mt-4 rounded-lg border border-blockly-danger/40 bg-blockly-danger/10 px-3 py-2 text-sm leading-6 text-ink"
+        >
+          {error}
+        </p>
+      )}
 
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button
@@ -56,7 +72,7 @@ export function DeleteMazeModal({ maze, pending, onConfirm, onClose }: Props) {
           disabled={pending}
           className="inline-flex h-10 items-center justify-center rounded-lg bg-blockly-danger px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blockly-danger disabled:opacity-60"
         >
-          {pending ? 'Excluindo…' : 'Excluir'}
+          {pending ? 'Excluindo…' : error ? 'Tentar de novo' : 'Excluir'}
         </button>
       </div>
     </AppModal>

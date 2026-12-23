@@ -5,6 +5,7 @@ import { AuthLayout } from '@/components/AuthLayout'
 import { FormField } from '@/components/ui/form-field'
 import { useLogin } from '@/hooks/use-login'
 import { emailField, passwordField } from '@/lib/auth-schemas'
+import { getErrorMessage } from '@/lib/fetch-client'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -18,7 +19,7 @@ const loginSchema = z.object({
 
 type FormData = z.infer<typeof loginSchema>
 
-export default function LoginForm() {
+export default function LoginForm({ nextPath }: { nextPath: string }) {
   const router = useRouter()
   const login = useLogin()
   const {
@@ -30,11 +31,11 @@ export default function LoginForm() {
   const onSubmit = (data: FormData) => {
     login.mutate(data, {
       onSuccess: () => {
-        router.push('/dashboard')
+        router.push(nextPath)
         router.refresh()
       },
       onError: (err) => {
-        toast.error(err.message || 'E-mail ou senha inválidos.')
+        toast.error(getErrorMessage(err, 'Não foi possível entrar.'))
       },
     })
   }

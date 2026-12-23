@@ -24,8 +24,21 @@ export default function MazeDetailClient({ maze }: Props) {
   const [selected, setSelected] = useState(0)
 
   const handleCopy = () => {
-    copyToClipboard(`${window.location.origin}/mazes/${maze.id}`)
-    toast.success('Link copiado.')
+    const url = `${window.location.origin}/mazes/${maze.id}`
+    // Retorna false quando o navegador bloqueia a cópia
+    if (
+      copyToClipboard(url, {
+        format: 'text/plain',
+        // Se a cópia falhar, a lib abre um prompt com o link: em português
+        message: 'Para copiar: #{key}, Enter',
+      })
+    ) {
+      toast.success('Link copiado.')
+    } else {
+      toast.error(
+        'Não foi possível copiar. Copie o endereço da barra do navegador.',
+      )
+    }
   }
 
   const levelProps = {

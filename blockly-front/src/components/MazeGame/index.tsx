@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react'
 import toast from 'react-hot-toast'
+import { getErrorMessage } from '@/lib/fetch-client'
 import TileLegend from '@/components/TileLegend'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
@@ -373,6 +374,10 @@ export default function MazeGame({
   // Abaixo de lg, labirinto e blocos dividem a tela em abas
   const [mobileTab, setMobileTab] = useState<'maze' | 'blocks'>('maze')
   const [playToken, setPlayToken] = useState('')
+  // A partida precisa de um token do back. Se a criação falha, o Executar
+  // vira "Tentar de novo" em vez de ficar desabilitado sem explicação
+  const [sessionFailed, setSessionFailed] = useState(false)
+  const [sessionAttempt, setSessionAttempt] = useState(0)
   const [showHelp, setShowHelp] = useState(false)
   const [workspaceEmpty, setWorkspaceEmpty] = useState(true)
   // Usar a solução automática em qualquer nível tira a conclusão das execuções
@@ -431,18 +436,29 @@ export default function MazeGame({
 
     getPlaySession(mazeId)
       .then((session) => {
-        if (!ignore) setPlayToken(session.playToken)
+        if (ignore) return
+        setPlayToken(session.playToken)
+        setSessionFailed(false)
       })
-      .catch(() => {
-        if (!ignore) {
-          toast.error('Não foi possível iniciar a tentativa do jogo.')
-        }
+      .catch((error) => {
+        if (ignore) return
+        setSessionFailed(true)
+        toast.error(
+          `Não foi possível começar a partida. ${getErrorMessage(error)}`,
+          { id: 'play-session' },
+        )
       })
 
     return () => {
       ignore = true
     }
-  }, [mazeId])
+  }, [mazeId, sessionAttempt])
+
+  const retrySession = useCallback(() => {
+    toast.dismiss('play-session')
+    setSessionFailed(false)
+    setSessionAttempt((n) => n + 1)
+  }, [])
 
   const startPos = useMemo(() => {
     for (let y = 0; y < rows; y++)
@@ -938,10 +954,7 @@ export default function MazeGame({
     const gen = generatorRef.current
     if (!ws || status === 'running') return
 
-    if (!playToken) {
-      toast.error('A tentativa do jogo ainda não está pronta.')
-      return
-    }
+    if (!playToken) return
 
     if (!hasMazeBlocks(ws)) {
       ws.getToolbox?.()?.clearSelection?.()
@@ -1074,10 +1087,12 @@ export default function MazeGame({
             onSuccess: () => {
               playSessionRequests.delete(mazeId)
             },
-            onError: () => {
+            onError: (error) => {
               playSessionRequests.delete(mazeId)
               completionReportedRef.current = false
-              toast.error('Não foi possível registrar a conclusão.')
+              toast.error(
+                `A partida não entrou nas estatísticas do jogo. ${getErrorMessage(error)}`,
+              )
             },
           },
         )
@@ -1247,15 +1262,30 @@ export default function MazeGame({
             >
               {speed}×
             </button>
-            <button
-              type="button"
-              disabled={!canRun}
-              onClick={handleRun}
-              className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops-on-ink px-3 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40 sm:px-4"
-            >
-              <Icon name="play" />
-              {busy ? 'Executando…' : !editorReady ? 'Carregando…' : 'Executar'}
-            </button>
+            {sessionFailed ? (
+              <button
+                type="button"
+                onClick={retrySession}
+                className="flex h-9 items-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/5 sm:px-4"
+              >
+                <Icon name="rotateCcw" />
+                Tentar de novo
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!canRun}
+                onClick={handleRun}
+                className="flex h-9 items-center gap-2 rounded-lg bg-blockly-loops-on-ink px-3 text-sm font-medium text-white transition-[filter] hover:brightness-110 disabled:opacity-40 sm:px-4"
+              >
+                <Icon name="play" />
+                {busy
+                  ? 'Executando…'
+                  : !editorReady || !playToken
+                    ? 'Carregando…'
+                    : 'Executar'}
+              </button>
+            )}
           </div>
         </div>
 
