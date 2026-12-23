@@ -3,8 +3,9 @@ import {
   SolutionBlocks,
 } from '@/components/ExampleLevel/SolutionBlocks'
 
-// Padrão para as rotas sem loading próprio (jogar, criar, sobre). Fica abaixo
-// da navbar, e só aparece depois de 200 ms: navegações rápidas nem mostram.
+// Loading da Sobre. Não fica na raiz (app/loading.tsx) porque ali vira o
+// boundary mais externo: no acesso direto a qualquer rota, o HTML chegava com
+// ele em vez do skeleton da própria rota. Só aparece depois de 200 ms.
 // Os blocos são os do jogo: primeiro se encaixam um a um (data-step), depois
 // o destaque percorre a solução na ordem em que o jogo roda, com as
 // verificações (repetir, se) mais curtas que os movimentos.
